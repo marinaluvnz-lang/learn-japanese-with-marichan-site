@@ -67,14 +67,14 @@
     document.title = (unread ? '(' + unread + ') ' : '') + '管理ページ · My Japanese';
     $('who').innerHTML = ids.length ? ids.map(function (i) {
       var c = CH[i] || {};
-      return '<button data-chat="' + esc(i) + '"' + (i === openSid ? ' class="on"' : '') + '><b>' + esc(STU[i].name || i) + (c.unreadT ? '<span class="dot"></span>' : '') + '</b>' +
+      return '<button data-chat="' + esc(i) + '"' + (i === openSid ? ' class="on"' : '') + '>' + MChat.av(STU[i].avatar) + '<span class="wt"><b>' + esc(STU[i].name || i) + (c.unreadT ? '<span class="dot"></span>' : '') + '</b>' +
         '<small>' + (c.lastText ? (c.lastFrom === 't' ? 'あなた: ' : '') + esc(c.lastText) : 'まだメッセージはありません') + '</small>' +
-        (c.lastAt ? '<small>' + esc(MChat.when(c.lastAt, 'ja')) + '</small>' : '') + '</button>';
+        (c.lastAt ? '<small>' + esc(MChat.when(c.lastAt, 'ja')) + '</small>' : '') + '</span></button>';
     }).join('') : '<p class="empty">まだ生徒がいません。</p>';
     document.querySelectorAll('[data-chat]').forEach(function (b) {
       b.onclick = function () {
         openSid = b.dataset.chat; if (openChat) openChat.stop();
-        openChat = MChat.mount($('convo'), { sid: openSid, me: 't', email: $('mename').textContent, title: (STU[openSid].name || openSid) + ' さん', lang: 'ja' });
+        openChat = MChat.mount($('convo'), { sid: openSid, me: 't', email: $('mename').textContent, title: (STU[openSid].name || openSid) + ' さん', lang: 'ja', avS: (function (i) { return function () { return STU[i] && STU[i].avatar; }; })(openSid) });
         drawWho(); drawProfile();
       };
     });

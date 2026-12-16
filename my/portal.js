@@ -252,7 +252,7 @@
     };
 
     // 💬 chat with Marichan (live). The red dot shows a new message from her.
-    var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en' }) : null;
+    var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en', avS: function () { return S.avatar; } }) : null;
     F.onSnapshot(F.doc(F.db, 'chats', sid), function (d) { $('chatdot').hidden = !(d.exists() && d.data().unreadS); }, function () {});
 
     document.querySelectorAll('.tabs button').forEach(function (b) {
