@@ -129,9 +129,45 @@
     $('goalcard').innerHTML = '<h3>🎯 Goal: ' + esc(S.goal || 'JLPT N5') + '</h3><div class="bar"><i style="width:' + pct + '%"></i></div><p class="small">' + pct + '% of the way</p>';
 
     // lessons tab
-    $('upcoming').innerHTML = up.length ? up.map(function (l) {
-      return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + ' · ' + (l.mins || 60) + ' min</b><div class="small">' + esc(l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST))) + ' JST · your time ' + esc(l.d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</div></div><span class="done">booked ✓</span></div>';
-    }).join('') : '<p class="empty">No upcoming lessons. <a href="../#book">Book one</a></p>';
+    var RQ = {};
+    function drawUp() {
+      $('upcoming').innerHTML = up.length ? up.map(function (l, k) {
+        var r = RQ[l.start], late = (l.d - new Date()) < 864e5, right;
+        if (r) right = '<span class="pend">' + (r.type === 'cancel' ? 'cancel requested ⏳' : 'change requested ⏳') + '</span>';
+        else right = '<div class="rqbtns"><button class="btn ghost small" data-rq="reschedule" data-k="' + k + '">🔄 Change time</button><button class="btn ghost small" data-rq="cancel" data-k="' + k + '">✖ Cancel</button></div>';
+        return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + ' · ' + (l.mins || 60) + ' min</b><div class="small">' + esc(l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST))) + ' JST · your time ' + esc(l.d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })) + '</div></div>' + right + '</div>';
+      }).join('') : '<p class="empty">No upcoming lessons. <a href="../#book">Book one</a></p>';
+      $('upcoming').querySelectorAll('[data-rq]').forEach(function (b) { b.onclick = function () { openRq(up[+b.dataset.k], b.dataset.rq); }; });
+    }
+    function openRq(l, type) {
+      var late = (l.d - new Date()) < 864e5;
+      $('rqtitle').textContent = type === 'cancel' ? 'Cancel this lesson?' : 'Change the time';
+      $('rqlesson').textContent = fmtDate(l.d, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + l.d.toLocaleString([], { hour: 'numeric', minute: '2-digit' }) + ' (your time)';
+      $('rqwish').hidden = type === 'cancel'; $('rqnote').value = ''; msg('rqmsg', '');
+      document.querySelectorAll('.rqt').forEach(function (x) { x.value = ''; });
+      $('rqsend').hidden = false; $('rqsend').disabled = false;
+      if (late) {
+        $('rqmsg').innerHTML = '<div class="msg err">This lesson starts in less than 24 hours, so a free change is not possible. Emergency? <a href="mailto:marinaluvnz@gmail.com?subject=' + encodeURIComponent('Lesson ' + fmtDate(l.d, { month: 'short', day: 'numeric' })) + '">Message Marichan</a> 🙏</div>';
+        $('rqwish').hidden = true; $('rqsend').hidden = true;
+      }
+      $('rqsend').textContent = type === 'cancel' ? 'Yes, cancel' : 'Send request';
+      $('rqsend').onclick = function () {
+        var wish = [];
+        document.querySelectorAll('.rqt').forEach(function (x) { if (x.value) { var d = new Date(x.value); if (!isNaN(d)) wish.push(d.toISOString()); } });
+        if (type === 'reschedule' && !wish.length) { msg('rqmsg', 'Please choose at least one time 🙂', true); return; }
+        $('rqsend').disabled = true;
+        var doc = { email: email, sid: sid, type: type, lessonStart: l.start, wish: wish, note: $('rqnote').value.trim(), status: 'pending', createdAt: F.serverTimestamp() };
+        F.addDoc(F.collection(F.db, 'requests'), doc).then(function () {
+          RQ[l.start] = doc; drawUp(); $('rqmodal').hidden = true;
+        }).catch(function (e) { $('rqsend').disabled = false; msg('rqmsg', 'Could not send. (' + (e.code || '') + ')', true); });
+      };
+      $('rqcancel').onclick = function () { $('rqmodal').hidden = true; };
+      $('rqmodal').hidden = false;
+    }
+    drawUp();
+    F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('email', '==', email))).then(function (qs) {
+      qs.forEach(function (d) { var r = d.data(); if (r.status === 'pending') RQ[r.lessonStart] = r; }); drawUp();
+    }).catch(function (e) { console.warn(e); });
     $('past').innerHTML = past.length ? past.map(function (l) {
       var c = '';
       if (safeUrl(l.quiz)) c += '<a class="chip q" href="' + esc(l.quiz) + '" target="_blank" rel="noopener">🎮 Quiz</a>';

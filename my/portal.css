@@ -54,3 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .chip.v{border-color:#d9c6f2;color:#7c4dbb}
 .vid .btn{color:#fff;text-align:center}
 .btn.small{color:#fff}.btn.ghost.small{color:var(--pink-d)}.next .btn.small{color:var(--pink-d)}.next .btn.small[style]{color:#fff}
+.rqbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rqbtns .btn{padding:5px 12px;font-size:.8rem}
+.rqt{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:3px 0}
+.pend{font-size:.75rem;background:#eef0ff;color:#4b55c4;border-radius:999px;padding:3px 9px;white-space:nowrap}
+@media(max-width:600px){.lesson .rqbtns{grid-column:2;justify-content:flex-start}}

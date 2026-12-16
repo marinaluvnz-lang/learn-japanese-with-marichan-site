@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>My Japanese — Student page · Learn Japanese with Marichan</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
-<link rel="stylesheet" href="portal.css?v=3">
+<link rel="stylesheet" href="portal.css?v=4">
 </head>
 <body>
 <header><div class="wrap top"><a class="logo" href="../">🌸 Learn Japanese with <span>Marichan</span></a><div class="me" id="me" hidden><button class="av" id="avbtn" title="Edit my picture" style="border:0;cursor:pointer;overflow:hidden;padding:0;font-size:1.1rem">🙂</button><span id="mename"></span><button class="btn ghost small" id="logout">Log out</button></div></div></header>
@@ -54,7 +54,7 @@
 
   <section class="tab" id="t-lessons" hidden>
     <div class="card"><h3>Coming up</h3><div id="upcoming"></div>
-      <p class="small">Need to change a lesson? Free up to 24 hours before — <a href="mailto:marinaluvnz@gmail.com?subject=Lesson%20change%20request" id="changelink">send a request</a>.</p>
+      <p class="small">Need to change or cancel? It's free up to 24 hours before the lesson — just press the button 🙂</p>
     </div>
     <div class="card" style="margin-top:14px"><h3>Past lessons</h3><div id="past"></div></div>
   </section>
@@ -95,9 +95,21 @@
   <div id="avmsg"></div>
   <div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="btn ghost" id="avcancel">Cancel</button><button class="btn" id="avsave">Save</button></div>
 </div></div>
+<div class="modal" id="rqmodal" hidden><div class="box" style="max-width:440px;text-align:left">
+  <h3 style="margin-top:0" id="rqtitle"></h3>
+  <p class="small" id="rqlesson"></p>
+  <div id="rqwish">
+    <p class="small" style="margin-bottom:4px">Times that work for you (<b>your time</b>) — up to 3:</p>
+    <input type="datetime-local" class="rqt"><input type="datetime-local" class="rqt"><input type="datetime-local" class="rqt">
+  </div>
+  <p class="small" style="margin-bottom:4px">Message to Marichan (optional):</p>
+  <textarea id="rqnote" maxlength="1000" style="min-height:70px"></textarea>
+  <div id="rqmsg"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="rqcancel">Close</button><button class="btn" id="rqsend">Send</button></div>
+</div></div>
 <footer>© Learn Japanese with Marichan · <a href="../privacy.html">Privacy</a></footer>
 
 <script src="fb.js?v=1"></script>
-<script src="portal.js?v=3"></script>
+<script src="portal.js?v=4"></script>
 </body>
 </html>

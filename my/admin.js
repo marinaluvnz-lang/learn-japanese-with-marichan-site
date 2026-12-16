@@ -31,7 +31,7 @@
           $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); scrollTo(0, 0);
         };
       });
-      editor();
+      editor(); loadRq();
       return F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('status', '==', 'pending')));
     }).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
@@ -83,6 +83,39 @@
     });
   }
   $('l-sid').onchange = editor;
+
+  function jst(iso) { var d = new Date(iso); return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function loadRq() {
+    F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('status', '==', 'pending'))).then(function (qs) {
+      var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
+      $('requests').innerHTML = R.length ? R.map(function (r) {
+        var q = r[1], who = (STU[q.sid] && STU[q.sid].name) || q.sid;
+        var opts = q.type === 'cancel' ? '<button class="btn small" data-ok="' + r[0] + '">キャンセルOK</button>' :
+          (q.wish || []).map(function (w, i) { return '<button class="btn small" data-ok="' + r[0] + '" data-w="' + i + '">' + esc(jst(w)) + ' にする</button>'; }).join(' ');
+        return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · ' + (q.type === 'cancel' ? '✖ キャンセル' : '🔄 日時変更') + '<div class="small">今の授業: ' + esc(jst(q.lessonStart)) + '（日本時間）</div>' +
+          (q.note ? '<p style="margin:4px 0">💬 ' + esc(q.note) + '</p>' : '') + '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' + opts + ' <button class="btn ghost small" data-no="' + r[0] + '">今回はできない</button></div><span class="small" data-out="' + r[0] + '"></span></div></div>';
+      }).join('') + '<p class="small">⚠️ OK したら、Google カレンダーの予定も同じように直してください。</p>' : '<p class="empty">お願いはありません。</p>';
+      R.forEach(function (r) {
+        var q = r[1], out = document.querySelector('[data-out="' + r[0] + '"]');
+        document.querySelectorAll('[data-ok="' + r[0] + '"]').forEach(function (b) {
+          b.onclick = function () {
+            var s = STU[q.sid]; if (!s) { out.textContent = '生徒が見つかりません'; return; }
+            var L = (s.lessons || []).slice(), i = L.findIndex(function (l) { return new Date(l.start).getTime() === new Date(q.lessonStart).getTime(); });
+            if (i < 0) { out.textContent = 'その授業が見つかりません（もう消えているかも）'; return; }
+            var done = q.type === 'cancel' ? 'キャンセルしました' : '日時を変えました';
+            if (q.type === 'cancel') L.splice(i, 1); else L[i] = Object.assign({}, L[i], { start: q.wish[+b.dataset.w] });
+            F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
+              .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { status: 'done', decided: q.type === 'cancel' ? 'cancel' : q.wish[+b.dataset.w] }); })
+              .then(function () { out.textContent = ' ' + done + ' ✅'; return load(); })
+              .catch(function (e) { out.textContent = ' できませんでした ' + (e.code || ''); });
+          };
+        });
+        document.querySelector('[data-no="' + r[0] + '"]').onclick = function () {
+          F.updateDoc(F.doc(F.db, 'requests', r[0]), { status: 'declined' }).then(load);
+        };
+      });
+    }).catch(function (e) { $('requests').innerHTML = '<p class="msg err">読み込めませんでした（ルールの更新が必要かも）: ' + esc(e.code || e) + '</p>'; });
+  }
 
   function writeStudent(batch, sid, data) {
     batch.set(F.doc(F.db, 'students', sid), data, { merge: true });
