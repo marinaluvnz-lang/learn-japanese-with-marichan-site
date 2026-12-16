@@ -38,9 +38,12 @@
         <label>生徒</label><select id="l-sid" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0 10px"></select>
         <label>日時（日本時間）</label><input id="l-start" type="datetime-local">
         <label>レッスンの種類（料金が自動で入ります）</label><select id="l-type" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0 10px"></select>
+        <p class="small" id="l-sum" style="margin:-4px 0 10px"></p>
+        <details style="margin-bottom:10px"><summary class="small" style="cursor:pointer">特別な時間・料金にしたいとき（ふだんは使いません）</summary>
         <label>時間（分）</label><input id="l-mins" type="number" value="60">
         <label>💵 料金（USD・お試しは 15）</label><input id="l-price" type="number" value="55">
         <label>内容</label><input id="l-title" placeholder="Personalized Conversation">
+        </details>
         <label>クイズのリンク（あれば）</label><input id="l-quiz" placeholder="https://claude.ai/...">
         <label>宿題（あれば）</label><input id="l-hw" placeholder="5 sentences with 〜たいです">
         <label>🎬 録画のリンク（Fathom の共有リンク・録画OKの生徒だけ）</label><input id="l-video" placeholder="https://fathom.video/share/...">
@@ -62,6 +65,6 @@
   </div>
 </div>
 <script src="fb.js?v=1"></script>
-<script src="admin.js?v=9"></script>
+<script src="admin.js?v=10"></script>
 </body>
 </html>

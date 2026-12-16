@@ -95,7 +95,7 @@
     ['Group lesson', 30, 55], ['Group lesson', 60, 75], ['Group lesson', 90, 85],
     ['Omotenashi coaching', 60, 60]];
   $('l-type').innerHTML = TYPES.map(function (t, i) { return '<option value="' + i + '"' + (i === 2 ? ' selected' : '') + '>' + esc(t[0]) + ' · ' + t[1] + '分 · USD ' + t[2] + '</option>'; }).join('');
-  function pickType() { var t = TYPES[+$('l-type').value]; $('l-mins').value = t[1]; $('l-price').value = t[2]; $('l-title').value = t[0]; }
+  function pickType() { var t = TYPES[+$('l-type').value]; $('l-mins').value = t[1]; $('l-price').value = t[2]; $('l-title').value = t[0]; $('l-sum').textContent = '→ ' + t[1] + '分 · USD ' + t[2] + '（自動で入りました）'; }
   $('l-type').onchange = pickType; pickType();
   function priceFor(title, mins) { var t = TYPES.filter(function (x) { return x[0] === title && x[1] === +mins; })[0]; return t ? t[2] : 0; }
 
