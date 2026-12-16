@@ -144,7 +144,10 @@ window.MChat = (function () {
       var cur = (last.filter(function (p) { return p[0] === id; })[0] || [])[1] || {};
       var pk = document.createElement('div'); pk.className = 'rpick'; pk.dataset.id = id;
       pk.innerHTML = REACT.map(function (r) { return '<button type="button"' + (cur[mine] === r ? ' class="on"' : '') + '>' + r + '</button>'; }).join('');
-      anchor.closest('.bub').appendChild(pk);
+      var bub = anchor.closest('.bub'); bub.appendChild(pk);
+      // no room above (first message at the top of the box)? open it below instead
+      if (bub.getBoundingClientRect().top - m.getBoundingClientRect().top < 56) pk.classList.add('below');
+      pk.scrollIntoView({ block: 'nearest' });
       pk.querySelectorAll('button').forEach(function (b) {
         b.onclick = function (e) {
           e.stopPropagation(); pk.remove();
