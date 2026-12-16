@@ -55,6 +55,7 @@
       return '<div class="lesson" style="grid-template-columns:110px 1fr;align-items:start" data-i="' + i + '"><div class="date"><b>' + esc(d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short' })) + '</b>' + esc(d.toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' })) + '</div><div>' +
         '<label>内容</label><input data-k="title" value="' + esc(l.title || '') + '">' +
         '<label>🎬 録画リンク</label><input data-k="video" value="' + esc(l.video || '') + '" placeholder="https://fathom.video/share/..."' + (s.recordingConsent ? '' : ' disabled') + '>' +
+        '<label>💵 料金（USD）</label><input data-k="price" type="number" value="' + esc(l.price || '') + '">' +
         '<label>🎮 クイズのリンク</label><input data-k="quiz" value="' + esc(l.quiz || '') + '">' +
         '<label>📝 宿題</label><input data-k="hwText" value="' + esc(l.hwText || '') + '">' +
         '<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="paid" style="width:auto"' + (l.paid ? ' checked' : '') + '> 💳 支払い済み（または無料）</label>' +
@@ -72,7 +73,7 @@
         var L2 = s.lessons.slice(), l = Object.assign({}, L2[i]);
         row.querySelectorAll('[data-k]').forEach(function (inp) {
           var k = inp.dataset.k;
-          l[k] = (k === 'hwDone' || k === 'paid') ? inp.checked : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
+          l[k] = (k === 'hwDone' || k === 'paid') ? inp.checked : k === 'price' ? (+inp.value || 0) : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
         });
         if (!s.recordingConsent) l.video = '';
         L2[i] = l; put(L2, '保存しました ✅');
@@ -84,6 +85,8 @@
     });
   }
   $('l-sid').onchange = editor;
+  var PRICE = { 30: 40, 60: 55, 90: 62 };
+  $('l-mins').oninput = function () { if (PRICE[+this.value]) $('l-price').value = PRICE[+this.value]; };
 
   function jst(iso) { var d = new Date(iso); return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
   function paidOf(q) {
@@ -150,7 +153,7 @@
     if (!sid || !v) { msg('lessonmsg', '生徒と日時を入れてください', true); return; }
     var s = STU[sid], L = (s.lessons || []).slice(), vid = url($('l-video').value);
     if (vid && !s.recordingConsent) { msg('lessonmsg', 'この生徒は「録画OK」になっていません。録画リンクは入れられません。', true); return; }
-    L.push({ start: v + ':00+09:00', mins: +$('l-mins').value || 60, title: $('l-title').value.trim() || 'Japanese lesson', quiz: url($('l-quiz').value), hwText: $('l-hw').value.trim(), hwDone: false, video: vid, paid: $('l-paid').checked });
+    L.push({ start: v + ':00+09:00', mins: +$('l-mins').value || 60, title: $('l-title').value.trim() || 'Japanese lesson', quiz: url($('l-quiz').value), hwText: $('l-hw').value.trim(), hwDone: false, video: vid, paid: $('l-paid').checked, price: +$('l-price').value || 0 });
     F.setDoc(F.doc(F.db, 'students', sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
       .then(function () { msg('lessonmsg', '追加しました ✅'); return load(); }).catch(function (e) { msg('lessonmsg', '追加できませんでした ' + (e.code || ''), true); });
   };

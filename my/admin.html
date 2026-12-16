@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>管理ページ · My Japanese</title>
-<link rel="stylesheet" href="portal.css?v=4">
+<link rel="stylesheet" href="portal.css?v=6">
 </head>
 <body class="adm">
 <header><div class="wrap top"><a class="logo" href="./">🌸 My Japanese <span>管理</span></a><div class="me" id="me" hidden><span id="mename"></span><button class="btn ghost small" id="logout">ログアウト</button></div></div></header>
@@ -38,6 +38,7 @@
         <label>生徒</label><select id="l-sid" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0 10px"></select>
         <label>日時（日本時間）</label><input id="l-start" type="datetime-local">
         <label>時間（分）</label><input id="l-mins" type="number" value="60">
+        <label>💵 料金（USD・お試しは 15）</label><input id="l-price" type="number" value="55">
         <label>内容</label><input id="l-title" placeholder="Personalized Conversation">
         <label>クイズのリンク（あれば）</label><input id="l-quiz" placeholder="https://claude.ai/...">
         <label>宿題（あれば）</label><input id="l-hw" placeholder="5 sentences with 〜たいです">
@@ -59,6 +60,6 @@
   </div>
 </div>
 <script src="fb.js?v=1"></script>
-<script src="admin.js?v=5"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>

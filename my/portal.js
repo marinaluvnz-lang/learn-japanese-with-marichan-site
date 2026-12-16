@@ -88,6 +88,17 @@
   }
 
   var PAYHOW = 'Pay with PayPal to <b>marinaluvnz@gmail.com</b> (choose “goods or services”, and write your name and the lesson date).';
+  function payUrl(l, name) {
+    var label = 'Japanese lesson - ' + name + ' - ' + fmtDate(l.d, { month: 'short', day: 'numeric' }) + ' ' + l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST)) + ' JST';
+    var q = { cmd: '_xclick', business: 'marinaluvnz@gmail.com', item_name: label, currency_code: 'USD', no_shipping: '1', no_note: '0',
+      'return': location.origin + location.pathname + '?paid=1', cancel_return: location.origin + location.pathname };
+    if (+l.price > 0) q.amount = String(+l.price);
+    return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+  }
+  function payBtn(l, name, light) {
+    return '<a class="btn small' + (light ? '' : ' pp') + '" href="' + esc(payUrl(l, name)) + '" target="_blank" rel="noopener">💳 Pay with PayPal' + (+l.price > 0 ? ' · USD ' + (+l.price) : '') + '</a>';
+  }
+  if (/[?&]paid=1/.test(location.search)) setTimeout(function () { alert('Thank you for your payment! 💗 Marichan will confirm it soon, and then your Zoom link will appear.'); history.replaceState(null, '', location.pathname); }, 600);
 
   // ---------- page ----------
   function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
@@ -108,7 +119,7 @@
       var end = new Date(n.d.getTime() + (n.mins || 60) * 6e4), g = function (x) { return x.toISOString().replace(/[-:]|\.\d+/g, ''); };
       var cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Japanese lesson with Marichan') + '&dates=' + g(n.d) + '/' + g(end) + (zoom ? '&details=' + encodeURIComponent(zoom) : '');
       $('nextcard').innerHTML = '<p class="count">📅 Next lesson · in <b>' + (dd ? dd + ' day' + (dd > 1 ? 's ' : ' ') : '') + hh + ' hour' + (hh === 1 ? '' : 's') + '</b></p><div class="when">' + esc(t) + '</div><p class="count">Your time: ' + esc(loc) + '</p><p class="count">' + esc(n.title || 'Japanese lesson') + ' · ' + (n.mins || 60) + ' min</p>' +
-        (n.paid ? (zoom ? '<a class="btn small" href="' + esc(zoom) + '" target="_blank" rel="noopener">Join on Zoom</a> ' : '<p class="count">✅ Paid — your Zoom link will appear here.</p>') : '<p class="count" style="background:rgba(255,255,255,.2);border-radius:12px;padding:8px 12px">💳 <b>Not paid yet</b> — your Zoom link appears after payment. ' + PAYHOW + '</p>') +
+        (n.paid ? (zoom ? '<a class="btn small" href="' + esc(zoom) + '" target="_blank" rel="noopener">Join on Zoom</a> ' : '<p class="count">✅ Paid — your Zoom link will appear here.</p>') : '<p class="count" style="background:rgba(255,255,255,.2);border-radius:12px;padding:8px 12px">💳 <b>Not paid yet</b> — your Zoom link appears after payment.</p>' + payBtn(n, name, true) + ' ') +
         '<a class="btn small" style="background:transparent;color:#fff;border:2px solid #fff" href="' + esc(cal) + '" target="_blank" rel="noopener">Add to my calendar</a>';
     } else {
       $('nextcard').innerHTML = '<p class="count">📅 Next lesson</p><div class="when" style="font-size:1.2rem">No lesson booked yet</div><a class="btn small" href="../#book">Book a lesson</a>';
@@ -135,7 +146,7 @@
     function drawUp() {
       $('upcoming').innerHTML = up.length ? up.map(function (l, k) {
         var r = RQ[l.start], late = (l.d - new Date()) < 864e5, right;
-        var pay = l.paid ? '<span class="done">paid ✓</span>' : '<span class="done todo" title="Pay with PayPal to marinaluvnz@gmail.com">💳 not paid yet</span>';
+        var pay = l.paid ? '<span class="done">paid ✓</span>' : '<span class="done todo">not paid yet</span> ' + payBtn(l, name);
         if (r) right = '<span class="pend">' + (r.type === 'cancel' ? 'cancel requested ⏳' : 'change requested ⏳') + '</span>';
         else right = '<div class="rqbtns"><button class="btn ghost small" data-rq="reschedule" data-k="' + k + '">🔄 Change time</button><button class="btn ghost small" data-rq="cancel" data-k="' + k + '">✖ Cancel</button></div>';
         return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + ' · ' + (l.mins || 60) + ' min</b><div class="small">' + esc(l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST))) + ' JST · your time ' + esc(l.d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })) + '</div><div style="margin-top:6px">' + pay + '</div></div>' + right + '</div>';
