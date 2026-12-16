@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pay with PayPal — Learn Japanese with Marichan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link rel="stylesheet" href="../style.css">
+<style>
+.pt{width:100%;border-collapse:collapse;margin:14px 0}.pt td{padding:10px 6px;border-bottom:1px solid #f3d6de}.pt td:last-child{text-align:right}
+.pp{display:inline-block;background:#ffc439;color:#111;font-weight:700;border-radius:999px;padding:8px 16px;text-decoration:none;white-space:nowrap}
+.go{font-size:1.1em;text-align:center;padding:30px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../index.html">🌸 Learn Japanese with <span>Marichan</span></a>
+  <nav><a href="../my/" class="login">🔑 Log in</a></nav>
+</div></header>
+<main><section><div class="wrap doc">
+<div id="go" class="go" hidden>Opening PayPal… / Abriendo PayPal… 💳</div>
+<div id="list">
+<h1>💳 Pay with PayPal / Paga con PayPal</h1>
+<p>Press the button for the lesson you booked. Please use your name from the booking, so I can find your payment.<br>
+Pulsa el botón de la clase que reservaste. Usa el mismo nombre de tu reserva.</p>
+<table class="pt" id="pt"></table>
+<p>🔑 You can also pay from your <a href="../my/">student page</a> (log in with the same email you booked with).<br>
+También puedes pagar desde tu <a href="../my/">página de estudiante</a>.</p>
+<p>After payment, I'll send your Zoom link. / Después del pago, te envío el enlace de Zoom. 🎉</p>
+</div>
+</div></section></main>
+<script>
+(function () {
+  var L = [
+    ['trial', '🌱 Trial lesson', 30, 15],
+    ['p30', '💬 Personalized Conversation', 30, 40], ['p60', '💬 Personalized Conversation', 60, 55], ['p90', '💬 Personalized Conversation', 90, 62],
+    ['a30', '🚀 Advanced Output Practice', 30, 40], ['a60', '🚀 Advanced Output Practice', 60, 50], ['a90', '🚀 Advanced Output Practice', 90, 58],
+    ['g30', '👥 Group lesson', 30, 55], ['g60', '👥 Group lesson', 60, 75], ['g90', '👥 Group lesson', 90, 85],
+    ['o60', '🎎 Omotenashi coaching', 60, 60]
+  ];
+  function url(x) {
+    var q = { cmd: '_xclick', business: 'marinaluvnz@gmail.com', item_name: x[1].replace(/^\S+\s/, '') + ' ' + x[2] + ' min',
+      amount: String(x[3]), currency_code: 'USD', no_shipping: '1', no_note: '0',
+      'return': location.origin + '/my/?paid=1', cancel_return: location.origin + '/pay/' };
+    return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+  }
+  var want = new URLSearchParams(location.search).get('l'), hit = L.filter(function (x) { return x[0] === want; })[0];
+  if (hit) { document.getElementById('go').hidden = false; document.getElementById('list').hidden = true; location.replace(url(hit)); return; }
+  document.getElementById('pt').innerHTML = L.map(function (x) {
+    return '<tr><td>' + x[1] + ' · ' + x[2] + ' min</td><td><a class="pp" href="' + url(x) + '">Pay USD ' + x[3] + '</a></td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
