@@ -205,7 +205,12 @@
       <li><b>Within 24 hours</b>, pay with PayPal to <b>marinaluvnz@gmail.com</b> — please choose <b>“Paying for goods or services”</b> (not “friends and family”) and write your name and lesson date in the note.</li>
       <li>Once your payment arrives, your lesson is confirmed and I'll send you the lesson link. 🎉</li>
     </ol>
-    <p class="note">Free cancellation or rescheduling up to 24 hours before the lesson. Bookings open from 24 hours to 30 days ahead. Lesson hours: Mon &amp; Fri 8:00–13:00, Sat &amp; Sun 8:00–18:00 (JST). Already learning with me on italki? Please keep booking on italki. 😊</p>
+    <p class="note">Free cancellation or rescheduling up to 24 hours before the lesson. Bookings open from 24 hours to 30 days ahead. Please choose a time from the open times below. Already learning with me on italki? Please keep booking on italki. 😊</p>
+    <div id="open-times" class="open-times" hidden>
+      <h3>🗓️ Open times <small>(Japan time, JST)</small></h3>
+      <p class="note" id="open-note"></p>
+      <ul id="open-list"></ul>
+    </div>
   </div>
 </div></section>
 
@@ -230,6 +235,14 @@
 /* 授業数・生徒数を自動で更新（Claude の自動実行がカレンダーから数えて stats.json を更新。届かなければ上の数字のまま） */
 fetch('stats.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;
 [['stat-lessons',d.lessons],['stat-students',d.students]].forEach(function(x){var el=document.getElementById(x[0]),n=Number(x[1]);if(el&&n>0)el.textContent=n.toLocaleString('en-US');});}).catch(function(){});
+/* 予約できる時間（Claude の自動実行が italki の Opening hours と予約から hours.json を更新） */
+fetch('hours.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.days||!d.days.length)return;
+var box=document.getElementById('open-times'),ul=document.getElementById('open-list'),W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],h='',lz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+function loc(day,hm){if(hm==='24:00')hm='23:59';var x=new Date(day+'T'+hm+':00+09:00');return x.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});}
+d.days.slice(0,14).forEach(function(x){var dt=new Date(x.date+'T12:00:00+09:00'),m=x.date.split('-');
+h+='<li><b>'+W[dt.getUTCDay()]+' '+(+m[1])+'/'+(+m[2])+'</b> '+x.slots.map(function(s){return s[0]+'–'+s[1]}).join(', ');
+if(lz!=='Asia/Tokyo')h+='<br><small>Your time: '+x.slots.map(function(s){return loc(x.date,s[0])+' – '+loc(x.date,s[1])}).join(', ')+'</small>';h+='</li>';});
+ul.innerHTML=h;document.getElementById('open-note').textContent='Updated '+d.updated+'. Lessons can start anytime inside these times.';box.hidden=false;}).catch(function(){});
 var BOOK={trial:'https://calendar.app.google/XkNG1TErJWryGdKx9','30':'https://calendar.app.google/Hs2fPdZXVFKTFJ3n6','60':'https://calendar.app.google/nQw4MZ96btVWnXQU8','90':'https://calendar.app.google/J12M78ZKBMgYio396',omotenashi:'https://calendar.app.google/Mg62B4zHDQWWs1PJ7'};
 document.querySelectorAll('[data-book]').forEach(function(a){var k=a.dataset.book,u=BOOK[k];if(u){a.href=u;a.target='_blank';a.rel='noopener'}else{a.href='mailto:marinaluvnz@gmail.com?subject='+encodeURIComponent('Lesson booking ('+k+')')}});
 (function(){var i=new Image();i.onload=function(){document.querySelectorAll('.yt').forEach(function(b){b.classList.add('photo')})};i.src='intro.jpg';})();
