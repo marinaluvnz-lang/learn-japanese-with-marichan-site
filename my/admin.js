@@ -19,6 +19,7 @@
   function load() {
     return F.getDocs(F.collection(F.db, 'students')).then(function (qs) {
       STU = {}; qs.forEach(function (d) { STU[d.id] = d.data(); });
+      if (typeof drawProfile === 'function') drawProfile();
       var ids = Object.keys(STU).sort();
       $('l-sid').innerHTML = ids.map(function (i) { return '<option value="' + esc(i) + '">' + esc(STU[i].name || i) + ' (' + esc(i) + ')</option>'; }).join('');
       $('list').innerHTML = ids.length ? '<table><tr><th>ID</th><th>名前</th><th>録画</th><th>ログインメール</th><th>授業</th><th></th></tr>' + ids.map(function (i) {
@@ -32,7 +33,7 @@
           $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); scrollTo(0, 0);
         };
       });
-      editor(); loadRq(); loadRefunds();
+      editor(); loadRq(); loadRefunds(); inbox();
       return F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('status', '==', 'pending')));
     }).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
@@ -44,6 +45,44 @@
         b.onclick = function () { F.updateDoc(F.doc(F.db, 'reviews', b.dataset.r), { status: b.dataset.s }).then(load); };
       });
     });
+  }
+
+  // 💬 inbox like italki: students on the left (newest message first), the conversation on the right
+  var CH = {}, openSid = '', openChat = null, inboxOn = false;
+  function inbox() {
+    drawWho();
+    if (inboxOn) return; inboxOn = true;
+    F.onSnapshot(F.collection(F.db, 'chats'), function (qs) {
+      CH = {}; qs.forEach(function (d) { CH[d.id] = d.data(); });
+      drawWho();
+    }, function (e) { $('who').innerHTML = '<p class="empty">メッセージを読めませんでした（' + esc(e.code || '') + '）。ルールの貼り替えが必要かもしれません。</p>'; });
+  }
+  function drawWho() {
+    var ids = Object.keys(STU).sort(function (a, b) {
+      var x = CH[a] && CH[a].lastAt ? CH[a].lastAt.toMillis() : 0, y = CH[b] && CH[b].lastAt ? CH[b].lastAt.toMillis() : 0;
+      return y - x || String(STU[a].name).localeCompare(String(STU[b].name));
+    });
+    var unread = ids.filter(function (i) { return CH[i] && CH[i].unreadT; }).length;
+    $('chatdot').hidden = !unread;
+    document.title = (unread ? '(' + unread + ') ' : '') + '管理ページ · My Japanese';
+    $('who').innerHTML = ids.length ? ids.map(function (i) {
+      var c = CH[i] || {};
+      return '<button data-chat="' + esc(i) + '"' + (i === openSid ? ' class="on"' : '') + '><b>' + esc(STU[i].name || i) + (c.unreadT ? '<span class="dot"></span>' : '') + '</b>' +
+        '<small>' + (c.lastText ? (c.lastFrom === 't' ? 'あなた: ' : '') + esc(c.lastText) : 'まだメッセージはありません') + '</small>' +
+        (c.lastAt ? '<small>' + esc(MChat.when(c.lastAt, 'ja')) + '</small>' : '') + '</button>';
+    }).join('') : '<p class="empty">まだ生徒がいません。</p>';
+    document.querySelectorAll('[data-chat]').forEach(function (b) {
+      b.onclick = function () {
+        openSid = b.dataset.chat; if (openChat) openChat.stop();
+        openChat = MChat.mount($('convo'), { sid: openSid, me: 't', email: $('mename').textContent, title: (STU[openSid].name || openSid) + ' さん', lang: 'ja' });
+        drawWho(); drawProfile();
+      };
+    });
+  }
+  function drawProfile() {
+    var s = openSid && STU[openSid];
+    $('pview').hidden = !s || !window.MProfile;
+    if (s && window.MProfile) $('pviewb').innerHTML = MProfile.view(s, 'ja');
   }
 
   function editor() {

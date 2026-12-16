@@ -112,6 +112,10 @@
     SID = sid;
     var name = S.name || 'friend', now = new Date();
     paintAv(S.avatar); avatarEditor(S, sid);
+    if (window.MProfile) {
+      var pf = function () { $('pfbody').innerHTML = MProfile.view(S, 'en'); };
+      pf(); $('pfedit').onclick = function () { MProfile.edit(S, sid, pf); };
+    }
     $('mename').textContent = name; $('hello').textContent = 'Welcome back, ' + name + ' 👋';
     var L = (S.lessons || []).map(function (l) { return Object.assign({}, l, { d: new Date(l.start) }); }).filter(function (l) { return !isNaN(l.d); });
     var up = L.filter(function (l) { return l.d > now; }).sort(function (a, b) { return a.d - b.d; });
@@ -247,12 +251,18 @@
         .catch(function (e) { $('rsend').disabled = false; msg('rmsg', 'Could not send. Please try again. (' + (e.code || '') + ')', true); });
     };
 
+    // 💬 chat with Marichan (live). The red dot shows a new message from her.
+    var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en' }) : null;
+    F.onSnapshot(F.doc(F.db, 'chats', sid), function (d) { $('chatdot').hidden = !(d.exists() && d.data().unreadS); }, function () {});
+
     document.querySelectorAll('.tabs button').forEach(function (b) {
       b.onclick = function () {
         document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
         document.querySelectorAll('section.tab').forEach(function (s) { s.hidden = s.id !== 't-' + b.dataset.t; });
+        if (b.dataset.t === 'chat' && chat) chat.read();
       };
     });
+    if (/[#&]chat\b/.test(location.hash)) document.querySelector('[data-t=chat]').click();
     show('app');
   }
 })();

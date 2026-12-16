@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>管理ページ · My Japanese</title>
-<link rel="stylesheet" href="portal.css?v=6">
+<link rel="stylesheet" href="portal.css?v=8">
 </head>
 <body class="adm">
 <header><div class="wrap top"><a class="logo" href="./">🌸 My Japanese <span>管理</span></a><div class="me" id="me" hidden><span id="mename"></span><button class="btn ghost small" id="logout">ログアウト</button></div></div></header>
@@ -22,6 +22,10 @@
   <div id="app" hidden>
     <h1 style="margin:22px 0 6px">管理ページ</h1>
     <p class="small">ここで入れた内容は、その生徒（と保護者）だけが見られます。</p>
+
+    <div class="card" style="margin-top:14px" id="chatcard"><h3>💬 メッセージ <span class="dot" id="chatdot" hidden></span></h3>
+      <p class="small">生徒とのやりとりです。左で生徒を選ぶと会話が出ます（新しいメッセージは自動で出ます）。ここに書いたことは、その生徒（と保護者）だけが見られます。</p>
+      <div class="inbox"><div class="who" id="who"></div><div><details class="pf pf-intake" id="pview" hidden><summary>🙋 プロフィール</summary><div id="pviewb"></div></details><div id="convo"><p class="empty">左から生徒を選んでください。</p></div></div></div></div>
 
     <div class="grid" style="margin-top:14px">
       <div class="card"><h3>➕ 生徒を追加・変更</h3>
@@ -64,7 +68,9 @@
     <div class="card" style="margin-top:14px"><h3>✍️ レビュー（確認待ち）</h3><div id="reviews"></div></div>
   </div>
 </div>
-<script src="fb.js?v=1"></script>
-<script src="admin.js?v=13"></script>
+<script src="fb.js?v=2"></script>
+<script src="chat.js?v=2"></script>
+<script src="profile.js?v=1"></script>
+<script src="admin.js?v=15"></script>
 </body>
 </html>
