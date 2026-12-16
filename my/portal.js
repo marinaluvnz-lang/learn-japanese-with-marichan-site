@@ -11,7 +11,7 @@
   function sendLink() {
     var em = $('email').value.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(em)) { msg('loginmsg', 'Please type your email first.', true); return; }
-    F.sendSignInLinkToEmail(F.auth, em, { url: here, handleCodeInApp: true }).then(function () {
+    F.sendSignInLinkToEmail(F.auth, em, { url: here + '?e=' + encodeURIComponent(em), handleCodeInApp: true }).then(function () {
       localStorage.setItem('mjEmail', em);
       msg('loginmsg', 'Check your email ✉️ We sent a login link to ' + em + '. (Look in spam too.)');
     }).catch(function (e) { msg('loginmsg', 'Sorry, could not send the link. ' + (e.code || ''), true); });
@@ -20,6 +20,7 @@
   $('mailform').onsubmit = function (e) {
     e.preventDefault();
     var em = $('email').value.trim().toLowerCase(), pw = $('pw').value;
+    if (LINK) { finishLink(em); return; }
     if (!pw) { sendLink(); return; }
     F.signInWithEmailAndPassword(F.auth, em, pw).catch(function (e) {
       msg('loginmsg', /invalid|wrong|not-found|credential/.test(e.code || '') ? 'Email or password is not right. First time, or forgot it? Press "Send me a login link".' :
@@ -52,12 +53,24 @@
   $('pwbtn').onclick = function () { if (F.auth.currentUser) { $('pwcancel').hidden = false; askPw(F.auth.currentUser); } };
   $('pwcancel').onclick = function () { location.reload(); };
 
-  if (F.isSignInWithEmailLink(F.auth, location.href)) {
-    var em = localStorage.getItem('mjEmail') || prompt('Please type your email again to log in:');
-    if (em) sessionStorage.setItem('mjNeedPw', '1');
-    if (em) F.signInWithEmailLink(F.auth, em.trim().toLowerCase(), location.href).then(function () {
-      localStorage.removeItem('mjEmail'); history.replaceState(null, '', here);
-    }).catch(function (e) { sessionStorage.removeItem('mjNeedPw'); if (F.auth.currentUser) { history.replaceState(null, '', here); return; } show('login'); msg('loginmsg', 'This login link is old or already used. Please ask for a new one. (' + (e.code || '') + ')', true); });
+  // Email link: the email rides along in the link (?e=…), so it works even in a mail app's own browser
+  // (Yahoo/Gmail apps open links in a mini browser where pop-ups don't show).
+  var LINK = F.isSignInWithEmailLink(F.auth, location.href) ? location.href : '';
+  function finishLink(em) {
+    sessionStorage.setItem('mjNeedPw', '1');
+    return F.signInWithEmailLink(F.auth, em.trim().toLowerCase(), LINK).then(function () {
+      localStorage.removeItem('mjEmail'); LINK = ''; history.replaceState(null, '', here);
+    }).catch(function (e) {
+      sessionStorage.removeItem('mjNeedPw'); LINK = ''; history.replaceState(null, '', here);
+      if (F.auth.currentUser) return;
+      show('login'); msg('loginmsg', /invalid-email/.test(e.code || '') ? 'This email does not match the link. Please type the email you booked with.' :
+        'This login link is old or already used. Please press "Send me a login link" again. (' + (e.code || '') + ')', true);
+    });
+  }
+  if (LINK) {
+    var em0 = new URLSearchParams(location.search).get('e') || localStorage.getItem('mjEmail');
+    if (em0) finishLink(em0);
+    else { show('login'); msg('loginmsg', 'Almost done! Type your email and press "Log in" to finish. ✨'); }
   }
 
   F.onAuthStateChanged(F.auth, function (user) {
