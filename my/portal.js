@@ -96,6 +96,7 @@
     return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   }
   function payBtn(l, name, light) {
+    if (!(+l.price > 0)) return '<span class="small">The payment button will appear here soon.</span>';
     return '<a class="btn small' + (light ? '' : ' pp') + '" href="' + esc(payUrl(l, name)) + '" target="_blank" rel="noopener">💳 Pay with PayPal' + (+l.price > 0 ? ' · USD ' + (+l.price) : '') + '</a>';
   }
   if (/[?&]paid=1/.test(location.search)) setTimeout(function () { alert('Thank you for your payment! 💗 Marichan will confirm it soon, and then your Zoom link will appear.'); history.replaceState(null, '', location.pathname); }, 600);

@@ -56,7 +56,7 @@
       return '<div class="lesson" style="grid-template-columns:110px 1fr;align-items:start" data-i="' + i + '"><div class="date"><b>' + esc(d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short' })) + '</b>' + esc(d.toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' })) + '</div><div>' +
         '<label>内容</label><input data-k="title" value="' + esc(l.title || '') + '">' +
         '<label>🎬 録画リンク</label><input data-k="video" value="' + esc(l.video || '') + '" placeholder="https://fathom.video/share/..."' + (s.recordingConsent ? '' : ' disabled') + '>' +
-        '<label>💵 料金（USD）</label><input data-k="price" type="number" value="' + esc(l.price || '') + '">' +
+        '<label>💵 料金（USD）</label><input data-k="price" type="number" value="' + esc(l.price || priceFor(l.title, l.mins || 60) || '') + '">' +
         '<label>🧾 PayPal 取引ID（自動で入ります）</label><input data-k="paypalTx" value="' + esc(l.paypalTx || '') + '">' +
         '<label>🎮 クイズのリンク</label><input data-k="quiz" value="' + esc(l.quiz || '') + '">' +
         '<label>📝 宿題</label><input data-k="hwText" value="' + esc(l.hwText || '') + '">' +
@@ -87,8 +87,17 @@
     });
   }
   $('l-sid').onchange = editor;
-  var PRICE = { 30: 40, 60: 55, 90: 62 };
-  $('l-mins').oninput = function () { if (PRICE[+this.value]) $('l-price').value = PRICE[+this.value]; };
+  // Same prices as the price table on the website (USD)
+  var TYPES = [
+    ['Trial lesson', 30, 15],
+    ['Personalized Conversation', 30, 40], ['Personalized Conversation', 60, 55], ['Personalized Conversation', 90, 62],
+    ['Advanced Output Practice', 30, 40], ['Advanced Output Practice', 60, 50], ['Advanced Output Practice', 90, 58],
+    ['Group lesson', 30, 55], ['Group lesson', 60, 75], ['Group lesson', 90, 85],
+    ['Omotenashi coaching', 60, 60]];
+  $('l-type').innerHTML = TYPES.map(function (t, i) { return '<option value="' + i + '"' + (i === 2 ? ' selected' : '') + '>' + esc(t[0]) + ' · ' + t[1] + '分 · USD ' + t[2] + '</option>'; }).join('');
+  function pickType() { var t = TYPES[+$('l-type').value]; $('l-mins').value = t[1]; $('l-price').value = t[2]; $('l-title').value = t[0]; }
+  $('l-type').onchange = pickType; pickType();
+  function priceFor(title, mins) { var t = TYPES.filter(function (x) { return x[0] === title && x[1] === +mins; })[0]; return t ? t[2] : 0; }
 
   function jst(iso) { var d = new Date(iso); return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
   function paidOf(q) {
