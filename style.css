@@ -71,3 +71,5 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:480px){.me{width:72px;height:72px}}
 
 .open-times{margin-top:22px;text-align:left}.open-times h3 small{font-weight:400;color:var(--mute);font-size:.8em}.open-times ul{list-style:none;padding:0;margin:8px 0 0;columns:2;column-gap:28px}.open-times li{break-inside:avoid;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.95rem}.open-times li small{color:var(--mute)}@media(max-width:640px){.open-times ul{columns:1}}
+
+.faq-item{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin:10px 0}.faq-item summary{cursor:pointer;font-weight:600}.faq-item p{margin:.6em 0 0;color:var(--mute)}
