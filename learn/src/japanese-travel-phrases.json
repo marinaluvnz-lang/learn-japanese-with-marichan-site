@@ -14,37 +14,46 @@
     {
      "jp": "こんにちは",
      "romaji": "konnichiwa",
-     "en": "Hello / Good afternoon"
+     "en": "Hello / Good afternoon",
+     "icon": "👋"
     },
     {
      "jp": "おはようございます",
      "romaji": "ohayō gozaimasu",
-     "en": "Good morning (polite)"
+     "en": "Good morning (polite)",
+     "icon": "🌅"
     },
     {
      "jp": "ありがとうございます",
      "romaji": "arigatō gozaimasu",
      "en": "Thank you very much",
-     "note": "Use this polite form with shop staff and strangers."
+     "note": "Use this polite form with shop staff and strangers.",
+     "icon": "🙏"
     },
     {
      "jp": "すみません",
      "romaji": "sumimasen",
      "en": "Excuse me / Sorry",
-     "note": "The most useful word in Japan: to call staff, to get past someone, or to apologize."
+     "note": "The most useful word in Japan: to call staff, to get past someone, or to apologize.",
+     "icon": "🙇"
     },
     {
      "jp": "はい / いいえ",
      "romaji": "hai / iie",
-     "en": "Yes / No"
+     "en": "Yes / No",
+     "icon": "⭕"
     },
     {
      "jp": "だいじょうぶです",
      "romaji": "daijōbu desu",
      "en": "I'm OK / No thank you",
-     "note": "Handy when a cashier asks if you need a bag."
+     "note": "Handy when a cashier asks if you need a bag.",
+     "icon": "🙆"
     }
-   ]
+   ],
+   "jp": "あいさつ",
+   "emojis": "🙇 👋 🌅 🙏 😊",
+   "theme": "pink"
   },
   {
    "h": "2. At a restaurant",
@@ -53,35 +62,44 @@
      "jp": "〇〇をください",
      "romaji": "〇〇 o kudasai",
      "en": "〇〇, please",
-     "note": "Point at the menu and say これをください (kore o kudasai) — \"this one, please\"."
+     "note": "Point at the menu and say これをください (kore o kudasai) — \"this one, please\".",
+     "icon": "👉"
     },
     {
      "jp": "おすすめは何ですか？",
      "romaji": "osusume wa nan desu ka?",
-     "en": "What do you recommend?"
+     "en": "What do you recommend?",
+     "icon": "🤔"
     },
     {
      "jp": "いただきます",
      "romaji": "itadakimasu",
-     "en": "Said before eating"
+     "en": "Said before eating",
+     "icon": "🙏"
     },
     {
      "jp": "ごちそうさまでした",
      "romaji": "gochisōsama deshita",
-     "en": "Said after eating — staff love hearing it!"
+     "en": "Said after eating — staff love hearing it!",
+     "icon": "😋"
     },
     {
      "jp": "おかいけい、おねがいします",
      "romaji": "okaikei, onegaishimasu",
-     "en": "The check, please"
+     "en": "The check, please",
+     "icon": "🧾"
     },
     {
      "jp": "〇〇アレルギーです",
      "romaji": "〇〇 arerugī desu",
      "en": "I'm allergic to 〇〇",
-     "note": "e.g. えび (ebi, shrimp), たまご (tamago, egg), ナッツ (nattsu, nuts)."
+     "note": "e.g. えび (ebi, shrimp), たまご (tamago, egg), ナッツ (nattsu, nuts).",
+     "icon": "⚠️"
     }
-   ]
+   ],
+   "jp": "レストランで",
+   "emojis": "🍜 🍣 🥢 🍵 🍱",
+   "theme": "orange"
   },
   {
    "h": "3. Shopping",
@@ -89,30 +107,38 @@
     {
      "jp": "いくらですか？",
      "romaji": "ikura desu ka?",
-     "en": "How much is it?"
+     "en": "How much is it?",
+     "icon": "💴"
     },
     {
      "jp": "カードは使えますか？",
      "romaji": "kādo wa tsukaemasu ka?",
-     "en": "Can I use a card?"
+     "en": "Can I use a card?",
+     "icon": "💳"
     },
     {
      "jp": "見ているだけです",
      "romaji": "mite iru dake desu",
-     "en": "I'm just looking"
+     "en": "I'm just looking",
+     "icon": "👀"
     },
     {
      "jp": "ふくろはいりません",
      "romaji": "fukuro wa irimasen",
-     "en": "I don't need a bag"
+     "en": "I don't need a bag",
+     "icon": "🛍️"
     },
     {
      "jp": "めんぜいできますか？",
      "romaji": "menzei dekimasu ka?",
      "en": "Can I shop tax-free?",
-     "note": "Bring your passport."
+     "note": "Bring your passport.",
+     "icon": "🛂"
     }
-   ]
+   ],
+   "jp": "かいもの",
+   "emojis": "🛍️ 💴 💳 👀 🧳",
+   "theme": "purple"
   },
   {
    "h": "4. Trains and getting around",
@@ -121,29 +147,37 @@
      "jp": "〇〇はどこですか？",
      "romaji": "〇〇 wa doko desu ka?",
      "en": "Where is 〇〇?",
-     "note": "えき (eki) station, トイレ (toire) toilet, コンビニ (konbini) convenience store."
+     "note": "えき (eki) station, トイレ (toire) toilet, コンビニ (konbini) convenience store.",
+     "icon": "📍"
     },
     {
      "jp": "この電車は〇〇に行きますか？",
      "romaji": "kono densha wa 〇〇 ni ikimasu ka?",
-     "en": "Does this train go to 〇〇?"
+     "en": "Does this train go to 〇〇?",
+     "icon": "🚃"
     },
     {
      "jp": "〇〇までおねがいします",
      "romaji": "〇〇 made onegaishimasu",
-     "en": "To 〇〇, please (in a taxi)"
+     "en": "To 〇〇, please (in a taxi)",
+     "icon": "🚕"
     },
     {
      "jp": "まっすぐ / みぎ / ひだり",
      "romaji": "massugu / migi / hidari",
-     "en": "Straight / right / left"
+     "en": "Straight / right / left",
+     "icon": "⬆️"
     },
     {
      "jp": "ちかいですか？",
      "romaji": "chikai desu ka?",
-     "en": "Is it close?"
+     "en": "Is it close?",
+     "icon": "🚶"
     }
-   ]
+   ],
+   "jp": "でんしゃ・みち",
+   "emojis": "🚃 🗺️ 🚕 🚉 🧭",
+   "theme": "blue"
   },
   {
    "h": "5. When you need help",
@@ -151,45 +185,59 @@
     {
      "jp": "えいごを話せますか？",
      "romaji": "eigo o hanasemasu ka?",
-     "en": "Do you speak English?"
+     "en": "Do you speak English?",
+     "icon": "🇬🇧"
     },
     {
      "jp": "わかりません",
      "romaji": "wakarimasen",
-     "en": "I don't understand"
+     "en": "I don't understand",
+     "icon": "😵"
     },
     {
      "jp": "もう一度おねがいします",
      "romaji": "mō ichido onegaishimasu",
-     "en": "One more time, please"
+     "en": "One more time, please",
+     "icon": "🔁"
     },
     {
      "jp": "ゆっくり話してください",
      "romaji": "yukkuri hanashite kudasai",
-     "en": "Please speak slowly"
+     "en": "Please speak slowly",
+     "icon": "🐢"
     },
     {
      "jp": "たすけてください",
      "romaji": "tasukete kudasai",
-     "en": "Please help me"
+     "en": "Please help me",
+     "icon": "🆘"
     },
     {
      "jp": "みちにまよいました",
      "romaji": "michi ni mayoimashita",
-     "en": "I'm lost"
+     "en": "I'm lost",
+     "icon": "🗺️"
     },
     {
      "jp": "びょういんはどこですか？",
      "romaji": "byōin wa doko desu ka?",
-     "en": "Where is the hospital?"
+     "en": "Where is the hospital?",
+     "icon": "🏥"
     },
     {
      "jp": "またね！",
      "romaji": "mata ne!",
-     "en": "See you! (casual)"
+     "en": "See you! (casual)",
+     "icon": "👋"
     }
-   ]
+   ],
+   "jp": "こまったとき",
+   "emojis": "🆘 🙋 👂 🏥 🗺️",
+   "theme": "teal"
   }
  ],
- "tip": "Don't worry about grammar. A big smile + すみません + pointing + ありがとうございます will get you through almost anything in Japan. If you want to have real conversations with people you meet — at an izakaya, a ryokan, or with new friends — that's exactly what we practice in my lessons."
+ "tip": "Don't worry about grammar. A big smile + すみません + pointing + ありがとうございます will get you through almost anything in Japan. If you want to have real conversations with people you meet — at an izakaya, a ryokan, or with new friends — that's exactly what we practice in my lessons.",
+ "theme": "pink",
+ "hero_jp": "りょこうの にほんご",
+ "hero_emojis": "🗾 ✈️ 🍣 🚄 ⛩️ 🗻"
 }
