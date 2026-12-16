@@ -165,7 +165,7 @@
         $('rqwish').hidden = true; $('rqsend').hidden = true;
       }
       $('rqsend').textContent = type === 'cancel' ? 'Yes, cancel' : 'Send request';
-      if (!late && type === 'cancel') $('rqmsg').innerHTML = '<div class="msg">' + (l.paid ? '💸 You paid for this lesson, so Marichan will refund it to your PayPal after she confirms.' : 'This lesson is not paid yet, so there is nothing to refund.') + '</div>';
+      if (!late && type === 'cancel') $('rqmsg').innerHTML = '<div class="msg">' + (l.paid ? '💸 You paid for this lesson, so it will be refunded to your PayPal after Marichan confirms (minus PayPal\'s processing fee).' : 'This lesson is not paid yet, so there is nothing to refund.') + '</div>';
       $('rqsend').onclick = function () {
         var wish = [];
         document.querySelectorAll('.rqt').forEach(function (x) { if (x.value) { var d = new Date(x.value); if (!isNaN(d)) wish.push(d.toISOString()); } });
