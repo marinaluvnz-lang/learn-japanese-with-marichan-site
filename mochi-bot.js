@@ -1,4 +1,4 @@
-/* 餅蔵 (Mochikura) — a small help bot for Learn Japanese with Marichan.
+/* 餅蔵 (Mochizou-san) — a small help bot for Learn Japanese with Marichan.
    It runs only in the visitor's browser: no AI service, no tracking, nothing typed here is sent anywhere. */
 (function () {
   var me = document.currentScript;
@@ -7,7 +7,7 @@
   var L = function (h, t) { return '<a href="' + home + h + '">' + t + '</a>'; };
 
   var A = {
-    hi: "Hi! I'm <b>Mochikura (餅蔵)</b> 🍡, Marichan's little helper. What would you like to know?",
+    hi: "Hi! I'm <b>Mochizou-san (餅蔵さん)</b> 🍡, Marichan's little helper. What would you like to know?",
     price: "💴 <b>Trial lesson: 30 min · USD 15</b> (first time only).<br>Personalized Conversation: USD 40 (30 min), 55 (60 min), 62 (90 min). Group lessons and Omotenashi coaching too — see " + L('#lessons', 'the price table') + ".",
     trial: "🌱 The <b>trial lesson</b> is 30 minutes of relaxed conversation for <b>USD 15</b>. Marichan checks your level and goals, corrects your mistakes and takes notes for you.<br>👉 " + L('#book', 'Choose a time for a trial'),
     book: "📅 How to book:<br>1. Pick an open time in " + L('#open-times', 'Open times') + " (shown in Japan time).<br>2. Book it on the booking page.<br>3. Pay with <b>PayPal within 24 hours</b>.<br>4. When the payment arrives, you get the Zoom link ✉️",
@@ -69,9 +69,9 @@
   var wrap = document.createElement('div');
   wrap.innerHTML =
     '<div id="mk-tease" hidden>Hi! Questions about lessons? I can help 🍡</div>' +
-    '<button id="mk-btn" type="button" aria-label="Open help chat with Mochikura"><img src="' + av + '" alt=""></button>' +
+    '<button id="mk-btn" type="button" aria-label="Open help chat with Mochizou-san"><img src="' + av + '" alt=""></button>' +
     '<div id="mk-box" role="dialog" aria-label="Help chat" hidden>' +
-    '<div id="mk-head"><img src="' + av + '" alt=""><div><b>Mochikura 餅蔵</b><small>Marichan\'s helper</small></div><button id="mk-x" type="button" aria-label="Close">×</button></div>' +
+    '<div id="mk-head"><img src="' + av + '" alt=""><div><b>Mochizou-san 餅蔵さん</b><small>Marichan\'s helper</small></div><button id="mk-x" type="button" aria-label="Close">×</button></div>' +
     '<div id="mk-log" aria-live="polite"></div><div id="mk-chips"></div>' +
     '<form id="mk-f"><input id="mk-in" placeholder="Ask me something…" autocomplete="off" maxlength="200"><button type="submit">Send</button></form>' +
     '<div id="mk-note">Simple helper bot · nothing you type is saved or sent</div></div>';
