@@ -88,8 +88,13 @@
   }
 
   var PAYHOW = 'Pay with PayPal to <b>marinaluvnz@gmail.com</b> (choose “goods or services”, and write your name and the lesson date).';
+  var SID = '';
+  function refOf(l) { // e.g. "ref test-202612170821" (student id + lesson time in JST) so the payment is matched to this lesson
+    var j = new Date(l.d.getTime() + 9 * 3600000).toISOString();
+    return 'ref ' + SID + '-' + j.slice(0, 4) + j.slice(5, 7) + j.slice(8, 10) + j.slice(11, 13) + j.slice(14, 16);
+  }
   function payUrl(l, name) {
-    var label = 'Japanese lesson - ' + name + ' - ' + fmtDate(l.d, { month: 'short', day: 'numeric' }) + ' ' + l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST)) + ' JST';
+    var label = 'Japanese lesson - ' + name + ' - ' + fmtDate(l.d, { month: 'short', day: 'numeric' }) + ' ' + l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST)) + ' JST - ' + refOf(l);
     var q = { cmd: '_xclick', business: 'marinaluvnz@gmail.com', item_name: label, currency_code: 'USD', no_shipping: '1', no_note: '0',
       'return': location.origin + location.pathname + '?paid=1', cancel_return: location.origin + location.pathname };
     if (+l.price > 0) q.amount = String(+l.price);
@@ -104,6 +109,7 @@
   // ---------- page ----------
   function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
   function render(S, email, sid) {
+    SID = sid;
     var name = S.name || 'friend', now = new Date();
     paintAv(S.avatar); avatarEditor(S, sid);
     $('mename').textContent = name; $('hello').textContent = 'Welcome back, ' + name + ' 👋';
