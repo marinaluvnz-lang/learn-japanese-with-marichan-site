@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /hw/
+Sitemap: https://learn-japanese-with-marichan.com/sitemap.xml
