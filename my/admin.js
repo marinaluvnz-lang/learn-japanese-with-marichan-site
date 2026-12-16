@@ -5,6 +5,7 @@
   function msg(el, text, err) { $(el).innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : ''; }
   function url(u) { u = (u || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : ''; }
   var STU = {};
+  var AUTO_REFUND = false; // PayPal personal account: refunds are done by hand (true = PayPal business + Apps Script keys)
 
   $('google').onclick = function () { F.signInWithPopup(F.auth, new F.GoogleAuthProvider()).catch(function (e) { msg('loginmsg', 'ログインできませんでした ' + (e.code || ''), true); }); };
   $('logout').onclick = function () { F.signOut(F.auth); };
@@ -97,15 +98,18 @@
   }
   function loadRefunds() {
     F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('refund', 'in', ['todo', 'manual', 'error', 'done']))).then(function (qs) {
-      var R = []; qs.forEach(function (d) { R.push(d.data()); });
+      var R = []; qs.forEach(function (d) { var x = d.data(); x._id = d.id; R.push(x); });
       R.sort(function (a, b) { return String(b.lessonStart).localeCompare(String(a.lessonStart)); });
-      var label = { todo: '⏳ 返金まち（1時間以内）', done: '✅ 返金ずみ', manual: '✋ 手で返金してください', error: '⚠️ 返金できませんでした' };
+      var label = { todo: '⏳ 返金まち（1時間以内）', done: '✅ 返金ずみ', manual: '✋ PayPal で返金してください（受け取った金額＝手数料を引いたあとの金額を返金）', error: '⚠️ 返金できませんでした' };
       $('refunds').innerHTML = R.length ? R.slice(0, 20).map(function (q) {
         var who = (STU[q.sid] && STU[q.sid].name) || q.sid;
         return '<div class="lesson" style="grid-template-columns:1fr auto"><div><b>' + esc(who) + '</b> さん · ' + esc(jst(q.lessonStart)) + (q.amount ? ' · USD ' + (+q.amount) : '') +
           (q.refundNote ? '<div class="small">' + esc(q.refundNote) + '</div>' : '') + '</div><span class="small">' + (label[q.refund] || '') +
-          (q.refund === 'manual' || q.refund === 'error' ? ' <a href="https://www.paypal.com/myaccount/activities/" target="_blank" rel="noopener">PayPal</a>' : '') + '</span></div>';
+          (q.refund === 'manual' || q.refund === 'error' ? ' <a href="https://www.paypal.com/myaccount/activities/" target="_blank" rel="noopener">PayPal を開く</a> <button class="btn small" data-refdone="' + esc(q._id) + '">返金した ✓</button>' : '') + '</span></div>';
       }).join('') : '<p class="empty">返金はありません。</p>';
+      document.querySelectorAll('[data-refdone]').forEach(function (b) {
+        b.onclick = function () { F.updateDoc(F.doc(F.db, 'requests', b.dataset.refdone), { refund: 'done', refundAt: new Date().toISOString(), refundNote: 'Refunded by hand in PayPal' }).then(loadRefunds); };
+      });
     }).catch(function () { $('refunds').innerHTML = ''; });
   }
   function loadRq() {
@@ -126,11 +130,11 @@
             var L = (s.lessons || []).slice(), i = L.findIndex(function (l) { return new Date(l.start).getTime() === new Date(q.lessonStart).getTime(); });
             if (i < 0) { out.textContent = 'その授業が見つかりません（もう消えているかも）'; return; }
             var refund = q.type === 'cancel' && L[i].paid, gone = L[i];
-            var done = q.type === 'cancel' ? 'キャンセルしました' + (refund ? '。💸 1時間以内に PayPal から自動で返金します' : '') : '日時を変えました';
+            var done = q.type === 'cancel' ? 'キャンセルしました' + (refund ? (AUTO_REFUND ? '。💸 1時間以内に PayPal から自動で返金します' : '。💸 下の「返金」から PayPal で返金してください') : '') : '日時を変えました';
             if (q.type === 'cancel') L.splice(i, 1); else L[i] = Object.assign({}, L[i], { start: q.wish[+b.dataset.w] });
             F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
               .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { status: 'done', decided: q.type === 'cancel' ? 'cancel' : q.wish[+b.dataset.w] }); })
-              .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { refund: refund ? 'todo' : 'none', tx: (gone && gone.paypalTx) || '', amount: (gone && gone.price) || 0 }); })
+              .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { refund: refund ? (AUTO_REFUND ? 'todo' : 'manual') : 'none', tx: (gone && gone.paypalTx) || '', amount: (gone && gone.price) || 0 }); })
               .then(function () { out.textContent = ' ' + done + ' ✅'; setTimeout(load, refund ? 4000 : 0); })
               .catch(function (e) { out.textContent = ' できませんでした ' + (e.code || ''); });
           };
