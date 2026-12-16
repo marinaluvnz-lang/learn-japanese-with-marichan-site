@@ -121,3 +121,9 @@ nav a.lang{font-weight:700;color:var(--pink-d);white-space:nowrap}header.top .lo
 @media(max-width:700px){header.top nav a.lang{order:-1}}
 @media(min-width:701px){header.top nav{white-space:nowrap}header.top nav a{margin-left:14px}}
 .policy{background:#fff7e6;border:1px solid #f3d9a4;border-radius:14px;padding:12px 16px;margin:12px 0;font-size:.92rem}.policy ul{margin:6px 0 0;padding-left:20px}.policy li{margin:3px 0}
+nav a.login{border:2px solid var(--pink);border-radius:999px;padding:6px 14px;color:var(--pink-d);font-weight:700;white-space:nowrap}
+@media(max-width:700px){header.top nav a.login{order:-1;border:1px solid var(--pink);padding:6px 12px}}
+@media(min-width:701px) and (max-width:1200px){header.top nav a{margin-left:10px;font-size:.92rem}header.top nav a.login,header.top nav a.btn{padding:6px 12px}}
+@media(max-width:700px){header.top nav a.fl{order:-4}header.top nav a.btn{order:-3}header.top nav a.login{order:-2}header.top nav a.lang{order:-1}}
+@media(min-width:701px) and (max-width:1020px){header.top nav a[href="#after"],header.top nav a[href="#reviews"]{display:none}}
+@media(min-width:701px) and (max-width:880px){header.top nav a[href="#about"],header.top nav a[href="#lessons"]{display:none}}
