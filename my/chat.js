@@ -16,6 +16,7 @@ window.MChat = (function () {
     ryoukai: 'りょうかい！', otsukare: 'おつかれさま！', yoroshiku: 'よろしくね！', omedetou: 'おめでとう！', gomen: 'ごめんね', oyasumi: 'おやすみ〜' };
   var IMG_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/, PDF_RE = /^data:application\/pdf;base64,[A-Za-z0-9+\/=]+$/;
   var TEACHER = '../marina.jpg';
+  var REACT = ['❤️', '👍', '😂', '😮', '🙏', '🎉']; // like LINE / italki: one reaction from each person (rS = student, rT = teacher)
   function av(v) {
     if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v || '') || v === TEACHER) return '<span class="cav"><img src="' + v + '" alt=""></span>';
     return '<span class="cav">' + esc(v && v.length <= 8 ? v : '🙂') + '</span>';
@@ -116,23 +117,43 @@ window.MChat = (function () {
       } else if (x.file && PDF_RE.test(x.file)) body = '<a class="pdf" href="' + x.file + '" download="' + esc((x.fname || 'file').replace(/[^\w.\- ]/g, '_')) + '">📄 ' + esc(x.fname || 'file.pdf') + '</a>';
       else body = linkify(x.text);
       var plain = x.sticker || x.img ? ' plain' : '';
+      var rx = [x.rS, x.rT].filter(function (r) { return REACT.indexOf(r) >= 0; });
+      var react = '<button type="button" class="rbtn" data-rx="' + id + '" title="' + (ja ? 'リアクション' : 'React') + '">☺︎+</button>' +
+        (rx.length ? '<span class="rx" data-rx="' + id + '">' + rx.map(esc).join('') + '</span>' : '');
       var face = x.from === 't' ? avT : avS();
       if (o.onWho && !mine) face = '<button type="button" class="face" data-who>' + face + '</button>';
       return '<div class="crow ' + (mine ? 'mine' : 'theirs') + '">' + face +
         '<div class="bub ' + (mine ? 'mine' : 'theirs') + plain + '"><div>' + body + '</div><span>' + t +
-        (teacher ? ' · <button type="button" class="delm" data-del="' + id + '">' + T.del + '</button>' : '') + '</span></div></div>';
+        (teacher ? ' · <button type="button" class="delm" data-del="' + id + '">' + T.del + '</button>' : '') + '</span>' + react + '</div></div>';
     }
     var last = [];
     function draw() {
       m.innerHTML = last.length ? last.map(function (p) { return bubble(p[1], p[0]); }).join('') : '<p class="empty">' + T.empty + '</p>';
       m.querySelectorAll('[data-show]').forEach(function (b) { b.onclick = function () { shown[b.dataset.show] = 1; draw(); }; });
       if (o.onWho) m.querySelectorAll('[data-who]').forEach(function (b) { b.onclick = o.onWho; });
+      m.querySelectorAll('[data-rx]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); picker(b, b.dataset.rx); }; });
       m.querySelectorAll('[data-zoom]').forEach(function (i) { i.onclick = function () { zoom(i.src); }; });
       m.querySelectorAll('[data-del]').forEach(function (b) {
         b.onclick = function () { if (confirm(T.delq)) F.deleteDoc(F.doc(F.db, 'chats', o.sid, 'msgs', b.dataset.del)).catch(function (e) { info(T.err + ' (' + esc(e.code || '') + ')', true); }); };
       });
       m.scrollTop = m.scrollHeight;
     }
+    var mine = o.me === 's' ? 'rS' : 'rT';
+    function picker(anchor, id) {
+      var old = m.querySelector('.rpick'); if (old) { old.remove(); if (old.dataset.id === id) return; }
+      var cur = (last.filter(function (p) { return p[0] === id; })[0] || [])[1] || {};
+      var pk = document.createElement('div'); pk.className = 'rpick'; pk.dataset.id = id;
+      pk.innerHTML = REACT.map(function (r) { return '<button type="button"' + (cur[mine] === r ? ' class="on"' : '') + '>' + r + '</button>'; }).join('');
+      anchor.closest('.bub').appendChild(pk);
+      pk.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation(); pk.remove();
+          var v = cur[mine] === b.textContent ? '' : b.textContent, p = {}; p[mine] = v; // tap the same one again to take it back
+          F.updateDoc(F.doc(F.db, 'chats', o.sid, 'msgs', id), p).catch(function (er) { info(T.err + ' (' + esc(er.code || '') + ')', true); });
+        };
+      });
+    }
+    document.addEventListener('click', function () { var pk = m.querySelector('.rpick'); if (pk) pk.remove(); });
     var u1 = F.onSnapshot(F.query(F.collection(F.db, 'chats', o.sid, 'msgs'), F.orderBy('at', 'desc'), F.limit(150)), function (snap) {
       var a = []; snap.forEach(function (d) { a.push([d.id, d.data()]); }); a.reverse(); last = a; draw(); read();
     }, function (e) { m.innerHTML = '<p class="empty">' + T.load + ' (' + esc(e.code || '') + ')</p>'; });
