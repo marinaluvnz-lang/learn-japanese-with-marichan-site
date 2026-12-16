@@ -109,6 +109,10 @@
         if (t < now && now - t < 3 * 24 * H && !l.quiz) A.push([4, '🎮', '<b>' + nm(sid) + '</b> さんの授業（' + esc(jst(l.start)) + '）のクイズ・宿題がまだです（Claude に「' + nm(sid) + 'さんのクイズ作って」）', '授業を見る', 'lesson:' + sid]);
       });
     });
+    Object.keys(STU).forEach(function (sid) { // booked on the website → became a student automatically
+      var c = Date.parse(STU[sid].created || '');
+      if (STU[sid].auto && c && now - c < 3 * 24 * H) A.push([1, '🆕', '<b>' + nm(sid) + '</b> さんが予約して、自動で生徒になりました（' + esc((STU[sid].viewers || [])[0] || '') + '）', 'あいさつする', 'chat:' + sid]);
+    });
     if (RV.length) A.push([5, '✍️', 'レビューが ' + RV.length + ' 件、確認を待っています', '確認する', 'go:rvcard']);
     A.sort(function (a, b) { return a[0] - b[0]; });
     $('actcount').textContent = A.length ? A.length + ' 件' : '';
