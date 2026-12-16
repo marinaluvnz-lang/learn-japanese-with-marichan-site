@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>My Japanese — Student page · Learn Japanese with Marichan</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
-<link rel="stylesheet" href="portal.css?v=9">
+<link rel="stylesheet" href="portal.css?v=11">
 </head>
 <body>
 <header><div class="wrap top"><a class="logo" href="../">🌸 Learn Japanese with <span>Marichan</span></a><div class="me" id="me" hidden><button class="av" id="avbtn" title="Edit my picture" style="border:0;cursor:pointer;overflow:hidden;padding:0;font-size:1.1rem">🙂</button><span id="mename"></span><button class="btn ghost small" id="logout">Log out</button></div></div></header>
@@ -35,7 +35,7 @@
 <div id="app" hidden><div class="wrap">
   <div class="hello" style="display:flex;align-items:center;gap:16px"><button class="bigav" id="bigav" title="Edit my picture">🙂<span class="pen">✏️</span></button><div><p class="small jp" style="margin:0">おかえりなさい！</p><h1 id="hello"></h1></div></div>
   <div class="tabs" role="tablist">
-    <button class="on" data-t="home">🏠 Home</button><button data-t="lessons">📚 My lessons</button><button data-t="videos">🎬 My videos</button><button data-t="cards">🃏 Word cards</button><button data-t="badges">🏅 Progress</button><button data-t="chat">💬 Messages<span class="dot" id="chatdot" hidden></span></button><button data-t="review">✍️ Review</button>
+    <button class="on" data-t="home">🏠 Home</button><button data-t="lessons">📚 My lessons</button><button data-t="videos">🎬 My videos</button><button data-t="cards">🃏 Word cards</button><button data-t="badges">🏅 Progress</button><button data-t="chat" class="tab-chat">💬 Messages<span class="newb" id="chatdot" hidden>NEW</span></button><button data-t="review">✍️ Review</button>
   </div>
 
   <section class="tab" id="t-home">
@@ -44,6 +44,7 @@
       <div class="card" id="hwcard"></div>
       <div class="card"><h3>📒 My lesson notes</h3><p class="small">Everything we covered, organised by date.</p><div id="doclink"></div></div>
     </div>
+    <div class="card msgcard" id="msgcard"><span class="cav big"><img src="../marina.jpg" alt=""></span><div class="mc-t"><b id="mc-h">💬 Messages with Marichan</b><p id="mc-p">Ask anything about your lessons, homework or Japanese — Marichan usually replies within a day.</p></div><button class="btn" id="mc-go">Open messages</button></div>
     <div class="card pf" id="pfcard" style="margin-top:14px"><div class="pf-head"><h3>🙋 About me</h3><button class="btn ghost small" id="pfedit">✏️ Edit my profile</button></div><div id="pfbody"></div></div>
     <h3 style="margin:22px 0 10px">My Japanese so far</h3>
     <div class="grid">
@@ -119,6 +120,6 @@
 <script src="fb.js?v=2"></script>
 <script src="chat.js?v=3"></script>
 <script src="profile.js?v=2"></script>
-<script src="portal.js?v=13"></script>
+<script src="portal.js?v=15"></script>
 </body>
 </html>

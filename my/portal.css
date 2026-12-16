@@ -105,3 +105,13 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .crow.mine{align-self:flex-end;flex-direction:row-reverse}.crow.theirs{align-self:flex-start}
 .inbox .who button{flex-direction:row;align-items:center;gap:10px}.inbox .who .cav{width:42px;height:42px;font-size:1.4rem}
 .inbox .who .wt{display:flex;flex-direction:column;gap:2px;min-width:0}.inbox .who small{max-width:170px}
+/* messages on Home + tab badge */
+.msgcard{margin-top:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:2px solid var(--pink);background:linear-gradient(120deg,#fff,#fdeef2)}
+.msgcard .mc-t{flex:1;min-width:200px}.msgcard .mc-t b{font-size:1.1rem}.msgcard .mc-t p{margin:4px 0 0;color:var(--mute);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cav.big{width:56px;height:56px;border:3px solid #fff;box-shadow:0 2px 8px rgba(201,86,111,.25)}
+.msgcard.new{border-color:var(--pink-d);box-shadow:0 0 0 4px rgba(201,86,111,.15);animation:mcpulse 2s ease-in-out infinite}.msgcard.new .mc-t p{color:var(--ink);font-weight:600}
+@keyframes mcpulse{50%{box-shadow:0 0 0 8px rgba(201,86,111,.08)}}
+.tabs .tab-chat{border-color:var(--pink);color:var(--pink-d);font-weight:700}
+.newb{display:inline-block;margin-left:6px;background:#e0245e;color:#fff;font-size:.7rem;font-weight:800;border-radius:999px;padding:2px 7px;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.msgcard.new{animation:none}}
+.msgcard{margin-bottom:14px}#t-home>.msgcard:first-child{margin-top:0}

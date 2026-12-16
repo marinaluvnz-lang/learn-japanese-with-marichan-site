@@ -253,7 +253,18 @@
 
     // 💬 chat with Marichan (live). The red dot shows a new message from her.
     var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en', avS: function () { return S.avatar; } }) : null;
-    F.onSnapshot(F.doc(F.db, 'chats', sid), function (d) { $('chatdot').hidden = !(d.exists() && d.data().unreadS); }, function () {});
+    F.onSnapshot(F.doc(F.db, 'chats', sid), function (d) {
+      var c = d.exists() ? d.data() : {}, isNew = !!c.unreadS;
+      $('chatdot').hidden = !isNew;
+      $('msgcard').classList.toggle('new', isNew);
+      var mc = $('msgcard'), g = document.querySelector('#t-home .grid'); // a new message jumps to the top of Home (easy to see on phones)
+      if (isNew) g.parentNode.insertBefore(mc, g); else g.parentNode.insertBefore(mc, g.nextSibling);
+      $('mc-h').textContent = isNew ? '💌 New message from Marichan!' : '💬 Messages with Marichan';
+      $('mc-p').textContent = c.lastText ? (c.lastFrom === 't' ? 'Marichan: ' : c.lastFrom === 's' ? 'You: ' : '') + c.lastText
+        : 'Ask anything about your lessons, homework or Japanese — Marichan usually replies within a day.';
+      $('mc-go').textContent = isNew ? 'Read & reply' : (c.lastText ? 'Open messages' : 'Say hi 👋');
+    }, function () {});
+    $('mc-go').onclick = function () { document.querySelector('[data-t=chat]').click(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
     document.querySelectorAll('.tabs button').forEach(function (b) {
       b.onclick = function () {
