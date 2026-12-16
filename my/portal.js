@@ -43,10 +43,14 @@
       F.updatePassword(user, $('newpw').value).then(function () { msg('pwmsg', 'Saved ✅'); setTimeout(done, 700); })
         .catch(function (e) {
           if (e.code === 'auth/weak-password') msg('pwmsg', 'Please use 6 or more characters.', true);
+          else if (e.code === 'auth/requires-recent-login') { msg('pwmsg', 'For safety, please log out, log in again with "Send me a login link", then make your password.', true); }
           else { msg('pwmsg', 'Could not save a password now (' + (e.code || '') + '). You can keep using the email link.', true); setTimeout(done, 2500); }
         });
     };
   }
+
+  $('pwbtn').onclick = function () { if (F.auth.currentUser) { $('pwcancel').hidden = false; askPw(F.auth.currentUser); } };
+  $('pwcancel').onclick = function () { location.reload(); };
 
   if (F.isSignInWithEmailLink(F.auth, location.href)) {
     var em = localStorage.getItem('mjEmail') || prompt('Please type your email again to log in:');
