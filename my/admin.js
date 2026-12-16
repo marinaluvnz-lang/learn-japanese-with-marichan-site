@@ -5,7 +5,7 @@
   function msg(el, text, err) { $(el).innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : ''; }
   function url(u) { u = (u || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : ''; }
   var STU = {};
-  var AUTO_REFUND = false; // PayPal personal account: refunds are done by hand (true = PayPal business + Apps Script keys)
+  var AUTO_REFUND = true; // PayPal personal account: refunds are done by hand (true = PayPal business + Apps Script keys)
 
   $('google').onclick = function () { F.signInWithPopup(F.auth, new F.GoogleAuthProvider()).catch(function (e) { msg('loginmsg', 'ログインできませんでした ' + (e.code || ''), true); }); };
   $('logout').onclick = function () { F.signOut(F.auth); };
