@@ -3,8 +3,9 @@
 (function () {
   var me = document.currentScript;
   var base = me ? me.src.replace(/mochi-bot\.js.*$/, '') : '/';
+  var ES = (document.documentElement.lang || '').slice(0, 2) === 'es';
   var home = base; // site root
-  var L = function (h, t) { return '<a href="' + home + h + '">' + t + '</a>'; };
+  var L = function (h, t) { var u = (ES && h.charAt(0) === '#') ? base + 'es/' + h : home + h; return '<a href="' + u + '">' + t + '</a>'; };
 
   var A = {
     hi: "Hi! I'm <b>Mochizou-san (餅蔵さん)</b> 🍡, Marichan's little helper. What would you like to know?",
@@ -26,26 +27,48 @@
     thanks: "You're welcome! がんばってね 💪🍡",
     other: "Hmm, I'm a simple helper and I'm not sure about that one 🙇 You can read the " + L('#faq', 'FAQ') + ", or ask Marichan directly via " + L('#contact', 'Contact') + " — or ask in your " + L('#book', 'trial lesson') + "!"
   };
+
+  if (ES) A = {
+    hi: "¡Hola! Soy <b>Mochizou-san (餅蔵さん)</b> 🍡, el pequeño ayudante de Marichan. ¿Qué te gustaría saber?",
+    price: "💴 <b>Clase de prueba: 30 min · USD 15</b> (solo la primera vez).<br>Conversación personalizada: USD 40 (30 min), 55 (60 min), 62 (90 min). También hay clases en grupo y Omotenashi — mira " + L('#lessons', 'la tabla de precios') + ".",
+    trial: "🌱 La <b>clase de prueba</b> son 30 minutos de conversación relajada por <b>USD 15</b>. Marichan ve tu nivel y tus metas, corrige tus errores y toma notas para ti.<br>👉 " + L('#book', 'Elegir un horario'),
+    book: "📅 Cómo reservar:<br>1. Elige un horario en " + L('#open-times', 'Horarios disponibles') + " (hora de Japón).<br>2. Resérvalo en la página de reservas.<br>3. Paga con <b>PayPal en 24 horas</b>.<br>4. Cuando llegue el pago, recibes el enlace de Zoom ✉️",
+    times: "🕒 Todos los horarios están en " + L('#open-times', 'Horarios disponibles') + ". Están en hora de Japón (JST) y, si estás fuera de Japón, también ves tu hora local. Se actualizan varias veces al día.",
+    level: "📚 ¡Todos los niveles son bienvenidos! Desde cero hasta avanzado, niños y adultos. Las clases siguen tus intereses: anime, viajes, JLPT, negocios… Prueba las " + L('learn/', 'lecciones gratis') + " (en inglés), cada una con su nivel JLPT (N5 = más fácil, N1 = más difícil).",
+    free: "🎁 Las lecciones gratis con fotos y tarjetas de frases están aquí: " + L('learn/', 'Lecciones gratis') + " (en inglés). Hay nuevas cada semana.",
+    after: "📝 Después de cada clase recibes <b>tu propio quiz de repaso y tarea</b>, hechos con lo que practicaste, para repasar a tu ritmo.",
+    cancel: "🔁 Cancelación o cambio gratis <b>hasta 24 horas</b> antes de la clase.",
+    teacher: "🌸 Marichan (Marina) es profesora de japonés certificada en Miyazaki, Japón. Fue azafata internacional, estudió Ciencias Lingüísticas, habla japonés, inglés y español, y ha dado más de 3.900 clases a estudiantes de más de 20 países. " + L('#about', 'Más sobre ella'),
+    group: "👨‍👩‍👧 Hay clases en grupo para 2–6 personas (familia, amigos, parejas) de todos los niveles. Mira " + L('#lessons', 'Clases') + ".",
+    kids: "🧒 ¡Los niños son bienvenidos! Las clases son divertidas y se adaptan a su nivel. Solo se graba con permiso de los padres.",
+    record: "🔒 Las clases solo se graban con tu permiso (y con permiso de los padres si eres menor de 18). Mira la " + L('privacy.html', 'Política de privacidad') + " (en inglés).",
+    lang: "🗣️ Marichan enseña en japonés y puede ayudarte en español sencillo (nivel intermedio) o en inglés — lo que te ayude más.",
+    pay: "💳 El pago es con <b>PayPal</b> (también puedes usar tarjeta a través de PayPal) dentro de las 24 horas después de reservar.",
+    zoom: "💻 Las clases son en línea por <b>Zoom</b>. Recibes el enlace por correo cuando se confirma tu pago.",
+    thanks: "¡De nada! がんばってね 💪🍡",
+    other: "Mmm, soy un ayudante sencillo y no estoy seguro de eso 🙇 Puedes leer las " + L('#faq', 'preguntas frecuentes') + " o escribir a Marichan en " + L('#contact', 'Contacto') + ", ¡o preguntarle en tu " + L('#book', 'clase de prueba') + "!"
+  };
   var K = [
     ['thanks', /thank|gracias|ありがと/i],
     ['trial', /trial|first (lesson|class)|prueba|体験/i],
     ['price', /price|cost|how much|fee|usd|\$|precio|cu[aá]nto|料金|値段|いくら/i],
     ['cancel', /cancel|reschedul|change.*(time|date)|cambiar|キャンセル|変更/i],
     ['pay', /pay|paypal|card|credit|pago|支払/i],
-    ['zoom', /zoom|online|link|video/i],
+    ['zoom', /zoom|online|link|video|en l[ií]nea|enlace/i],
     ['times', /time|when|schedule|available|open|slot|horario|hora|時間|空き/i],
-    ['book', /book|reserv|sign up|start|join|予約/i],
-    ['free', /free|article|blog|gratis|無料|記事/i],
+    ['book', /book|reserv|sign up|start|join|empezar|予約/i],
+    ['free', /free|article|blog|gratis|lecci[oó]n|無料|記事/i],
     ['kids', /kid|child|son|daughter|niñ|hij|子ども|子供/i],
     ['group', /group|family|friends|couple|grupo|familia|グループ/i],
     ['level', /level|beginner|advanced|jlpt|n[1-5]\b|nivel|principiante|レベル|初心者/i],
-    ['after', /quiz|homework|review|tarea|宿題|復習/i],
-    ['record', /record|privacy|grab|録画/i],
+    ['after', /quiz|homework|review|tarea|repaso|宿題|復習/i],
+    ['record', /record|privacy|grab|privacidad|録画/i],
     ['lang', /english|spanish|español|ingl[eé]s|英語|スペイン/i],
-    ['teacher', /teacher|marina|marichan|who|experience|profesora|先生/i],
+    ['teacher', /teacher|marina|marichan|who|experience|profesora|qui[eé]n|experiencia|先生/i],
     ['hi', /^(hi|hello|hey|hola|こんにちは|やあ)\b/i]
   ];
-  var CHIPS = [['💴 Price', 'price'], ['🌱 Trial lesson', 'trial'], ['📅 How to book', 'book'], ['🕒 Open times', 'times'],
+  var CHIPS = ES ? [['💴 Precio', 'price'], ['🌱 Clase de prueba', 'trial'], ['📅 Cómo reservar', 'book'], ['🕒 Horarios', 'times'],
+    ['📚 Niveles', 'level'], ['🎁 Lecciones gratis', 'free'], ['🔁 Cancelar', 'cancel'], ['🌸 Sobre Marichan', 'teacher']] : [['💴 Price', 'price'], ['🌱 Trial lesson', 'trial'], ['📅 How to book', 'book'], ['🕒 Open times', 'times'],
     ['📚 Levels', 'level'], ['🎁 Free lessons', 'free'], ['🔁 Cancel', 'cancel'], ['🌸 About Marichan', 'teacher']];
 
   var css = '#mk-btn{position:fixed;right:18px;bottom:18px;z-index:50;width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:#fdeef2;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;padding:0;overflow:hidden;transition:transform .2s}' +
@@ -66,15 +89,17 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var av = base + 'mochi.svg';
+  var T = ES ? ['¡Hola! ¿Preguntas sobre las clases? Te ayudo 🍡', 'Abrir chat de ayuda con Mochizou-san', 'Chat de ayuda', 'Ayudante de Marichan', 'Cerrar', 'Pregúntame algo…', 'Enviar', 'Bot sencillo · nada de lo que escribes se guarda ni se envía']
+    : ['Hi! Questions about lessons? I can help 🍡', 'Open help chat with Mochizou-san', 'Help chat', "Marichan's helper", 'Close', 'Ask me something…', 'Send', 'Simple helper bot · nothing you type is saved or sent'];
   var wrap = document.createElement('div');
   wrap.innerHTML =
-    '<div id="mk-tease" hidden>Hi! Questions about lessons? I can help 🍡</div>' +
-    '<button id="mk-btn" type="button" aria-label="Open help chat with Mochizou-san"><img src="' + av + '" alt=""></button>' +
-    '<div id="mk-box" role="dialog" aria-label="Help chat" hidden>' +
-    '<div id="mk-head"><img src="' + av + '" alt=""><div><b>Mochizou-san 餅蔵さん</b><small>Marichan\'s helper</small></div><button id="mk-x" type="button" aria-label="Close">×</button></div>' +
+    '<div id="mk-tease" hidden>' + T[0] + '</div>' +
+    '<button id="mk-btn" type="button" aria-label="' + T[1] + '"><img src="' + av + '" alt=""></button>' +
+    '<div id="mk-box" role="dialog" aria-label="' + T[2] + '" hidden>' +
+    '<div id="mk-head"><img src="' + av + '" alt=""><div><b>Mochizou-san 餅蔵さん</b><small>' + T[3] + '</small></div><button id="mk-x" type="button" aria-label="' + T[4] + '">×</button></div>' +
     '<div id="mk-log" aria-live="polite"></div><div id="mk-chips"></div>' +
-    '<form id="mk-f"><input id="mk-in" placeholder="Ask me something…" autocomplete="off" maxlength="200"><button type="submit">Send</button></form>' +
-    '<div id="mk-note">Simple helper bot · nothing you type is saved or sent</div></div>';
+    '<form id="mk-f"><input id="mk-in" placeholder="' + T[5] + '" autocomplete="off" maxlength="200"><button type="submit">' + T[6] + '</button></form>' +
+    '<div id="mk-note">' + T[7] + '</div></div>';
   document.body.appendChild(wrap);
 
   var $ = function (id) { return document.getElementById(id); };

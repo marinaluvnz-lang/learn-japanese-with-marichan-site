@@ -117,3 +117,6 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:560px){.learn h1{font-size:1.65rem;line-height:1.3}}
 .ny-banner{background:linear-gradient(90deg,#c9566f,#e8879c);text-align:center;font-size:.92rem;padding:8px 12px}
 .ny-banner a{color:#fff;text-decoration:none}.ny-banner span{display:inline-block;margin-left:8px;text-decoration:underline;font-weight:700}
+nav a.lang{font-weight:700;color:var(--pink-d);white-space:nowrap}header.top .logo{white-space:nowrap}
+@media(max-width:700px){header.top nav a.lang{order:-1}}
+@media(min-width:701px){header.top nav{white-space:nowrap}header.top nav a{margin-left:14px}}
