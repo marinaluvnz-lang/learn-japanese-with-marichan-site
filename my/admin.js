@@ -4,7 +4,7 @@
   function show(id) { ['loading', 'login', 'none', 'app'].forEach(function (x) { $(x).hidden = x !== id; }); }
   function msg(el, text, err) { $(el).innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : ''; }
   function url(u) { u = (u || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : ''; }
-  var STU = {};
+  var STU = {}, RQ = [], RF = [], RV = [];
   var AUTO_REFUND = true; // PayPal personal account: refunds are done by hand (true = PayPal business + Apps Script keys)
 
   $('google').onclick = function () { F.signInWithPopup(F.auth, new F.GoogleAuthProvider()).catch(function (e) { msg('loginmsg', 'ログインできませんでした ' + (e.code || ''), true); }); };
@@ -37,6 +37,7 @@
       return F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('status', '==', 'pending')));
     }).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
+      RV = R; actions();
       $('reviews').innerHTML = R.length ? R.map(function (r) {
         var d = r[1];
         return '<div class="lesson" style="grid-template-columns:1fr auto"><div><b>' + '★'.repeat(d.stars || 0) + '</b> <span class="small">' + esc(d.email) + (d.consent ? ' · サイト掲載OK' : ' · 掲載NG') + '</span><p style="margin:4px 0">' + esc(d.text) + '</p></div><div><button class="btn small" data-r="' + r[0] + '" data-s="approved">OK</button> <button class="btn ghost small" data-r="' + r[0] + '" data-s="hidden">出さない</button></div></div>';
@@ -54,7 +55,11 @@
     if (inboxOn) return; inboxOn = true;
     F.onSnapshot(F.collection(F.db, 'chats'), function (qs) {
       CH = {}; qs.forEach(function (d) { CH[d.id] = d.data(); });
-      drawWho();
+      drawWho(); actions();
+      if (!openSid) { // open the newest conversation (unread first), like italki
+        var ids = Object.keys(STU).filter(function (i) { return CH[i]; }).sort(function (a, b) { return (CH[b].unreadT ? 1 : 0) - (CH[a].unreadT ? 1 : 0) || (CH[b].lastAt ? CH[b].lastAt.toMillis() : 0) - (CH[a].lastAt ? CH[a].lastAt.toMillis() : 0); });
+        if (ids[0]) openConvo(ids[0]);
+      }
     }, function (e) { $('who').innerHTML = '<p class="empty">メッセージを読めませんでした（' + esc(e.code || '') + '）。ルールの貼り替えが必要かもしれません。</p>'; });
   }
   function drawWho() {
@@ -71,14 +76,70 @@
         '<small>' + (c.lastText ? (c.lastFrom === 't' ? 'あなた: ' : '') + esc(c.lastText) : 'まだメッセージはありません') + '</small>' +
         (c.lastAt ? '<small>' + esc(MChat.when(c.lastAt, 'ja')) + '</small>' : '') + '</span></button>';
     }).join('') : '<p class="empty">まだ生徒がいません。</p>';
-    document.querySelectorAll('[data-chat]').forEach(function (b) {
+    document.querySelectorAll('[data-chat]').forEach(function (b) { b.onclick = function () { openConvo(b.dataset.chat); }; });
+  }
+  function openConvo(sid) {
+    if (!STU[sid]) return;
+    openSid = sid; if (openChat) openChat.stop();
+    openChat = MChat.mount($('convo'), { sid: sid, me: 't', email: $('mename').textContent, title: (STU[sid].name || sid) + ' さん', lang: 'ja', avS: function () { return STU[sid] && STU[sid].avatar; },
+      sub: function () { return window.MProfile ? MProfile.line(STU[sid]) : ''; }, onWho: function () { whoModal(sid); } });
+    // 📷 photos from this student: off until Marichan turns them on (the Firestore rules check this too)
+    var hx = openChat.headExtra;
+    hx.innerHTML = '<label class="mediasw"><input type="checkbox"' + (STU[sid].media ? ' checked' : '') + '> 📷 写真OK</label>';
+    hx.querySelector('input').onchange = function () {
+      var on = this.checked, box = this;
+      F.updateDoc(F.doc(F.db, 'students', sid), { media: on }).then(function () { STU[sid].media = on; })
+        .catch(function () { box.checked = !on; alert('保存できませんでした'); });
+    };
+    drawWho(); drawProfile();
+  }
+
+  // 🔔 "Action needed" (like italki): everything Marichan should do now, with a button for each
+  function actions() {
+    var A = [], now = Date.now(), H = 36e5;
+    function nm(sid) { return esc((STU[sid] && STU[sid].name) || sid); }
+    Object.keys(CH).forEach(function (sid) { if (CH[sid].unreadT && STU[sid]) A.push([1, '💬', '<b>' + nm(sid) + '</b> さんから新しいメッセージ：「' + esc(CH[sid].lastText || '') + '」', '返事をする', 'chat:' + sid]); });
+    RQ.forEach(function (r) { var q = r[1]; A.push([0, q.type === 'cancel' ? '✖' : '🔄', '<b>' + nm(q.sid) + '</b> さんが' + (q.type === 'cancel' ? 'キャンセル' : '日時の変更') + 'をお願いしています（' + esc(jst(q.lessonStart)) + '）', '確認する', 'go:rqcard']); });
+    RF.forEach(function (q) { if (q.refund === 'error' || q.refund === 'manual') A.push([0, '💸', '<b>' + nm(q.sid) + '</b> さんの返金が自動でできませんでした（' + esc(jst(q.lessonStart)) + '）', '返金を見る', 'go:rfcard']); });
+    Object.keys(STU).forEach(function (sid) {
+      (STU[sid].lessons || []).forEach(function (l) {
+        var t = new Date(l.start).getTime(); if (isNaN(t)) return;
+        if (!l.paid && !l.refunded && t > now && t - now < 48 * H) A.push([2, '💳', '<b>' + nm(sid) + '</b> さんの授業（' + esc(jst(l.start)) + '）がまだ未払いです', '授業を見る', 'lesson:' + sid]);
+        if (l.hwText && !l.hwDone && t < now && now - t < 21 * 24 * H) A.push([3, '📝', '<b>' + nm(sid) + '</b> さんの宿題チェック：「' + esc(l.hwText) + '」（' + esc(jst(l.start)) + ' の授業）', '宿題を見る', 'lesson:' + sid]);
+        if (t < now && now - t < 3 * 24 * H && !l.quiz) A.push([4, '🎮', '<b>' + nm(sid) + '</b> さんの授業（' + esc(jst(l.start)) + '）のクイズ・宿題がまだです（Claude に「' + nm(sid) + 'さんのクイズ作って」）', '授業を見る', 'lesson:' + sid]);
+      });
+    });
+    if (RV.length) A.push([5, '✍️', 'レビューが ' + RV.length + ' 件、確認を待っています', '確認する', 'go:rvcard']);
+    A.sort(function (a, b) { return a[0] - b[0]; });
+    $('actcount').textContent = A.length ? A.length + ' 件' : '';
+    $('actcard').classList.toggle('calm', !A.length);
+    $('acts').innerHTML = A.length ? A.map(function (a, i) {
+      return '<div class="act"><span class="ai">' + a[1] + '</span><span class="at">' + a[2] + '</span><button class="btn small" data-act="' + i + '">' + a[3] + '</button></div>';
+    }).join('') : '<p class="empty">いま、やることはありません 🎉</p>';
+    $('acts').querySelectorAll('[data-act]').forEach(function (b) {
+      var go = A[+b.dataset.act][4], k = go.split(':')[0], v = go.slice(k.length + 1);
       b.onclick = function () {
-        openSid = b.dataset.chat; if (openChat) openChat.stop();
-        openChat = MChat.mount($('convo'), { sid: openSid, me: 't', email: $('mename').textContent, title: (STU[openSid].name || openSid) + ' さん', lang: 'ja', avS: (function (i) { return function () { return STU[i] && STU[i].avatar; }; })(openSid) });
-        drawWho(); drawProfile();
+        if (k === 'chat') { openConvo(v); $('chatcard').scrollIntoView({ behavior: 'smooth' }); }
+        else if (k === 'lesson') { $('l-sid').value = v; editor(); $('editcard').scrollIntoView({ behavior: 'smooth' }); }
+        else $(v).scrollIntoView({ behavior: 'smooth' });
       };
     });
   }
+  // tap the student's picture or name → their "About me" (like italki)
+  function whoModal(sid) {
+    var s = STU[sid]; if (!s || !window.MProfile) return;
+    var m = $('whomodal');
+    if (!m) { m = document.createElement('div'); m.id = 'whomodal'; m.className = 'modal'; document.body.appendChild(m); m.onclick = function (e) { if (e.target === m) m.hidden = true; }; }
+    m.innerHTML = '<div class="box pf-box pf"><div class="who-top">' + MChat.av(s.avatar).replace('class="cav"', 'class="cav huge"') + '<div><h3 style="margin:0">' + esc(s.name || sid) + ' さん</h3><p class="small" style="margin:2px 0 0">' + esc(MProfile.line(s)) + '</p></div></div>' +
+      MProfile.view(s, 'ja') + '<div style="text-align:right;margin-top:14px"><button class="btn ghost" id="whoclose">閉じる</button></div></div>';
+    m.hidden = false; $('whoclose').onclick = function () { m.hidden = true; };
+  }
+  $('tedit').onclick = function () {
+    F.getDoc(F.doc(F.db, 'teacher', 'marichan')).then(function (d) {
+      var T = d.exists() ? d.data() : {};
+      MProfile.edit(T, '', function () { $('tedit').textContent = '🌸 先生のプロフィール ✅'; }, true);
+    }).catch(function (e) { alert('読めませんでした（ルールの貼り替えが必要かも）' + (e.code || '')); });
+  };
   function drawProfile() {
     var s = openSid && STU[openSid];
     $('pview').hidden = !s || !window.MProfile;
@@ -169,6 +230,7 @@
     F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('refund', 'in', ['todo', 'manual', 'error', 'done']))).then(function (qs) {
       var R = []; qs.forEach(function (d) { var x = d.data(); x._id = d.id; R.push(x); });
       R.sort(function (a, b) { return String(b.lessonStart).localeCompare(String(a.lessonStart)); });
+      RF = R; actions();
       var label = { todo: '⏳ 返金まち（1時間以内）', done: '✅ 返金ずみ', manual: '✋ PayPal で返金してください（受け取った金額＝手数料を引いたあとの金額を返金）', error: '⚠️ 返金できませんでした' };
       $('refunds').innerHTML = R.length ? R.slice(0, 20).map(function (q) {
         var who = (STU[q.sid] && STU[q.sid].name) || q.sid;
@@ -184,6 +246,7 @@
   function loadRq() {
     F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('status', '==', 'pending'))).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
+      RQ = R; actions();
       $('requests').innerHTML = R.length ? R.map(function (r) {
         var q = r[1], who = (STU[q.sid] && STU[q.sid].name) || q.sid;
         var opts = q.type === 'cancel' ? '<button class="btn small" data-ok="' + r[0] + '">キャンセルOK</button>' :

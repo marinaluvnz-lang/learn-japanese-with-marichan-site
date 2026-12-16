@@ -106,6 +106,20 @@
   }
   if (/[?&]paid=1/.test(location.search)) setTimeout(function () { alert('Thank you for your payment! 💗 Marichan will confirm it soon, and then your Zoom link will appear.'); history.replaceState(null, '', location.pathname); }, 600);
 
+  // ---------- Marichan's profile (tap her picture in Messages) ----------
+  function teacherModal() {
+    var m = $('tmodal');
+    if (!m) { m = document.createElement('div'); m.id = 'tmodal'; m.className = 'modal'; document.body.appendChild(m); m.onclick = function (e) { if (e.target === m) m.hidden = true; }; }
+    function draw(T) {
+      var P = { profile: (T && T.profile) || {} };
+      m.innerHTML = '<div class="box pf-box pf"><div class="who-top"><span class="cav huge"><img src="../marina.jpg" alt=""></span><div><h3 style="margin:0">Marichan 🌸</h3><p class="small" style="margin:2px 0 0">Your Japanese teacher' + (window.MProfile && MProfile.line(P) ? ' · ' + esc(MProfile.line(P)) : '') + '</p></div></div>' +
+        (window.MProfile ? MProfile.view(P, 'en').replace('Tell Marichan about yourself! Tap “Edit my profile”.', 'Konnichiwa! 🌸') : '') +
+        '<div style="text-align:right;margin-top:14px"><button class="btn ghost" id="tclose">Close</button></div></div>';
+      m.hidden = false; $('tclose').onclick = function () { m.hidden = true; };
+    }
+    F.getDoc(F.doc(F.db, 'teacher', 'marichan')).then(function (d) { draw(d.exists() ? d.data() : null); }).catch(function () { draw(null); });
+  }
+
   // ---------- page ----------
   function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
   function render(S, email, sid) {
@@ -252,7 +266,7 @@
     };
 
     // 💬 chat with Marichan (live). The red dot shows a new message from her.
-    var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en', avS: function () { return S.avatar; } }) : null;
+    var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en', avS: function () { return S.avatar; }, media: function () { return !!S.media; }, onWho: teacherModal }) : null;
     F.onSnapshot(F.doc(F.db, 'chats', sid), function (d) {
       var c = d.exists() ? d.data() : {}, isNew = !!c.unreadS;
       $('chatdot').hidden = !isNew;

@@ -110,14 +110,14 @@
     };
   }
 
-  function edit(S, sid, onSaved) {
+  function edit(S, sid, onSaved, teacher) { // teacher = Marichan's own profile (teacher/marichan), seen by all her students
     var p = S.profile || {}, m = $('pfmodal');
     if (!m) {
       m = document.createElement('div'); m.className = 'modal'; m.id = 'pfmodal';
       document.body.appendChild(m);
     }
     m.innerHTML = '<div class="box pf-box">' +
-      '<h3 style="margin-top:0">🙋 My profile</h3><p class="small">Only you and Marichan can see this.</p>' +
+      (teacher ? '<h3 style="margin-top:0">🌸 先生のプロフィール</h3><p class="small">生徒みんなが、チャットで先生の写真を押すと見られます。</p>' : '<h3 style="margin-top:0">🙋 My profile</h3><p class="small">Only you and Marichan can see this.</p>') +
       '<label>About me <small>— write anything you like!</small></label>' +
       '<textarea id="pf-intro" maxlength="' + MAX.intro + '" placeholder="Hi! I\'m … I live in … I started learning Japanese because …">' + esc(p.intro || '') + '</textarea>' +
       '<div class="pf-2"><div><label>Country I\'m from</label>' + selHtml('pf-from', COUNTRIES.map(function (x) { return x.n; }), p.from || '', 'Choose your country…', function (n) { return FLAG[n] + ' ' + n; }) + '</div>' +
@@ -136,7 +136,7 @@
       var np = { intro: $('pf-intro').value.trim().slice(0, MAX.intro), from: $('pf-from').value.trim().slice(0, MAX.from), city: $('pf-city').value.trim().slice(0, MAX.city),
         langs: getL(), hobbies: getH(), foods: getF(), goal: $('pf-goal').value.trim().slice(0, MAX.goal) };
       $('pf-save').disabled = true;
-      var F = window.FB; F.updateDoc(F.doc(F.db, 'students', sid), { profile: np }).then(function () {
+      var F = window.FB; (teacher ? F.setDoc(F.doc(F.db, 'teacher', 'marichan'), { profile: np }, { merge: true }) : F.updateDoc(F.doc(F.db, 'students', sid), { profile: np })).then(function () {
         S.profile = np; m.hidden = true; if (onSaved) onSaved(np);
       }).catch(function (e) {
         $('pf-msg').innerHTML = '<div class="msg err">Could not save. Please try again later. (' + esc(e.code || '') + ')</div>';
@@ -144,5 +144,12 @@
     };
   }
 
-  window.MProfile = { view: view, edit: edit, lvBar: lvBar };
+  // one short line: "🇲🇽 Mexico · Spanish, English"
+  function line(S) {
+    var p = (S && S.profile) || {}, a = [];
+    if (p.from) a.push((FLAG[p.from] ? FLAG[p.from] + ' ' : '') + p.from);
+    if ((p.langs || []).length) a.push(p.langs.map(function (l) { return l.n; }).join(', '));
+    return a.join(' · ');
+  }
+  window.MProfile = { view: view, edit: edit, lvBar: lvBar, line: line };
 })();
