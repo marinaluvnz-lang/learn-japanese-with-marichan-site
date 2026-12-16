@@ -31,7 +31,7 @@
           $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); scrollTo(0, 0);
         };
       });
-      editor(); loadRq();
+      editor(); loadRq(); loadRefunds();
       return F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('status', '==', 'pending')));
     }).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
@@ -56,6 +56,7 @@
         '<label>内容</label><input data-k="title" value="' + esc(l.title || '') + '">' +
         '<label>🎬 録画リンク</label><input data-k="video" value="' + esc(l.video || '') + '" placeholder="https://fathom.video/share/..."' + (s.recordingConsent ? '' : ' disabled') + '>' +
         '<label>💵 料金（USD）</label><input data-k="price" type="number" value="' + esc(l.price || '') + '">' +
+        '<label>🧾 PayPal 取引ID（自動で入ります）</label><input data-k="paypalTx" value="' + esc(l.paypalTx || '') + '">' +
         '<label>🎮 クイズのリンク</label><input data-k="quiz" value="' + esc(l.quiz || '') + '">' +
         '<label>📝 宿題</label><input data-k="hwText" value="' + esc(l.hwText || '') + '">' +
         '<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="paid" style="width:auto"' + (l.paid ? ' checked' : '') + '> 💳 支払い済み（または無料）</label>' +
@@ -73,7 +74,7 @@
         var L2 = s.lessons.slice(), l = Object.assign({}, L2[i]);
         row.querySelectorAll('[data-k]').forEach(function (inp) {
           var k = inp.dataset.k;
-          l[k] = (k === 'hwDone' || k === 'paid') ? inp.checked : k === 'price' ? (+inp.value || 0) : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
+          l[k] = (k === 'hwDone' || k === 'paid') ? inp.checked : k === 'price' ? (+inp.value || 0) : k === 'paypalTx' ? inp.value.trim().toUpperCase() : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
         });
         if (!s.recordingConsent) l.video = '';
         L2[i] = l; put(L2, '保存しました ✅');
@@ -94,6 +95,19 @@
     var l = (s.lessons || []).filter(function (l) { return new Date(l.start).getTime() === new Date(q.lessonStart).getTime(); })[0];
     return !!(l && l.paid);
   }
+  function loadRefunds() {
+    F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('refund', 'in', ['todo', 'manual', 'error', 'done']))).then(function (qs) {
+      var R = []; qs.forEach(function (d) { R.push(d.data()); });
+      R.sort(function (a, b) { return String(b.lessonStart).localeCompare(String(a.lessonStart)); });
+      var label = { todo: '⏳ 返金まち（1時間以内）', done: '✅ 返金ずみ', manual: '✋ 手で返金してください', error: '⚠️ 返金できませんでした' };
+      $('refunds').innerHTML = R.length ? R.slice(0, 20).map(function (q) {
+        var who = (STU[q.sid] && STU[q.sid].name) || q.sid;
+        return '<div class="lesson" style="grid-template-columns:1fr auto"><div><b>' + esc(who) + '</b> さん · ' + esc(jst(q.lessonStart)) + (q.amount ? ' · USD ' + (+q.amount) : '') +
+          (q.refundNote ? '<div class="small">' + esc(q.refundNote) + '</div>' : '') + '</div><span class="small">' + (label[q.refund] || '') +
+          (q.refund === 'manual' || q.refund === 'error' ? ' <a href="https://www.paypal.com/myaccount/activities/" target="_blank" rel="noopener">PayPal</a>' : '') + '</span></div>';
+      }).join('') : '<p class="empty">返金はありません。</p>';
+    }).catch(function () { $('refunds').innerHTML = ''; });
+  }
   function loadRq() {
     F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('status', '==', 'pending'))).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
@@ -111,16 +125,13 @@
             var s = STU[q.sid]; if (!s) { out.textContent = '生徒が見つかりません'; return; }
             var L = (s.lessons || []).slice(), i = L.findIndex(function (l) { return new Date(l.start).getTime() === new Date(q.lessonStart).getTime(); });
             if (i < 0) { out.textContent = 'その授業が見つかりません（もう消えているかも）'; return; }
-            var refund = q.type === 'cancel' && L[i].paid;
-            var done = q.type === 'cancel' ? 'キャンセルしました' + (refund ? '。💸 PayPal で返金してください → ' : '') : '日時を変えました';
+            var refund = q.type === 'cancel' && L[i].paid, gone = L[i];
+            var done = q.type === 'cancel' ? 'キャンセルしました' + (refund ? '。💸 1時間以内に PayPal から自動で返金します' : '') : '日時を変えました';
             if (q.type === 'cancel') L.splice(i, 1); else L[i] = Object.assign({}, L[i], { start: q.wish[+b.dataset.w] });
             F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
               .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { status: 'done', decided: q.type === 'cancel' ? 'cancel' : q.wish[+b.dataset.w] }); })
-              .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { refund: refund ? 'todo' : 'none' }); })
-              .then(function () {
-                if (refund) { out.innerHTML = ' ' + esc(done) + '<a href="https://www.paypal.com/myaccount/activities/" target="_blank" rel="noopener">PayPal を開く</a>'; setTimeout(load, 15000); }
-                else { out.textContent = ' ' + done + ' ✅'; load(); }
-              })
+              .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { refund: refund ? 'todo' : 'none', tx: (gone && gone.paypalTx) || '', amount: (gone && gone.price) || 0 }); })
+              .then(function () { out.textContent = ' ' + done + ' ✅'; setTimeout(load, refund ? 4000 : 0); })
               .catch(function (e) { out.textContent = ' できませんでした ' + (e.code || ''); });
           };
         });
