@@ -54,9 +54,9 @@
     $('edit').innerHTML = '<p><b>' + esc(s.name) + '</b> さん' + (s.recordingConsent ? '' : '　<span class="done todo">録画OKではないので、録画リンクは入れられません</span>') + '</p>' + L.map(function (p) {
       var i = p[0], l = p[1], d = new Date(l.start);
       return '<div class="lesson" style="grid-template-columns:110px 1fr;align-items:start" data-i="' + i + '"><div class="date"><b>' + esc(d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short' })) + '</b>' + esc(d.toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' })) + '</div><div>' +
-        '<label>内容</label><input data-k="title" value="' + esc(l.title || '') + '">' +
+        '<label>レッスンの種類（料金が自動で入ります）</label><select data-type style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0 10px">' + typeOptions(l) + '</select>' +
         '<label>🎬 録画リンク</label><input data-k="video" value="' + esc(l.video || '') + '" placeholder="https://fathom.video/share/..."' + (s.recordingConsent ? '' : ' disabled') + '>' +
-        '<label>💵 料金（USD）</label><input data-k="price" type="number" value="' + esc(l.price || priceFor(l.title, l.mins || 60) || '') + '">' +
+
         '<label>🧾 PayPal 取引ID（自動で入ります）</label><input data-k="paypalTx" value="' + esc(l.paypalTx || '') + '">' +
         '<label>🎮 クイズのリンク</label><input data-k="quiz" value="' + esc(l.quiz || '') + '">' +
         '<label>📝 宿題</label><input data-k="hwText" value="' + esc(l.hwText || '') + '">' +
@@ -72,7 +72,8 @@
           .catch(function (e) { out.textContent = ' 保存できませんでした ' + (e.code || ''); });
       }
       row.querySelector('[data-save]').onclick = function () {
-        var L2 = s.lessons.slice(), l = Object.assign({}, L2[i]);
+        var L2 = s.lessons.slice(), l = Object.assign({}, L2[i]), ty = row.querySelector('[data-type]').value;
+        if (ty !== 'keep') { var T = TYPES[+ty]; l.title = T[0]; l.mins = T[1]; l.price = T[2]; }
         row.querySelectorAll('[data-k]').forEach(function (inp) {
           var k = inp.dataset.k;
           l[k] = (k === 'hwDone' || k === 'paid') ? inp.checked : k === 'price' ? (+inp.value || 0) : k === 'paypalTx' ? inp.value.trim().toUpperCase() : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
@@ -97,6 +98,11 @@
   $('l-type').innerHTML = TYPES.map(function (t, i) { return '<option value="' + i + '"' + (i === 2 ? ' selected' : '') + '>' + esc(t[0]) + ' · ' + t[1] + '分 · USD ' + t[2] + '</option>'; }).join('');
   function pickType() { var t = TYPES[+$('l-type').value]; $('l-mins').value = t[1]; $('l-price').value = t[2]; $('l-title').value = t[0]; $('l-sum').textContent = '→ ' + t[1] + '分 · USD ' + t[2] + '（自動で入りました）'; }
   $('l-type').onchange = pickType; pickType();
+  function typeOptions(l) {
+    var cur = -1; TYPES.forEach(function (t, i) { if (t[0] === l.title && t[1] === (+l.mins || 60) && (!l.price || +l.price === t[2])) cur = i; });
+    var keep = cur < 0 ? '<option value="keep" selected>' + esc((l.title || 'Japanese lesson') + ' · ' + (l.mins || 60) + '分 · ' + (l.price ? 'USD ' + l.price : '料金なし')) + '（いまのまま）</option>' : '';
+    return keep + TYPES.map(function (t, i) { return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + esc(t[0]) + ' · ' + t[1] + '分 · USD ' + t[2] + '</option>'; }).join('');
+  }
   function priceFor(title, mins) { var t = TYPES.filter(function (x) { return x[0] === title && x[1] === +mins; })[0]; return t ? t[2] : 0; }
 
   function jst(iso) { var d = new Date(iso); return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
