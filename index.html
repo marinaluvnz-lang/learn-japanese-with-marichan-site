@@ -271,5 +271,6 @@ function label(){var left=list.length-i;btn.textContent=left>0?'Show more review
 btn.addEventListener('click',function(){var h='';list.slice(i,i+STEP).forEach(function(r){h+='<figure class="review"><blockquote>\u201C'+esc(r[4])+'\u201D</blockquote><figcaption><b>'+esc(r[0])+'</b>'+(r[1]?' '+r[1]:'')+' \u00B7 '+r[2]+(r[2]==1?' lesson':' lessons')+' \u00B7 '+r[3]+'</figcaption></figure>';});box.insertAdjacentHTML('beforeend',h);i+=STEP;label();});
 label();})();
 </script>
+<script src="mochi-bot.js"></script>
 </body>
 </html>
