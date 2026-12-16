@@ -192,6 +192,7 @@
     }).catch(function (e) { console.warn(e); });
     $('past').innerHTML = past.length ? past.map(function (l) {
       var c = '';
+      if (l.refunded) c += '<span class="chip">💸 Refunded</span>';
       if (safeUrl(l.quiz)) c += '<a class="chip q" href="' + esc(l.quiz) + '" target="_blank" rel="noopener">🎮 Quiz</a>';
       if (safeUrl(l.homework)) c += '<a class="chip h" href="' + esc(l.homework) + '" target="_blank" rel="noopener">📝 Homework</a>';
       if (safeUrl(l.video)) c += '<a class="chip v" href="' + esc(l.video) + '" target="_blank" rel="noopener">🎬 Video</a>';

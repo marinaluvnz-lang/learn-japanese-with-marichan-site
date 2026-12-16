@@ -62,7 +62,8 @@
         '<label>📝 宿題</label><input data-k="hwText" value="' + esc(l.hwText || '') + '">' +
         '<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="paid" style="width:auto"' + (l.paid ? ' checked' : '') + '> 💳 支払い済み（または無料）</label>' +
         '<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="hwDone" style="width:auto"' + (l.hwDone ? ' checked' : '') + '> 宿題できた</label>' +
-        '<button class="btn small" data-save>この授業を保存</button> <button class="btn ghost small" data-del>授業を消す</button><span data-msg></span></div></div>';
+        '<button class="btn small" data-save>この授業を保存</button> <button class="btn ghost small" data-del>授業を消す</button>' +
+        (l.refunded ? ' <span class="done">💸 返金ずみ / 返金中</span>' : l.paid ? ' <button class="btn ghost small" data-refund>💸 返金する（手数料を引く）</button>' : '') + '<span data-msg></span></div></div>';
     }).join('');
     $('edit').querySelectorAll('[data-i]').forEach(function (row) {
       var i = +row.dataset.i, out = row.querySelector('[data-msg]');
@@ -80,6 +81,20 @@
         });
         if (!s.recordingConsent) l.video = '';
         L2[i] = l; put(L2, '保存しました ✅');
+      };
+      var rb = row.querySelector('[data-refund]');
+      if (rb) rb.onclick = function () { // late cancel / no-show: Marina decides to refund (always minus PayPal's fee)
+        var l = s.lessons[i], future = new Date(l.start) > new Date();
+        if (!confirm(jst(l.start) + ' の授業を返金しますか？\n（PayPal の手数料を引いた金額が、1時間以内に自動で返金されます）' + (future ? '\nこの授業は生徒のページから消えます。' : ''))) return;
+        rb.disabled = true;
+        F.addDoc(F.collection(F.db, 'requests'), { email: (s.viewers || [])[0] || '', sid: sid, type: 'cancel', lessonStart: l.start, wish: [], note: future ? '先生が返金（直前キャンセル）' : '先生が返金（No show など）',
+          status: 'done', decided: 'teacher', refund: AUTO_REFUND ? 'todo' : 'manual', tx: l.paypalTx || '', amount: +l.price || 0, createdAt: F.serverTimestamp() })
+          .then(function () {
+            var L2 = s.lessons.slice();
+            if (future) L2.splice(i, 1); else L2[i] = Object.assign({}, l, { refunded: true });
+            put(L2, '💸 返金の手続きをしました（下の「返金」で確認できます）'); loadRefunds();
+          })
+          .catch(function (e) { rb.disabled = false; out.textContent = ' 返金を始められませんでした ' + (e.code || ''); });
       };
       row.querySelector('[data-del]').onclick = function () {
         if (!confirm('この授業を消しますか？')) return;
