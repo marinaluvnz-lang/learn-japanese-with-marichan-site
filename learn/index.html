@@ -23,9 +23,12 @@
 <main>
 <section><div class="wrap">
 <h2><small>むりょうレッスン</small>Free Japanese lessons</h2>
+<p>Choose your level — every lesson is tagged with its JLPT level (N5 = easiest, N1 = hardest).</p>
+<div class="lv-filter" role="group" aria-label="Filter by level"><button data-lv="all" class="on">All</button><button data-lv="beginner">Beginner (N5–N4)</button><button data-lv="intermediate">Intermediate (N3)</button><button data-lv="upper">Upper-Intermediate (N2)</button><button data-lv="advanced">Advanced (N1)</button></div>
 <div class="learn-list">
-<a class="card" href="japanese-travel-phrases.html"><img src="img/japanese-travel-phrases.jpg" width="1200" height="630" alt="" loading="lazy"><h3>30 Essential Japanese Phrases for Your First Trip to Japan</h3><p>The Japanese phrases you will really use in Japan — greetings, restaurants, shopping, trains and asking for help — with romaji, meanings and tips from a native Japanese teacher.</p><p class="note">2026-12-16</p></a>
+<a class="card" data-lv="beginner" href="japanese-travel-phrases.html"><img src="img/japanese-travel-phrases.jpg" width="1200" height="630" alt="" loading="lazy"><p class="lv-row"><span class="lv lv-beginner" title="JLPT N5 level">JLPT N5</span><span class="lv lv-beginner lv-soft">Beginner</span></p><h3>30 Essential Japanese Phrases for Your First Trip to Japan</h3><p>The Japanese phrases you will really use in Japan — greetings, restaurants, shopping, trains and asking for help — with romaji, meanings and tips from a native Japanese teacher.</p><p class="note">2026-12-16</p></a>
 </div>
+<p class="lv-empty" hidden>No lessons for this level yet — new ones are added every week!</p>
 <div class="card learn-cta">
   <h3>🌸 Want to actually <em>speak</em> these phrases?</h3>
   <p>Practice them with me in a relaxed one-to-one lesson. After class you get your own review quiz and homework.
@@ -33,6 +36,7 @@
   <a class="btn" href="../#book">See open times &amp; book a trial</a>
 </div>
 </div></section>
+<script>document.querySelectorAll(".lv-filter button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".lv-filter button").forEach(x=>x.classList.toggle("on",x===b));let n=0;document.querySelectorAll(".learn-list .card").forEach(c=>{const ok=b.dataset.lv=="all"||c.dataset.lv==b.dataset.lv;c.hidden=!ok;n+=ok});document.querySelector(".lv-empty").hidden=n>0;});</script>
 </main>
 <footer><div class="wrap">
   <span>© 2026 Learn Japanese with Marichan</span>

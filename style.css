@@ -95,3 +95,14 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 @media (max-width:560px){.learn-tip{flex-direction:column;align-items:center;text-align:center}}
 .learn-photo{margin:14px 0 18px}.learn-photo img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
 .photo-credit{margin:6px 4px 0;font-size:.72rem;color:var(--mute);text-align:right}.photo-credit a{color:var(--mute)}
+.lv-row{margin:6px 0 4px;display:flex;gap:8px;flex-wrap:wrap}
+.lv{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.02em;padding:3px 12px;border-radius:999px;color:#fff}
+.lv-soft{background:#fff!important;border:2px solid currentColor}
+.lv-beginner{background:#3aa676}.lv-soft.lv-beginner{color:#2b8a5f}
+.lv-intermediate{background:#3b82c4}.lv-soft.lv-intermediate{color:#2f6ea8}
+.lv-upper{background:#8a5cc7}.lv-soft.lv-upper{color:#7547b3}
+.lv-advanced{background:#d0485e}.lv-soft.lv-advanced{color:#b83a50}
+.lv-filter{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 20px}
+.lv-filter button{font:inherit;font-size:.88rem;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.lv-filter button.on{background:var(--pink-d);border-color:var(--pink-d);color:#fff}
+.learn-list .card[hidden]{display:none}

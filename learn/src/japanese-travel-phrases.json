@@ -35,7 +35,8 @@
      "romaji": "sumimasen",
      "en": "Excuse me / Sorry",
      "note": "The most useful word in Japan: to call staff, to get past someone, or to apologize.",
-     "icon": "🙇"
+     "icon": "🙇",
+     "ig": true
     },
     {
      "jp": "はい / いいえ",
@@ -73,7 +74,8 @@
      "romaji": "〇〇 o kudasai",
      "en": "〇〇, please",
      "note": "Point at the menu and say これをください (kore o kudasai) — \"this one, please\".",
-     "icon": "👉"
+     "icon": "👉",
+     "ig": true
     },
     {
      "jp": "おすすめは何ですか？",
@@ -128,7 +130,8 @@
      "jp": "いくらですか？",
      "romaji": "ikura desu ka?",
      "en": "How much is it?",
-     "icon": "💴"
+     "icon": "💴",
+     "ig": true
     },
     {
      "jp": "カードは使えますか？",
@@ -178,7 +181,8 @@
      "romaji": "〇〇 wa doko desu ka?",
      "en": "Where is 〇〇?",
      "note": "えき (eki) station, トイレ (toire) toilet, コンビニ (konbini) convenience store.",
-     "icon": "📍"
+     "icon": "📍",
+     "ig": true
     },
     {
      "jp": "この電車は〇〇に行きますか？",
@@ -299,5 +303,6 @@
   "source_url": "https://www.flickr.com/photos/40201951@N00/46847859292",
   "openverse_id": "8c56316b-e83b-41db-ac3f-bc7df8cac028",
   "file": "japanese-travel-phrases-hero.jpg"
- }
+ },
+ "level": "N5"
 }
