@@ -2,19 +2,29 @@
   var F = window.FB, $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safeUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }
-  function show(id) { ['loading', 'login', 'none', 'app'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function show(id) { ['loading', 'login', 'setpw', 'none', 'app'].forEach(function (x) { $(x).hidden = x !== id; }); }
   function msg(el, text, err) { $(el).innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : ''; }
   var JST = { timeZone: 'Asia/Tokyo' };
 
   // ---------- login ----------
   var here = location.origin + location.pathname;
-  $('mailform').onsubmit = function (e) {
-    e.preventDefault();
+  function sendLink() {
     var em = $('email').value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(em)) { msg('loginmsg', 'Please type your email first.', true); return; }
     F.sendSignInLinkToEmail(F.auth, em, { url: here, handleCodeInApp: true }).then(function () {
       localStorage.setItem('mjEmail', em);
       msg('loginmsg', 'Check your email ✉️ We sent a login link to ' + em + '. (Look in spam too.)');
     }).catch(function (e) { msg('loginmsg', 'Sorry, could not send the link. ' + (e.code || ''), true); });
+  }
+  $('linkgo').onclick = sendLink;
+  $('mailform').onsubmit = function (e) {
+    e.preventDefault();
+    var em = $('email').value.trim().toLowerCase(), pw = $('pw').value;
+    if (!pw) { sendLink(); return; }
+    F.signInWithEmailAndPassword(F.auth, em, pw).catch(function (e) {
+      msg('loginmsg', /invalid|wrong|not-found|credential/.test(e.code || '') ? 'Email or password is not right. First time, or forgot it? Press "Send me a login link".' :
+        'Could not log in. (' + (e.code || '') + ') Please use "Send me a login link".', true);
+    });
   };
   $('google').onclick = function () {
     F.signInWithPopup(F.auth, new F.GoogleAuthProvider()).catch(function (e) {
@@ -23,15 +33,32 @@
   };
   $('logout').onclick = function () { F.signOut(F.auth).then(function () { location.href = here; }); };
 
+  // After an email-link login, ask once for a password, so next time is just email + password.
+  // (Saving it also replaces any password someone else might have set on this email before.)
+  function askPw(user) {
+    show('setpw'); $('pwuser').value = user.email || '';
+    function done() { sessionStorage.removeItem('mjNeedPw'); location.reload(); }
+    $('pwform').onsubmit = function (e) {
+      e.preventDefault();
+      F.updatePassword(user, $('newpw').value).then(function () { msg('pwmsg', 'Saved ✅'); setTimeout(done, 700); })
+        .catch(function (e) {
+          if (e.code === 'auth/weak-password') msg('pwmsg', 'Please use 6 or more characters.', true);
+          else { msg('pwmsg', 'Could not save a password now (' + (e.code || '') + '). You can keep using the email link.', true); setTimeout(done, 2500); }
+        });
+    };
+  }
+
   if (F.isSignInWithEmailLink(F.auth, location.href)) {
     var em = localStorage.getItem('mjEmail') || prompt('Please type your email again to log in:');
+    if (em) sessionStorage.setItem('mjNeedPw', '1');
     if (em) F.signInWithEmailLink(F.auth, em.trim().toLowerCase(), location.href).then(function () {
       localStorage.removeItem('mjEmail'); history.replaceState(null, '', here);
-    }).catch(function (e) { show('login'); msg('loginmsg', 'This login link is old or already used. Please ask for a new one. (' + (e.code || '') + ')', true); });
+    }).catch(function (e) { sessionStorage.removeItem('mjNeedPw'); if (F.auth.currentUser) { history.replaceState(null, '', here); return; } show('login'); msg('loginmsg', 'This login link is old or already used. Please ask for a new one. (' + (e.code || '') + ')', true); });
   }
 
   F.onAuthStateChanged(F.auth, function (user) {
     if (!user) { show('login'); $('me').hidden = true; return; }
+    if (sessionStorage.getItem('mjNeedPw')) { askPw(user); return; }
     $('me').hidden = false;
     var email = (user.email || '').toLowerCase();
     var sid;
