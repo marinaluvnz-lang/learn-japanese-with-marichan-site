@@ -1,0 +1,150 @@
+(function () {
+  var F = window.FB, $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function safeUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }
+  function show(id) { ['loading', 'login', 'none', 'app'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function msg(el, text, err) { $(el).innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : ''; }
+  var JST = { timeZone: 'Asia/Tokyo' };
+
+  // ---------- login ----------
+  var here = location.origin + location.pathname;
+  $('mailform').onsubmit = function (e) {
+    e.preventDefault();
+    var em = $('email').value.trim().toLowerCase();
+    F.sendSignInLinkToEmail(F.auth, em, { url: here, handleCodeInApp: true }).then(function () {
+      localStorage.setItem('mjEmail', em);
+      msg('loginmsg', 'Check your email ✉️ We sent a login link to ' + em + '. (Look in spam too.)');
+    }).catch(function (e) { msg('loginmsg', 'Sorry, could not send the link. ' + (e.code || ''), true); });
+  };
+  $('google').onclick = function () {
+    F.signInWithPopup(F.auth, new F.GoogleAuthProvider()).catch(function (e) {
+      if (e.code !== 'auth/popup-closed-by-user') msg('loginmsg', 'Google login did not work. ' + (e.code || ''), true);
+    });
+  };
+  $('logout').onclick = function () { F.signOut(F.auth).then(function () { location.href = here; }); };
+
+  if (F.isSignInWithEmailLink(F.auth, location.href)) {
+    var em = localStorage.getItem('mjEmail') || prompt('Please type your email again to log in:');
+    if (em) F.signInWithEmailLink(F.auth, em.trim().toLowerCase(), location.href).then(function () {
+      localStorage.removeItem('mjEmail'); history.replaceState(null, '', here);
+    }).catch(function (e) { show('login'); msg('loginmsg', 'This login link is old or already used. Please ask for a new one. (' + (e.code || '') + ')', true); });
+  }
+
+  F.onAuthStateChanged(F.auth, function (user) {
+    if (!user) { show('login'); $('me').hidden = true; return; }
+    $('me').hidden = false;
+    var email = (user.email || '').toLowerCase();
+    F.getDoc(F.doc(F.db, 'access', email)).then(function (a) {
+      if (!a.exists()) throw { code: 'none' };
+      return F.getDoc(F.doc(F.db, 'students', a.data().sid));
+    }).then(function (s) {
+      if (!s.exists()) throw { code: 'none' };
+      render(s.data(), email);
+    }).catch(function (e) {
+      $('noneemail').textContent = email; $('mename').textContent = email; show('none');
+      if (e && e.code && e.code !== 'none') console.warn(e);
+    });
+  });
+
+  // ---------- page ----------
+  function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
+  function render(S, email) {
+    var name = S.name || 'friend', now = new Date();
+    $('mename').textContent = name; $('hello').textContent = 'Welcome back, ' + name + ' 👋';
+    var L = (S.lessons || []).map(function (l) { return Object.assign({}, l, { d: new Date(l.start) }); }).filter(function (l) { return !isNaN(l.d); });
+    var up = L.filter(function (l) { return l.d > now; }).sort(function (a, b) { return a.d - b.d; });
+    var past = L.filter(function (l) { return l.d <= now; }).sort(function (a, b) { return b.d - a.d; });
+    var zoom = safeUrl(S.zoom), doc = safeUrl(S.doc);
+
+    // next lesson
+    if (up.length) {
+      var n = up[0], ms = n.d - now, dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5);
+      var t = fmtDate(n.d, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + n.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST)) + ' JST';
+      var loc = n.d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      var end = new Date(n.d.getTime() + (n.mins || 60) * 6e4), g = function (x) { return x.toISOString().replace(/[-:]|\.\d+/g, ''); };
+      var cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Japanese lesson with Marichan') + '&dates=' + g(n.d) + '/' + g(end) + (zoom ? '&details=' + encodeURIComponent(zoom) : '');
+      $('nextcard').innerHTML = '<p class="count">📅 Next lesson · in <b>' + (dd ? dd + ' day' + (dd > 1 ? 's ' : ' ') : '') + hh + ' hour' + (hh === 1 ? '' : 's') + '</b></p><div class="when">' + esc(t) + '</div><p class="count">Your time: ' + esc(loc) + '</p><p class="count">' + esc(n.title || 'Japanese lesson') + ' · ' + (n.mins || 60) + ' min</p>' +
+        (zoom ? '<a class="btn small" href="' + esc(zoom) + '" target="_blank" rel="noopener">Join on Zoom</a> ' : '') +
+        '<a class="btn small" style="background:transparent;color:#fff;border:2px solid #fff" href="' + esc(cal) + '" target="_blank" rel="noopener">Add to my calendar</a>';
+    } else {
+      $('nextcard').innerHTML = '<p class="count">📅 Next lesson</p><div class="when" style="font-size:1.2rem">No lesson booked yet</div><a class="btn small" href="../#book">Book a lesson</a>';
+    }
+
+    // homework (latest past lesson with homework)
+    var hw = past.filter(function (l) { return l.homework || l.hwText; })[0];
+    $('hwcard').innerHTML = '<h3>📝 Homework</h3>' + (hw ?
+      '<p>Lesson ' + esc(fmtDate(hw.d, { month: 'short', day: 'numeric' })) + ' · <span class="done' + (hw.hwDone ? '' : ' todo') + '">' + (hw.hwDone ? 'done ✓' : 'not done yet') + '</span></p>' +
+      (hw.hwText ? '<p class="small">' + esc(hw.hwText) + '</p>' : '') + (safeUrl(hw.homework) ? '<a class="chip h" href="' + esc(hw.homework) + '" target="_blank" rel="noopener">Open homework</a>' : '')
+      : '<p class="empty">No homework right now 🎉</p>');
+    $('doclink').innerHTML = doc ? '<a class="chip d" href="' + esc(doc) + '" target="_blank" rel="noopener">Open my Google Doc ↗</a>' : '<p class="empty">Coming after your first lesson.</p>';
+
+    // stats
+    var words = S.words || [];
+    $('s-lessons').textContent = past.length;
+    $('s-words').textContent = S.wordsLearned || words.length;
+    $('s-streak').textContent = S.streakWeeks || 0;
+    var pct = Math.max(0, Math.min(100, S.goalPct || 0));
+    $('goalcard').innerHTML = '<h3>🎯 Goal: ' + esc(S.goal || 'JLPT N5') + '</h3><div class="bar"><i style="width:' + pct + '%"></i></div><p class="small">' + pct + '% of the way</p>';
+
+    // lessons tab
+    $('upcoming').innerHTML = up.length ? up.map(function (l) {
+      return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + ' · ' + (l.mins || 60) + ' min</b><div class="small">' + esc(l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST))) + ' JST · your time ' + esc(l.d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</div></div><span class="done">booked ✓</span></div>';
+    }).join('') : '<p class="empty">No upcoming lessons. <a href="../#book">Book one</a></p>';
+    $('past').innerHTML = past.length ? past.map(function (l) {
+      var c = '';
+      if (safeUrl(l.quiz)) c += '<a class="chip q" href="' + esc(l.quiz) + '" target="_blank" rel="noopener">🎮 Quiz</a>';
+      if (safeUrl(l.homework)) c += '<a class="chip h" href="' + esc(l.homework) + '" target="_blank" rel="noopener">📝 Homework</a>';
+      if (doc) c += '<a class="chip d" href="' + esc(doc) + '" target="_blank" rel="noopener">📒 Notes</a>';
+      var st = (l.homework || l.hwText) ? '<span class="st done' + (l.hwDone ? '' : ' todo') + '">' + (l.hwDone ? 'homework done ✓' : 'homework to do') + '</span>' : '<span></span>';
+      return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + '</b><div class="links" style="margin-top:6px">' + c + '</div></div>' + st + '</div>';
+    }).join('') : '<p class="empty">Your lessons will appear here.</p>';
+
+    // word cards
+    var C = words.filter(function (w) { return w && w[0]; }), ci = 0, fl = false;
+    function card() {
+      if (!C.length) { $('flash').innerHTML = '<small>Your words will appear after your first quiz 🌱</small>'; $('fcn').textContent = ''; return; }
+      var c = C[ci];
+      $('flash').innerHTML = fl ? '<span style="font-size:1.6rem">' + esc(c[2]) + '</span><small>' + esc(c[1]) + '</small>' : '<span class="jp">' + esc(c[0]) + '</span><small>tap to see the meaning</small>';
+      $('fcn').textContent = (ci + 1) + ' / ' + C.length;
+    }
+    for (var i = C.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = C[i]; C[i] = C[j]; C[j] = tmp; }
+    $('flash').onclick = function () { fl = !fl; card(); };
+    $('again').onclick = $('knew').onclick = function () { if (C.length) { ci = (ci + 1) % C.length; fl = false; card(); } };
+    card();
+
+    // badges
+    var hwDone = past.filter(function (l) { return l.hwDone; }).length, nw = S.wordsLearned || words.length;
+    var B = [['🌱', 'First lesson', past.length >= 1], ['🔟', '10 lessons', past.length >= 10], ['🔥', '4 weeks in a row', (S.streakWeeks || 0) >= 4], ['📝', '10 homeworks done', hwDone >= 10],
+      ['💯', 'Perfect quiz', !!S.perfectQuiz], ['🏆', '25 lessons', past.length >= 25], ['📖', '300 words', nw >= 300], ['🎌', (S.goal || 'N5') + ' ready', pct >= 100]];
+    $('badges').innerHTML = B.map(function (b) { return '<div class="badge' + (b[2] ? '' : ' off') + '"><b>' + b[0] + '</b>' + esc(b[1]) + '</div>'; }).join('');
+    var M = (S.monthly || []).slice(-6), mx = Math.max.apply(null, [1].concat(M.map(function (m) { return m[1]; })));
+    $('chart').innerHTML = M.length ? M.map(function (m) {
+      var lab = new Date(m[0] + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+      return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span class="small" style="width:34px">' + esc(lab) + '</span><div class="bar" style="flex:1"><i style="width:' + (m[1] / mx * 100) + '%"></i></div><span class="small" style="width:28px">' + (+m[1] || 0) + '</span></div>';
+    }).join('') : '<p class="empty">Your chart starts after your first quiz.</p>';
+
+    // review
+    var stars = 5, st = $('stars'); st.innerHTML = '';
+    for (var k = 1; k <= 5; k++) (function (k) {
+      var b = document.createElement('button'); b.textContent = '★'; b.className = 'on'; b.type = 'button'; b.setAttribute('aria-label', k + ' stars');
+      b.onclick = function () { stars = k; st.querySelectorAll('button').forEach(function (x, j) { x.classList.toggle('on', j < k); }); };
+      st.appendChild(b);
+    })(k);
+    $('rsend').onclick = function () {
+      var text = $('rtext').value.trim();
+      if (text.length < 5) { msg('rmsg', 'Please write a few words first 🙂', true); return; }
+      $('rsend').disabled = true;
+      F.addDoc(F.collection(F.db, 'reviews'), { email: email, stars: stars, text: text, consent: $('rconsent').checked, status: 'pending', createdAt: F.serverTimestamp() })
+        .then(function () { $('rsend').textContent = 'Thank you! 💗'; msg('rmsg', 'Marichan will read it soon.'); $('rtext').value = ''; })
+        .catch(function (e) { $('rsend').disabled = false; msg('rmsg', 'Could not send. Please try again. (' + (e.code || '') + ')', true); });
+    };
+
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      b.onclick = function () {
+        document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        document.querySelectorAll('section.tab').forEach(function (s) { s.hidden = s.id !== 't-' + b.dataset.t; });
+      };
+    });
+    show('app');
+  }
+})();

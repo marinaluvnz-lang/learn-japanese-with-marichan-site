@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>管理ページ · My Japanese</title>
+<link rel="stylesheet" href="portal.css">
+</head>
+<body class="adm">
+<header><div class="wrap top"><a class="logo" href="./">🌸 My Japanese <span>管理</span></a><div class="me" id="me" hidden><span id="mename"></span><button class="btn ghost small" id="logout">ログアウト</button></div></div></header>
+<div class="wrap" style="padding-bottom:40px">
+  <div id="loading">読み込み中… 🌸</div>
+
+  <div id="login" hidden style="min-height:auto"><div class="box">
+    <h2>管理ページ 🔒</h2><p class="small">マリちゃんの Google アカウントでログインしてください。</p>
+    <button class="btn" style="width:100%" id="google">Google でログイン</button><div id="loginmsg"></div>
+  </div></div>
+
+  <div id="none" hidden><p class="msg err">このアカウントには管理の権限がありません。<b id="noneemail"></b></p></div>
+
+  <div id="app" hidden>
+    <h1 style="margin:22px 0 6px">管理ページ</h1>
+    <p class="small">ここで入れた内容は、その生徒（と保護者）だけが見られます。</p>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="card"><h3>➕ 生徒を追加・変更</h3>
+        <label>ID（英数字。例: sara）</label><input id="f-sid" placeholder="sara">
+        <label>名前（生徒に見える名前）</label><input id="f-name" placeholder="Sara">
+        <label>ログインできるメール（保護者も。カンマで区切る）</label><input id="f-viewers" placeholder="sara@example.com, mom@example.com">
+        <label>Google Doc のリンク</label><input id="f-doc" placeholder="https://docs.google.com/...">
+        <label>Zoom のリンク</label><input id="f-zoom" placeholder="https://zoom.us/j/...">
+        <label>目標</label><input id="f-goal" value="JLPT N5">
+        <button class="btn" id="save">保存</button><div id="savemsg"></div>
+      </div>
+      <div class="card"><h3>📅 授業を追加</h3>
+        <label>生徒</label><select id="l-sid" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0 10px"></select>
+        <label>日時（日本時間）</label><input id="l-start" type="datetime-local">
+        <label>時間（分）</label><input id="l-mins" type="number" value="60">
+        <label>内容</label><input id="l-title" placeholder="Personalized Conversation">
+        <label>クイズのリンク（あれば）</label><input id="l-quiz" placeholder="https://claude.ai/...">
+        <label>宿題（あれば）</label><input id="l-hw" placeholder="5 sentences with 〜たいです">
+        <button class="btn" id="addlesson">授業を追加</button><div id="lessonmsg"></div>
+      </div>
+      <div class="card"><h3>📦 Claude のファイルで一括更新</h3>
+        <p class="small">Claude が作った <b>portal-sync.json</b> を選んで、「更新」を押します。</p>
+        <input type="file" id="file" accept=".json,application/json">
+        <button class="btn" id="sync">更新</button><div id="syncmsg"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px"><h3>👩‍🎓 生徒一覧</h3><div id="list"></div></div>
+    <div class="card" style="margin-top:14px"><h3>✍️ レビュー（確認待ち）</h3><div id="reviews"></div></div>
+  </div>
+</div>
+<script src="fb.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

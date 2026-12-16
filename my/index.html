@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>My Japanese — Student page · Learn Japanese with Marichan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header><div class="wrap top"><a class="logo" href="../">🌸 Learn Japanese with <span>Marichan</span></a><div class="me" id="me" hidden><span class="av">🙂</span><span id="mename"></span><button class="btn ghost small" id="logout">Log out</button></div></div></header>
+
+<div id="loading">Loading… 🌸</div>
+
+<div id="login" hidden><div class="box">
+  <img src="../marina.jpg" onerror="this.style.display='none'" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">
+  <h2 style="margin:.4rem 0">My Japanese 🌸</h2>
+  <p class="small">Your own page for lessons, quizzes and homework.<br>For students who booked directly with Marichan.</p>
+  <form id="mailform"><input type="email" id="email" placeholder="Your email" required autocomplete="email">
+  <button class="btn" style="width:100%" type="submit">Send me a login link ✉️</button></form>
+  <div class="or">or</div>
+  <button class="btn gbtn" id="google">Continue with Google</button>
+  <div id="loginmsg"></div>
+  <p class="small" style="margin-top:14px">Students under 18: please log in with a parent's email.<br>We never see your password.</p>
+</div></div>
+
+<div id="none" hidden><div class="wrap" style="max-width:560px;padding:60px 18px;text-align:center">
+  <h2>Your page is not ready yet 🌱</h2>
+  <p>You are logged in as <b id="noneemail"></b>.</p>
+  <p class="small">This page is for students who booked lessons directly on this website. If you just booked, Marichan will open your page within 1–2 days. Used a different email to book? Log out and try that one.</p>
+  <p><a class="btn ghost" href="../">Back to the website</a></p>
+</div></div>
+
+<div id="app" hidden><div class="wrap">
+  <div class="hello"><p class="small jp">おかえりなさい！</p><h1 id="hello"></h1></div>
+  <div class="tabs" role="tablist">
+    <button class="on" data-t="home">🏠 Home</button><button data-t="lessons">📚 My lessons</button><button data-t="cards">🃏 Word cards</button><button data-t="badges">🏅 Progress</button><button data-t="review">✍️ Review</button>
+  </div>
+
+  <section class="tab" id="t-home">
+    <div class="grid">
+      <div class="card next" id="nextcard"></div>
+      <div class="card" id="hwcard"></div>
+      <div class="card"><h3>📒 My lesson notes</h3><p class="small">Everything we covered, organised by date.</p><div id="doclink"></div></div>
+    </div>
+    <h3 style="margin:22px 0 10px">My Japanese so far</h3>
+    <div class="grid">
+      <div class="card stat"><b id="s-lessons">0</b>lessons</div><div class="card stat"><b id="s-words">0</b>words learned</div><div class="card stat"><b id="s-streak">0</b>weeks in a row 🔥</div>
+      <div class="card" id="goalcard"></div>
+    </div>
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="font-size:2rem">💬</span><div style="flex:1;min-width:200px"><h3>Join Hokage Path — our community</h3><p class="small">The Oneness Discord: weekly quizzes, Anime &amp; Discussion Night and friends from around the world.</p></div><a class="btn blue" href="https://discord.gg/FBwSUUf4RT" target="_blank" rel="noopener">Join Hokage Path</a></div>
+  </section>
+
+  <section class="tab" id="t-lessons" hidden>
+    <div class="card"><h3>Coming up</h3><div id="upcoming"></div>
+      <p class="small">Need to change a lesson? Free up to 24 hours before — <a href="mailto:marinaluvnz@gmail.com?subject=Lesson%20change%20request" id="changelink">send a request</a>.</p>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Past lessons</h3><div id="past"></div></div>
+  </section>
+
+  <section class="tab" id="t-cards" hidden>
+    <p class="small" style="text-align:center">Words from your own quizzes. Tap the card to see the meaning.</p>
+    <div class="fc"><div class="flash" id="flash"></div><p class="small" id="fcn"></p>
+      <div class="row"><button class="btn ghost small" id="again">😅 Again</button><button class="btn small" id="knew">😊 I knew it!</button></div></div>
+  </section>
+
+  <section class="tab" id="t-badges" hidden>
+    <div class="badges" id="badges"></div>
+    <div class="card" style="margin-top:14px"><h3>Words learned per month</h3><div id="chart"></div></div>
+  </section>
+
+  <section class="tab" id="t-review" hidden>
+    <div class="card" style="max-width:640px"><h3>How are your lessons with Marichan?</h3>
+      <div class="stars" id="stars"></div>
+      <textarea id="rtext" maxlength="2000" placeholder="Write a few words about your lessons…"></textarea>
+      <label class="small"><input type="checkbox" id="rconsent"> Marichan may show my review on her website (first name only)</label><br><br>
+      <button class="btn" id="rsend">Send review</button>
+      <div id="rmsg"></div>
+      <p class="small">Reviews appear on the website only after Marichan checks them.</p></div>
+  </section>
+</div></div>
+<footer>© Learn Japanese with Marichan · <a href="../privacy.html">Privacy</a></footer>
+
+<script src="fb.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>
