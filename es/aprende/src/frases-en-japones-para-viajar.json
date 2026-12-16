@@ -1,0 +1,337 @@
+{
+ "slug": "frases-en-japones-para-viajar",
+ "date": "2026-12-16",
+ "title": "30 frases en japonés imprescindibles para tu primer viaje a Japón",
+ "description": "Las frases en japonés que de verdad vas a usar en Japón — saludos, restaurantes, compras, trenes y pedir ayuda — con romaji, significado en español y consejos de una profesora japonesa nativa.",
+ "intro": [
+  "¿Vas a viajar a Japón pronto? No necesitas un japonés perfecto para tener un viaje maravilloso — unas pocas frases amables hacen una gran diferencia. ¡Los japoneses siempre se alegran cuando los visitantes lo intentan, aunque sea con una sola palabra!",
+  "Soy Marichan, profesora de japonés y ex azafata internacional. Estas son las frases que le enseñaría a un amigo antes de su primer viaje, ordenadas por situación."
+ ],
+ "sections": [
+  {
+   "h": "1. Saludos y modales básicos",
+   "items": [
+    {
+     "jp": "こんにちは",
+     "romaji": "konnichiwa",
+     "en": "Hello / Good afternoon",
+     "icon": "👋",
+     "es": "Hola / Buenas tardes"
+    },
+    {
+     "jp": "おはようございます",
+     "romaji": "ohayō gozaimasu",
+     "en": "Good morning (polite)",
+     "icon": "🌅",
+     "es": "Buenos días (formal)"
+    },
+    {
+     "jp": "ありがとうございます",
+     "romaji": "arigatō gozaimasu",
+     "en": "Thank you very much",
+     "note": "Usa esta forma educada con el personal de las tiendas y con desconocidos.",
+     "icon": "🙏",
+     "es": "Muchas gracias"
+    },
+    {
+     "jp": "すみません",
+     "romaji": "sumimasen",
+     "en": "Excuse me / Sorry",
+     "note": "La palabra más útil en Japón: para llamar al personal, para pasar entre la gente o para pedir perdón.",
+     "icon": "🙇",
+     "es": "Perdón / Disculpe"
+    },
+    {
+     "jp": "はい / いいえ",
+     "romaji": "hai / iie",
+     "en": "Yes / No",
+     "icon": "⭕",
+     "es": "Sí / No"
+    },
+    {
+     "jp": "だいじょうぶです",
+     "romaji": "daijōbu desu",
+     "en": "I'm OK / No thank you",
+     "note": "Muy útil cuando en la caja te preguntan si necesitas bolsa.",
+     "icon": "🙆",
+     "es": "Estoy bien / No, gracias"
+    }
+   ],
+   "jp": "あいさつ",
+   "emojis": "🙇 👋 🌅 🙏 😊",
+   "theme": "pink",
+   "photo": {
+    "title": "Ryokan",
+    "creator": "DocChewbacca",
+    "creator_url": "https://www.flickr.com/photos/49462908@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/49462908@N00/2723306136",
+    "openverse_id": "2d90f8f4-3e95-4a4b-a58e-a4b318fb223d",
+    "file": "japanese-travel-phrases-p1.webp"
+   }
+  },
+  {
+   "h": "2. En el restaurante",
+   "items": [
+    {
+     "jp": "〇〇をください",
+     "romaji": "〇〇 o kudasai",
+     "en": "〇〇, please",
+     "note": "Señala el menú y di これをください (kore o kudasai) — \"esto, por favor\".",
+     "icon": "👉",
+     "es": "〇〇, por favor"
+    },
+    {
+     "jp": "おすすめは何ですか？",
+     "romaji": "osusume wa nan desu ka?",
+     "en": "What do you recommend?",
+     "icon": "🤔",
+     "es": "¿Qué me recomienda?"
+    },
+    {
+     "jp": "いただきます",
+     "romaji": "itadakimasu",
+     "en": "Said before eating",
+     "icon": "🙏",
+     "es": "Se dice antes de comer"
+    },
+    {
+     "jp": "ごちそうさまでした",
+     "romaji": "gochisōsama deshita",
+     "en": "Said after eating — staff love hearing it!",
+     "icon": "😋",
+     "es": "Se dice después de comer — ¡al personal le encanta oírlo!"
+    },
+    {
+     "jp": "おかいけい、おねがいします",
+     "romaji": "okaikei, onegaishimasu",
+     "en": "The check, please",
+     "icon": "🧾",
+     "es": "La cuenta, por favor"
+    },
+    {
+     "jp": "〇〇アレルギーです",
+     "romaji": "〇〇 arerugī desu",
+     "en": "I'm allergic to 〇〇",
+     "note": "Por ejemplo: えび (ebi, camarones), たまご (tamago, huevo), ナッツ (nattsu, frutos secos).",
+     "icon": "⚠️",
+     "es": "Soy alérgico/a a 〇〇"
+    }
+   ],
+   "jp": "レストランで",
+   "emojis": "🍜 🍣 🥢 🍵 🍱",
+   "theme": "orange",
+   "photo": {
+    "title": "Tokyo Ramen - Ichiban Boshi, The Galleries Victoria - ramen set AUD16",
+    "creator": "avlxyz",
+    "creator_url": "https://www.flickr.com/photos/10559879@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/10559879@N00/3548097403",
+    "openverse_id": "0e46a40d-0ef9-4eee-9906-d397719c032f",
+    "file": "japanese-travel-phrases-p2.webp"
+   }
+  },
+  {
+   "h": "3. De compras",
+   "items": [
+    {
+     "jp": "いくらですか？",
+     "romaji": "ikura desu ka?",
+     "en": "How much is it?",
+     "icon": "💴",
+     "es": "¿Cuánto cuesta?"
+    },
+    {
+     "jp": "カードは使えますか？",
+     "romaji": "kādo wa tsukaemasu ka?",
+     "en": "Can I use a card?",
+     "icon": "💳",
+     "es": "¿Puedo pagar con tarjeta?"
+    },
+    {
+     "jp": "見ているだけです",
+     "romaji": "mite iru dake desu",
+     "en": "I'm just looking",
+     "icon": "👀",
+     "es": "Solo estoy mirando"
+    },
+    {
+     "jp": "ふくろはいりません",
+     "romaji": "fukuro wa irimasen",
+     "en": "I don't need a bag",
+     "icon": "🛍️",
+     "es": "No necesito bolsa"
+    },
+    {
+     "jp": "めんぜいできますか？",
+     "romaji": "menzei dekimasu ka?",
+     "en": "Can I shop tax-free?",
+     "note": "Lleva tu pasaporte.",
+     "icon": "🛂",
+     "es": "¿Puedo comprar libre de impuestos?"
+    }
+   ],
+   "jp": "かいもの",
+   "emojis": "🛍️ 💴 💳 👀 🧳",
+   "theme": "purple",
+   "photo": {
+    "title": "Nakamise Shopping Street - Tokyo",
+    "creator": "IQRemix",
+    "creator_url": "https://www.flickr.com/photos/46021126@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/46021126@N00/18125769508",
+    "openverse_id": "792c62db-c257-4466-bc48-7b8fbb2aa7c6",
+    "file": "japanese-travel-phrases-p3.webp"
+   }
+  },
+  {
+   "h": "4. Trenes y cómo moverse",
+   "items": [
+    {
+     "jp": "〇〇はどこですか？",
+     "romaji": "〇〇 wa doko desu ka?",
+     "en": "Where is 〇〇?",
+     "note": "えき (eki) estación, トイレ (toire) baño, コンビニ (konbini) tienda de conveniencia.",
+     "icon": "📍",
+     "es": "¿Dónde está 〇〇?"
+    },
+    {
+     "jp": "この電車は〇〇に行きますか？",
+     "romaji": "kono densha wa 〇〇 ni ikimasu ka?",
+     "en": "Does this train go to 〇〇?",
+     "icon": "🚃",
+     "es": "¿Este tren va a 〇〇?"
+    },
+    {
+     "jp": "〇〇までおねがいします",
+     "romaji": "〇〇 made onegaishimasu",
+     "en": "To 〇〇, please (in a taxi)",
+     "icon": "🚕",
+     "es": "A 〇〇, por favor (en el taxi)"
+    },
+    {
+     "jp": "まっすぐ / みぎ / ひだり",
+     "romaji": "massugu / migi / hidari",
+     "en": "Straight / right / left",
+     "icon": "⬆️",
+     "es": "Derecho / derecha / izquierda"
+    },
+    {
+     "jp": "ちかいですか？",
+     "romaji": "chikai desu ka?",
+     "en": "Is it close?",
+     "icon": "🚶",
+     "es": "¿Está cerca?"
+    }
+   ],
+   "jp": "でんしゃ・みち",
+   "emojis": "🚃 🗺️ 🚕 🚉 🧭",
+   "theme": "blue",
+   "photo": {
+    "title": "Shinkansen",
+    "creator": "Bistrosavage",
+    "creator_url": "https://www.flickr.com/photos/16533652@N00",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/16533652@N00/121961325",
+    "openverse_id": "8889b94e-1a5f-4533-8531-111f991c338d",
+    "file": "japanese-travel-phrases-p4.webp"
+   }
+  },
+  {
+   "h": "5. Cuando necesitas ayuda",
+   "items": [
+    {
+     "jp": "えいごを話せますか？",
+     "romaji": "eigo o hanasemasu ka?",
+     "en": "Do you speak English?",
+     "icon": "🇬🇧",
+     "es": "¿Habla inglés?",
+     "note": "En Japón casi nadie habla español, pero mucha gente entiende un poco de inglés."
+    },
+    {
+     "jp": "わかりません",
+     "romaji": "wakarimasen",
+     "en": "I don't understand",
+     "icon": "😵",
+     "es": "No entiendo"
+    },
+    {
+     "jp": "もう一度おねがいします",
+     "romaji": "mō ichido onegaishimasu",
+     "en": "One more time, please",
+     "icon": "🔁",
+     "es": "Otra vez, por favor"
+    },
+    {
+     "jp": "ゆっくり話してください",
+     "romaji": "yukkuri hanashite kudasai",
+     "en": "Please speak slowly",
+     "icon": "🐢",
+     "es": "Hable despacio, por favor"
+    },
+    {
+     "jp": "たすけてください",
+     "romaji": "tasukete kudasai",
+     "en": "Please help me",
+     "icon": "🆘",
+     "es": "¡Ayúdeme, por favor!"
+    },
+    {
+     "jp": "みちにまよいました",
+     "romaji": "michi ni mayoimashita",
+     "en": "I'm lost",
+     "icon": "🗺️",
+     "es": "Me perdí"
+    },
+    {
+     "jp": "びょういんはどこですか？",
+     "romaji": "byōin wa doko desu ka?",
+     "en": "Where is the hospital?",
+     "icon": "🏥",
+     "es": "¿Dónde está el hospital?"
+    },
+    {
+     "jp": "またね！",
+     "romaji": "mata ne!",
+     "en": "See you! (casual)",
+     "icon": "👋",
+     "es": "¡Nos vemos! (informal)"
+    }
+   ],
+   "jp": "こまったとき",
+   "emojis": "🆘 🙋 👂 🏥 🗺️",
+   "theme": "teal",
+   "photo": {
+    "title": "The Kind of Street Tokyo is Known for",
+    "creator": "Augapfel",
+    "creator_url": "https://www.flickr.com/photos/47038415@N00",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/47038415@N00/282374382",
+    "openverse_id": "99746a08-e48c-4d3c-abca-4e6b822c2cd6",
+    "file": "japanese-travel-phrases-p5.webp"
+   }
+  }
+ ],
+ "tip": "No te preocupes por la gramática. Una gran sonrisa + すみません + señalar con el dedo + ありがとうございます te ayudarán en casi cualquier situación en Japón. Y si quieres tener conversaciones de verdad con la gente que conozcas — en un izakaya, en un ryokan o con nuevos amigos — eso es justo lo que practicamos en mis clases.",
+ "theme": "pink",
+ "hero_jp": "りょこうの にほんご",
+ "hero_emojis": "🗾 ✈️ 🍣 🚄 ⛩️ 🗻",
+ "hero_photo": {
+  "title": "Yasaka Street At Night",
+  "creator": "NatalieTracy",
+  "creator_url": "https://www.flickr.com/photos/40201951@N00",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "source_url": "https://www.flickr.com/photos/40201951@N00/46847859292",
+  "openverse_id": "8c56316b-e83b-41db-ac3f-bc7df8cac028",
+  "file": "japanese-travel-phrases-hero.jpg"
+ },
+ "level": "N5",
+ "lang": "es",
+ "pair": "japanese-travel-phrases"
+}
