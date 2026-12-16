@@ -33,7 +33,7 @@
           $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); scrollTo(0, 0);
         };
       });
-      editor(); loadRq(); loadRefunds(); inbox();
+      editor(); loadRq(); loadRefunds(); inbox(); copyTeacher();
       return F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('status', '==', 'pending')));
     }).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
@@ -134,9 +134,25 @@
       MProfile.view(s, 'ja') + '<div style="text-align:right;margin-top:14px"><button class="btn ghost" id="whoclose">閉じる</button></div></div>';
     m.hidden = false; $('whoclose').onclick = function () { m.hidden = true; };
   }
+  // Marichan's own "About me" (the one she wrote on her test student page) is used for her teacher profile
+  function myStudentProfile() {
+    var me = $('mename').textContent.toLowerCase(), hit = null;
+    Object.keys(STU).forEach(function (i) { var x = STU[i]; if (!hit && x.profile && (x.viewers || []).indexOf(me) >= 0) hit = x.profile; });
+    return hit;
+  }
+  var teacherChecked = false;
+  function copyTeacher() { // once: if the teacher profile is still empty, fill it from her student-page profile
+    if (teacherChecked) return; teacherChecked = true;
+    var mine = myStudentProfile(); if (!mine) return;
+    F.getDoc(F.doc(F.db, 'teacher', 'marichan')).then(function (d) {
+      if (d.exists() && d.data().profile && Object.keys(d.data().profile).length) return;
+      return F.setDoc(F.doc(F.db, 'teacher', 'marichan'), { profile: mine }, { merge: true }).then(function () { $('tedit').textContent = '🌸 先生のプロフィール ✅'; });
+    }).catch(function () { teacherChecked = false; });
+  }
   $('tedit').onclick = function () {
     F.getDoc(F.doc(F.db, 'teacher', 'marichan')).then(function (d) {
       var T = d.exists() ? d.data() : {};
+      if (!T.profile || !Object.keys(T.profile).length) T.profile = myStudentProfile() || {};
       MProfile.edit(T, '', function () { $('tedit').textContent = '🌸 先生のプロフィール ✅'; }, true);
     }).catch(function (e) { alert('読めませんでした（ルールの貼り替えが必要かも）' + (e.code || '')); });
   };
