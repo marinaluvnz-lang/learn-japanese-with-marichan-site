@@ -20,17 +20,18 @@
       STU = {}; qs.forEach(function (d) { STU[d.id] = d.data(); });
       var ids = Object.keys(STU).sort();
       $('l-sid').innerHTML = ids.map(function (i) { return '<option value="' + esc(i) + '">' + esc(STU[i].name || i) + ' (' + esc(i) + ')</option>'; }).join('');
-      $('list').innerHTML = ids.length ? '<table><tr><th>ID</th><th>名前</th><th>ログインメール</th><th>授業</th><th></th></tr>' + ids.map(function (i) {
+      $('list').innerHTML = ids.length ? '<table><tr><th>ID</th><th>名前</th><th>録画</th><th>ログインメール</th><th>授業</th><th></th></tr>' + ids.map(function (i) {
         var s = STU[i];
-        return '<tr><td>' + esc(i) + '</td><td>' + esc(s.name) + '</td><td>' + esc((s.viewers || []).join(', ')) + '</td><td>' + (s.lessons || []).length + '</td><td><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button></td></tr>';
+        return '<tr><td>' + esc(i) + '</td><td>' + esc(s.name) + '</td><td>' + (s.recordingConsent ? '✅' : '—') + '</td><td>' + esc((s.viewers || []).join(', ')) + '</td><td>' + (s.lessons || []).length + '</td><td><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button></td></tr>';
       }).join('') + '</table>' : '<p class="empty">まだ生徒がいません。</p>';
       document.querySelectorAll('[data-edit]').forEach(function (b) {
         b.onclick = function () {
           var i = b.dataset.edit, s = STU[i];
           $('f-sid').value = i; $('f-name').value = s.name || ''; $('f-viewers').value = (s.viewers || []).join(', ');
-          $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; scrollTo(0, 0);
+          $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); scrollTo(0, 0);
         };
       });
+      editor();
       return F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('status', '==', 'pending')));
     }).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
@@ -44,6 +45,45 @@
     });
   }
 
+  function editor() {
+    var sid = $('l-sid').value, s = STU[sid];
+    if (!s) { $('edit').innerHTML = '<p class="empty">生徒を選んでください。</p>'; return; }
+    var L = (s.lessons || []).map(function (l, i) { return [i, l]; }).sort(function (a, b) { return new Date(b[1].start) - new Date(a[1].start); });
+    if (!L.length) { $('edit').innerHTML = '<p class="empty">' + esc(s.name) + ' さんの授業はまだありません。</p>'; return; }
+    $('edit').innerHTML = '<p><b>' + esc(s.name) + '</b> さん' + (s.recordingConsent ? '' : '　<span class="done todo">録画OKではないので、録画リンクは入れられません</span>') + '</p>' + L.map(function (p) {
+      var i = p[0], l = p[1], d = new Date(l.start);
+      return '<div class="lesson" style="grid-template-columns:110px 1fr;align-items:start" data-i="' + i + '"><div class="date"><b>' + esc(d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short' })) + '</b>' + esc(d.toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' })) + '</div><div>' +
+        '<label>内容</label><input data-k="title" value="' + esc(l.title || '') + '">' +
+        '<label>🎬 録画リンク</label><input data-k="video" value="' + esc(l.video || '') + '" placeholder="https://fathom.video/share/..."' + (s.recordingConsent ? '' : ' disabled') + '>' +
+        '<label>🎮 クイズのリンク</label><input data-k="quiz" value="' + esc(l.quiz || '') + '">' +
+        '<label>📝 宿題</label><input data-k="hwText" value="' + esc(l.hwText || '') + '">' +
+        '<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="hwDone" style="width:auto"' + (l.hwDone ? ' checked' : '') + '> 宿題できた</label>' +
+        '<button class="btn small" data-save>この授業を保存</button> <button class="btn ghost small" data-del>授業を消す</button><span data-msg></span></div></div>';
+    }).join('');
+    $('edit').querySelectorAll('[data-i]').forEach(function (row) {
+      var i = +row.dataset.i, out = row.querySelector('[data-msg]');
+      function put(L2, ok) {
+        F.setDoc(F.doc(F.db, 'students', sid), { lessons: L2, updated: new Date().toISOString() }, { merge: true })
+          .then(function () { s.lessons = L2; out.textContent = ' ' + ok; if (ok !== '保存しました ✅') editor(); })
+          .catch(function (e) { out.textContent = ' 保存できませんでした ' + (e.code || ''); });
+      }
+      row.querySelector('[data-save]').onclick = function () {
+        var L2 = s.lessons.slice(), l = Object.assign({}, L2[i]);
+        row.querySelectorAll('[data-k]').forEach(function (inp) {
+          var k = inp.dataset.k;
+          l[k] = k === 'hwDone' ? inp.checked : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
+        });
+        if (!s.recordingConsent) l.video = '';
+        L2[i] = l; put(L2, '保存しました ✅');
+      };
+      row.querySelector('[data-del]').onclick = function () {
+        if (!confirm('この授業を消しますか？')) return;
+        var L2 = s.lessons.slice(); L2.splice(i, 1); put(L2, '消しました');
+      };
+    });
+  }
+  $('l-sid').onchange = editor;
+
   function writeStudent(batch, sid, data) {
     batch.set(F.doc(F.db, 'students', sid), data, { merge: true });
     (data.viewers || []).forEach(function (em) { batch.set(F.doc(F.db, 'access', em), { sid: sid }); });
@@ -56,7 +96,7 @@
     if (!viewers.length) { msg('savemsg', 'メールを1つ以上入れてください', true); return; }
     var old = (STU[sid] && STU[sid].viewers) || [];
     var b = F.writeBatch(F.db);
-    writeStudent(b, sid, { name: $('f-name').value.trim() || sid, viewers: viewers, doc: url($('f-doc').value), zoom: url($('f-zoom').value), goal: $('f-goal').value.trim() || 'JLPT N5', updated: new Date().toISOString() });
+    writeStudent(b, sid, { name: $('f-name').value.trim() || sid, viewers: viewers, doc: url($('f-doc').value), zoom: url($('f-zoom').value), goal: $('f-goal').value.trim() || 'JLPT N5', recordingConsent: $('f-rec').checked, updated: new Date().toISOString() });
     old.filter(function (e) { return viewers.indexOf(e) < 0; }).forEach(function (e) { b.delete(F.doc(F.db, 'access', e)); });
     b.commit().then(function () { msg('savemsg', '保存しました ✅'); return load(); }).catch(function (e) { msg('savemsg', '保存できませんでした ' + (e.code || ''), true); });
   };
@@ -64,8 +104,9 @@
   $('addlesson').onclick = function () {
     var sid = $('l-sid').value, v = $('l-start').value;
     if (!sid || !v) { msg('lessonmsg', '生徒と日時を入れてください', true); return; }
-    var s = STU[sid], L = (s.lessons || []).slice();
-    L.push({ start: v + ':00+09:00', mins: +$('l-mins').value || 60, title: $('l-title').value.trim() || 'Japanese lesson', quiz: url($('l-quiz').value), hwText: $('l-hw').value.trim(), hwDone: false });
+    var s = STU[sid], L = (s.lessons || []).slice(), vid = url($('l-video').value);
+    if (vid && !s.recordingConsent) { msg('lessonmsg', 'この生徒は「録画OK」になっていません。録画リンクは入れられません。', true); return; }
+    L.push({ start: v + ':00+09:00', mins: +$('l-mins').value || 60, title: $('l-title').value.trim() || 'Japanese lesson', quiz: url($('l-quiz').value), hwText: $('l-hw').value.trim(), hwDone: false, video: vid });
     F.setDoc(F.doc(F.db, 'students', sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
       .then(function () { msg('lessonmsg', '追加しました ✅'); return load(); }).catch(function (e) { msg('lessonmsg', '追加できませんでした ' + (e.code || ''), true); });
   };
@@ -80,6 +121,7 @@
         var sid = String(s.sid || '').toLowerCase(); if (!/^[a-z0-9_-]{2,40}$/.test(sid)) throw 'ID がおかしい: ' + sid;
         var d = Object.assign({}, s); delete d.sid;
         d.viewers = (d.viewers || []).map(function (x) { return String(x).toLowerCase(); });
+        if (!d.recordingConsent && d.lessons) d.lessons = d.lessons.map(function (l) { var x = Object.assign({}, l); delete x.video; return x; });
         d.updated = new Date().toISOString();
         writeStudent(b, sid, d);
       });

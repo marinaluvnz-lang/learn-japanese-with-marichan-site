@@ -34,22 +34,64 @@
     if (!user) { show('login'); $('me').hidden = true; return; }
     $('me').hidden = false;
     var email = (user.email || '').toLowerCase();
+    var sid;
     F.getDoc(F.doc(F.db, 'access', email)).then(function (a) {
       if (!a.exists()) throw { code: 'none' };
-      return F.getDoc(F.doc(F.db, 'students', a.data().sid));
+      sid = a.data().sid;
+      return F.getDoc(F.doc(F.db, 'students', sid));
     }).then(function (s) {
       if (!s.exists()) throw { code: 'none' };
-      render(s.data(), email);
+      render(s.data(), email, sid);
     }).catch(function (e) {
       $('noneemail').textContent = email; $('mename').textContent = email; show('none');
       if (e && e.code && e.code !== 'none') console.warn(e);
     });
   });
 
+  // ---------- avatar ----------
+  var EMO = ['🙂', '😺', '🐼', '🦊', '🐸', '🐶', '🐰', '🦄', '🌸', '🍙', '🍣', '🍡', '⛩️', '🗻', '🎌', '🎮', '📚', '⭐'];
+  function okImg(a) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(a || ''); }
+  function avHtml(a) { return okImg(a) ? '<img src="' + a + '" alt="">' : esc(EMO.indexOf(a) >= 0 ? a : '🙂'); }
+  function paintAv(a) { $('avbtn').innerHTML = avHtml(a); $('bigav').innerHTML = avHtml(a) + '<span class="pen">✏️</span>'; }
+  function shrink(file) {
+    return new Promise(function (ok, bad) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () {
+        var n = 160, c = document.createElement('canvas'); c.width = c.height = n;
+        var m = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, n, n);
+        URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { bad('This file is not a picture.'); };
+      img.src = u;
+    });
+  }
+  function avatarEditor(S, sid) {
+    var pick = S.avatar || '🙂';
+    function prev() { $('avprev').innerHTML = avHtml(pick); $('emojis').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.textContent === pick); }); }
+    $('emojis').innerHTML = EMO.map(function (e) { return '<button type="button">' + e + '</button>'; }).join('');
+    $('emojis').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pick = b.textContent; prev(); }; });
+    $('avfile').onchange = function () {
+      var f = this.files[0]; if (!f) return;
+      shrink(f).then(function (d) { pick = d; prev(); msg('avmsg', ''); }).catch(function (e) { msg('avmsg', e, true); });
+    };
+    var open = function () { pick = S.avatar || '🙂'; msg('avmsg', ''); prev(); $('avmodal').hidden = false; };
+    $('avbtn').onclick = $('bigav').onclick = open;
+    $('avcancel').onclick = function () { $('avmodal').hidden = true; };
+    $('avsave').onclick = function () {
+      $('avsave').disabled = true;
+      F.updateDoc(F.doc(F.db, 'students', sid), { avatar: pick }).then(function () {
+        S.avatar = pick; paintAv(pick); $('avmodal').hidden = true;
+      }).catch(function (e) { msg('avmsg', 'Could not save. (' + (e.code || '') + ')', true); })
+        .then(function () { $('avsave').disabled = false; });
+    };
+  }
+
   // ---------- page ----------
   function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
-  function render(S, email) {
+  function render(S, email, sid) {
     var name = S.name || 'friend', now = new Date();
+    paintAv(S.avatar); avatarEditor(S, sid);
     $('mename').textContent = name; $('hello').textContent = 'Welcome back, ' + name + ' 👋';
     var L = (S.lessons || []).map(function (l) { return Object.assign({}, l, { d: new Date(l.start) }); }).filter(function (l) { return !isNaN(l.d); });
     var up = L.filter(function (l) { return l.d > now; }).sort(function (a, b) { return a.d - b.d; });
@@ -94,10 +136,17 @@
       var c = '';
       if (safeUrl(l.quiz)) c += '<a class="chip q" href="' + esc(l.quiz) + '" target="_blank" rel="noopener">🎮 Quiz</a>';
       if (safeUrl(l.homework)) c += '<a class="chip h" href="' + esc(l.homework) + '" target="_blank" rel="noopener">📝 Homework</a>';
+      if (safeUrl(l.video)) c += '<a class="chip v" href="' + esc(l.video) + '" target="_blank" rel="noopener">🎬 Video</a>';
       if (doc) c += '<a class="chip d" href="' + esc(doc) + '" target="_blank" rel="noopener">📒 Notes</a>';
       var st = (l.homework || l.hwText) ? '<span class="st done' + (l.hwDone ? '' : ' todo') + '">' + (l.hwDone ? 'homework done ✓' : 'homework to do') + '</span>' : '<span></span>';
       return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + '</b><div class="links" style="margin-top:6px">' + c + '</div></div>' + st + '</div>';
     }).join('') : '<p class="empty">Your lessons will appear here.</p>';
+
+    // videos
+    var V = past.filter(function (l) { return safeUrl(l.video); });
+    $('videos').innerHTML = V.length ? V.map(function (l) {
+      return '<div class="card vid"><a class="thumb" href="' + esc(l.video) + '" target="_blank" rel="noopener">▶</a><b>' + esc(l.title || 'Japanese lesson') + '</b><span class="small">' + esc(fmtDate(l.d, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })) + '</span><a class="btn small" href="' + esc(l.video) + '" target="_blank" rel="noopener">Watch again ▶</a></div>';
+    }).join('') : '<p class="empty">Your lesson videos will appear here after your lessons (only if you agreed to recording).</p>';
 
     // word cards
     var C = words.filter(function (w) { return w && w[0]; }), ci = 0, fl = false;

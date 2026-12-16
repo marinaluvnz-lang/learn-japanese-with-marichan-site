@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="portal.css">
 </head>
 <body>
-<header><div class="wrap top"><a class="logo" href="../">🌸 Learn Japanese with <span>Marichan</span></a><div class="me" id="me" hidden><span class="av">🙂</span><span id="mename"></span><button class="btn ghost small" id="logout">Log out</button></div></div></header>
+<header><div class="wrap top"><a class="logo" href="../">🌸 Learn Japanese with <span>Marichan</span></a><div class="me" id="me" hidden><button class="av" id="avbtn" title="Edit my picture" style="border:0;cursor:pointer;overflow:hidden;padding:0;font-size:1.1rem">🙂</button><span id="mename"></span><button class="btn ghost small" id="logout">Log out</button></div></div></header>
 
 <div id="loading">Loading… 🌸</div>
 
@@ -33,9 +33,9 @@
 </div></div>
 
 <div id="app" hidden><div class="wrap">
-  <div class="hello"><p class="small jp">おかえりなさい！</p><h1 id="hello"></h1></div>
+  <div class="hello" style="display:flex;align-items:center;gap:16px"><button class="bigav" id="bigav" title="Edit my picture">🙂<span class="pen">✏️</span></button><div><p class="small jp" style="margin:0">おかえりなさい！</p><h1 id="hello"></h1></div></div>
   <div class="tabs" role="tablist">
-    <button class="on" data-t="home">🏠 Home</button><button data-t="lessons">📚 My lessons</button><button data-t="cards">🃏 Word cards</button><button data-t="badges">🏅 Progress</button><button data-t="review">✍️ Review</button>
+    <button class="on" data-t="home">🏠 Home</button><button data-t="lessons">📚 My lessons</button><button data-t="videos">🎬 My videos</button><button data-t="cards">🃏 Word cards</button><button data-t="badges">🏅 Progress</button><button data-t="review">✍️ Review</button>
   </div>
 
   <section class="tab" id="t-home">
@@ -49,7 +49,7 @@
       <div class="card stat"><b id="s-lessons">0</b>lessons</div><div class="card stat"><b id="s-words">0</b>words learned</div><div class="card stat"><b id="s-streak">0</b>weeks in a row 🔥</div>
       <div class="card" id="goalcard"></div>
     </div>
-    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="font-size:2rem">💬</span><div style="flex:1;min-width:200px"><h3>Join Hokage Path — our community</h3><p class="small">The Oneness Discord: weekly quizzes, Anime &amp; Discussion Night and friends from around the world.</p></div><a class="btn blue" href="https://discord.gg/FBwSUUf4RT" target="_blank" rel="noopener">Join Hokage Path</a></div>
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><img src="hokage.jpg" alt="Hokage Path" width="64" height="64" style="border-radius:16px;flex:none"><div style="flex:1;min-width:200px"><h3>Join Hokage Path — our community</h3><p class="small">The Oneness Discord: weekly quizzes, Anime &amp; Discussion Night and friends from around the world.</p></div><a class="btn blue" href="https://discord.gg/FBwSUUf4RT" target="_blank" rel="noopener">Join Hokage Path</a></div>
   </section>
 
   <section class="tab" id="t-lessons" hidden>
@@ -57,6 +57,11 @@
       <p class="small">Need to change a lesson? Free up to 24 hours before — <a href="mailto:marinaluvnz@gmail.com?subject=Lesson%20change%20request" id="changelink">send a request</a>.</p>
     </div>
     <div class="card" style="margin-top:14px"><h3>Past lessons</h3><div id="past"></div></div>
+  </section>
+
+  <section class="tab" id="t-videos" hidden>
+    <p class="small">Watch your lessons again 🎬 These videos are only for you — please don't share the links.</p>
+    <div class="grid" id="videos"></div>
   </section>
 
   <section class="tab" id="t-cards" hidden>
@@ -79,6 +84,16 @@
       <div id="rmsg"></div>
       <p class="small">Reviews appear on the website only after Marichan checks them.</p></div>
   </section>
+</div></div>
+<div class="modal" id="avmodal" hidden><div class="box" style="max-width:420px">
+  <h3 style="margin-top:0">My picture</h3>
+  <div class="bigav" id="avprev" style="margin:0 auto 12px;cursor:default">🙂</div>
+  <p class="small">Choose one:</p>
+  <div class="emojis" id="emojis"></div>
+  <p class="small" style="margin-top:14px">or use a photo (only you and Marichan can see it):</p>
+  <label class="btn ghost small" style="cursor:pointer">📷 Choose a photo<input type="file" id="avfile" accept="image/*" hidden></label>
+  <div id="avmsg"></div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="btn ghost" id="avcancel">Cancel</button><button class="btn" id="avsave">Save</button></div>
 </div></div>
 <footer>© Learn Japanese with Marichan · <a href="../privacy.html">Privacy</a></footer>
 

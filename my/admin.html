@@ -31,6 +31,7 @@
         <label>Google Doc のリンク</label><input id="f-doc" placeholder="https://docs.google.com/...">
         <label>Zoom のリンク</label><input id="f-zoom" placeholder="https://zoom.us/j/...">
         <label>目標</label><input id="f-goal" value="JLPT N5">
+        <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-bottom:12px"><input type="checkbox" id="f-rec" style="width:auto;margin-top:4px"> <span>🎬 録画OK（本人の同意あり。18歳未満は<b>保護者の同意</b>も）</span></label>
         <button class="btn" id="save">保存</button><div id="savemsg"></div>
       </div>
       <div class="card"><h3>📅 授業を追加</h3>
@@ -40,6 +41,7 @@
         <label>内容</label><input id="l-title" placeholder="Personalized Conversation">
         <label>クイズのリンク（あれば）</label><input id="l-quiz" placeholder="https://claude.ai/...">
         <label>宿題（あれば）</label><input id="l-hw" placeholder="5 sentences with 〜たいです">
+        <label>🎬 録画のリンク（Fathom の共有リンク・録画OKの生徒だけ）</label><input id="l-video" placeholder="https://fathom.video/share/...">
         <button class="btn" id="addlesson">授業を追加</button><div id="lessonmsg"></div>
       </div>
       <div class="card"><h3>📦 Claude のファイルで一括更新</h3>
@@ -49,6 +51,7 @@
       </div>
     </div>
 
+    <div class="card" style="margin-top:14px"><h3>📚 授業の編集（録画リンク・クイズ・宿題）</h3><p class="small">上の「授業を追加」で選んだ生徒の授業が出ます。直したら「この授業を保存」を押してください。</p><div id="edit"></div></div>
     <div class="card" style="margin-top:14px"><h3>👩‍🎓 生徒一覧</h3><div id="list"></div></div>
     <div class="card" style="margin-top:14px"><h3>✍️ レビュー（確認待ち）</h3><div id="reviews"></div></div>
   </div>
