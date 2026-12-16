@@ -90,3 +90,6 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 .pc-note{margin-top:8px!important;font-size:.85rem;color:var(--mute);background:#fdf6f9;border-radius:10px;padding:6px 8px}
 .learn-list img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:10px}
 @media (max-width:560px){.phrase-cards{grid-template-columns:1fr 1fr;gap:10px}.pcard{padding:12px 10px}.pc-pic{font-size:2.4rem}.pc-jp{font-size:1.05rem}.pc-en,.pc-ro{font-size:.9rem}.pc-note{font-size:.78rem}}
+.learn-tip{display:flex;gap:20px;align-items:flex-start}.learn-tip h3{margin-top:0}
+.tip-face{flex:none;width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--pink-l);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+@media (max-width:560px){.learn-tip{flex-direction:column;align-items:center;text-align:center}}
