@@ -24,7 +24,7 @@
       $('l-sid').innerHTML = ids.map(function (i) { return '<option value="' + esc(i) + '">' + esc(STU[i].name || i) + ' (' + esc(i) + ')</option>'; }).join('');
       $('list').innerHTML = ids.length ? '<table><tr><th>ID</th><th>名前</th><th>録画</th><th>ログインメール</th><th>授業</th><th></th></tr>' + ids.map(function (i) {
         var s = STU[i];
-        return '<tr><td>' + esc(i) + '</td><td>' + esc(s.name) + '</td><td>' + (s.recordingConsent ? '✅' : '—') + '</td><td>' + esc((s.viewers || []).join(', ')) + '</td><td>' + (s.lessons || []).length + '</td><td><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button></td></tr>';
+        return '<tr><td>' + esc(i) + '</td><td>' + esc(s.name) + '</td><td>' + (s.recordingConsent ? '✅' : '—') + '</td><td>' + esc((s.viewers || []).join(', ')) + '</td><td>' + (s.lessons || []).length + '</td><td><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button> <button class="btn ghost small" data-delstu="' + esc(i) + '" title="この生徒を消す">🗑</button></td></tr>';
       }).join('') + '</table>' : '<p class="empty">まだ生徒がいません。</p>';
       document.querySelectorAll('[data-edit]').forEach(function (b) {
         b.onclick = function () {
@@ -33,6 +33,7 @@
           $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); scrollTo(0, 0);
         };
       });
+      document.querySelectorAll('[data-delstu]').forEach(function (b) { b.onclick = function () { delStudent(b.dataset.delstu); }; });
       editor(); loadRq(); loadRefunds(); inbox(); copyTeacher();
       return F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('status', '==', 'pending')));
     }).then(function (qs) {
@@ -130,6 +131,31 @@
     });
   }
   // tap the student's picture or name → their "About me" (like italki)
+  // 🗑 Remove a student made by mistake (test booking, wrong email). Marina types the name to confirm.
+  function delStudent(sid) {
+    var s = STU[sid] || {}, nm = s.name || sid;
+    var paid = (s.lessons || []).filter(function (l) { return l.paid; }).length;
+    var warn = '「' + nm + '」さん（' + sid + '）を消します。\n\n消えるもの：生徒ページ、授業 ' + (s.lessons || []).length + ' 件、メッセージ全部、ログイン（' + (s.viewers || []).join(', ') + '）\n' +
+      (paid ? '\n⚠️ 支払い済みの授業が ' + paid + ' 件あります。返金が必要なら、先に返金してください。\n' : '') +
+      '\nもとに戻せません。消すときは、名前「' + nm + '」を入力してください。';
+    var t = prompt(warn, '');
+    if (t === null) return;
+    if (t.trim() !== String(nm).trim()) { alert('名前がちがうので、消しませんでした。'); return; }
+    var emails = (s.viewers || []).map(function (e) { return String(e).toLowerCase(); });
+    F.getDocs(F.collection(F.db, 'chats', sid, 'msgs')).then(function (qs) {
+      var all = []; qs.forEach(function (d) { all.push(F.deleteDoc(d.ref)); });
+      return Promise.all(all);
+    }).then(function () {
+      return F.setDoc(F.doc(F.db, 'chats', sid), { lastText: '', lastFrom: '', unreadT: false, unreadS: false });
+    }).then(function () {
+      return Promise.all(emails.map(function (e) {
+        return F.getDoc(F.doc(F.db, 'access', e)).then(function (d) { if (d.exists() && d.data().sid === sid) return F.deleteDoc(d.ref); });
+      }));
+    }).then(function () {
+      return F.deleteDoc(F.doc(F.db, 'students', sid));
+    }).then(function () { alert('「' + nm + '」さんを消しました。'); return load(); })
+      .catch(function (e) { alert('消せませんでした（' + (e.code || e) + '）'); });
+  }
   function whoModal(sid) {
     var s = STU[sid]; if (!s || !window.MProfile) return;
     var m = $('whomodal');
