@@ -53,7 +53,17 @@
    ],
    "jp": "あいさつ",
    "emojis": "🙇 👋 🌅 🙏 😊",
-   "theme": "pink"
+   "theme": "pink",
+   "photo": {
+    "title": "Ryokan",
+    "creator": "DocChewbacca",
+    "creator_url": "https://www.flickr.com/photos/49462908@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/49462908@N00/2723306136",
+    "openverse_id": "2d90f8f4-3e95-4a4b-a58e-a4b318fb223d",
+    "file": "japanese-travel-phrases-p1.webp"
+   }
   },
   {
    "h": "2. At a restaurant",
@@ -99,7 +109,17 @@
    ],
    "jp": "レストランで",
    "emojis": "🍜 🍣 🥢 🍵 🍱",
-   "theme": "orange"
+   "theme": "orange",
+   "photo": {
+    "title": "Tokyo Ramen - Ichiban Boshi, The Galleries Victoria - ramen set AUD16",
+    "creator": "avlxyz",
+    "creator_url": "https://www.flickr.com/photos/10559879@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/10559879@N00/3548097403",
+    "openverse_id": "0e46a40d-0ef9-4eee-9906-d397719c032f",
+    "file": "japanese-travel-phrases-p2.webp"
+   }
   },
   {
    "h": "3. Shopping",
@@ -138,7 +158,17 @@
    ],
    "jp": "かいもの",
    "emojis": "🛍️ 💴 💳 👀 🧳",
-   "theme": "purple"
+   "theme": "purple",
+   "photo": {
+    "title": "Nakamise Shopping Street - Tokyo",
+    "creator": "IQRemix",
+    "creator_url": "https://www.flickr.com/photos/46021126@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/46021126@N00/18125769508",
+    "openverse_id": "792c62db-c257-4466-bc48-7b8fbb2aa7c6",
+    "file": "japanese-travel-phrases-p3.webp"
+   }
   },
   {
    "h": "4. Trains and getting around",
@@ -177,7 +207,17 @@
    ],
    "jp": "でんしゃ・みち",
    "emojis": "🚃 🗺️ 🚕 🚉 🧭",
-   "theme": "blue"
+   "theme": "blue",
+   "photo": {
+    "title": "Shinkansen",
+    "creator": "Bistrosavage",
+    "creator_url": "https://www.flickr.com/photos/16533652@N00",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/16533652@N00/121961325",
+    "openverse_id": "8889b94e-1a5f-4533-8531-111f991c338d",
+    "file": "japanese-travel-phrases-p4.webp"
+   }
   },
   {
    "h": "5. When you need help",
@@ -233,11 +273,31 @@
    ],
    "jp": "こまったとき",
    "emojis": "🆘 🙋 👂 🏥 🗺️",
-   "theme": "teal"
+   "theme": "teal",
+   "photo": {
+    "title": "The Kind of Street Tokyo is Known for",
+    "creator": "Augapfel",
+    "creator_url": "https://www.flickr.com/photos/47038415@N00",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/47038415@N00/282374382",
+    "openverse_id": "99746a08-e48c-4d3c-abca-4e6b822c2cd6",
+    "file": "japanese-travel-phrases-p5.webp"
+   }
   }
  ],
  "tip": "Don't worry about grammar. A big smile + すみません + pointing + ありがとうございます will get you through almost anything in Japan. If you want to have real conversations with people you meet — at an izakaya, a ryokan, or with new friends — that's exactly what we practice in my lessons.",
  "theme": "pink",
  "hero_jp": "りょこうの にほんご",
- "hero_emojis": "🗾 ✈️ 🍣 🚄 ⛩️ 🗻"
+ "hero_emojis": "🗾 ✈️ 🍣 🚄 ⛩️ 🗻",
+ "hero_photo": {
+  "title": "Yasaka Street At Night",
+  "creator": "NatalieTracy",
+  "creator_url": "https://www.flickr.com/photos/40201951@N00",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "source_url": "https://www.flickr.com/photos/40201951@N00/46847859292",
+  "openverse_id": "8c56316b-e83b-41db-ac3f-bc7df8cac028",
+  "file": "japanese-travel-phrases-hero.jpg"
+ }
 }

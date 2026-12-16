@@ -93,3 +93,5 @@ button.btn{font:inherit;font-weight:700;cursor:pointer}
 .learn-tip{display:flex;gap:20px;align-items:flex-start}.learn-tip h3{margin-top:0}
 .tip-face{flex:none;width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--pink-l);box-shadow:0 3px 10px rgba(0,0,0,.08)}
 @media (max-width:560px){.learn-tip{flex-direction:column;align-items:center;text-align:center}}
+.learn-photo{margin:14px 0 18px}.learn-photo img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.photo-credit{margin:6px 4px 0;font-size:.72rem;color:var(--mute);text-align:right}.photo-credit a{color:var(--mute)}
