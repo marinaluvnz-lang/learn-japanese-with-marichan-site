@@ -57,6 +57,7 @@
         '<label>🎬 録画リンク</label><input data-k="video" value="' + esc(l.video || '') + '" placeholder="https://fathom.video/share/..."' + (s.recordingConsent ? '' : ' disabled') + '>' +
         '<label>🎮 クイズのリンク</label><input data-k="quiz" value="' + esc(l.quiz || '') + '">' +
         '<label>📝 宿題</label><input data-k="hwText" value="' + esc(l.hwText || '') + '">' +
+        '<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="paid" style="width:auto"' + (l.paid ? ' checked' : '') + '> 💳 支払い済み（または無料）</label>' +
         '<label style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" data-k="hwDone" style="width:auto"' + (l.hwDone ? ' checked' : '') + '> 宿題できた</label>' +
         '<button class="btn small" data-save>この授業を保存</button> <button class="btn ghost small" data-del>授業を消す</button><span data-msg></span></div></div>';
     }).join('');
@@ -71,7 +72,7 @@
         var L2 = s.lessons.slice(), l = Object.assign({}, L2[i]);
         row.querySelectorAll('[data-k]').forEach(function (inp) {
           var k = inp.dataset.k;
-          l[k] = k === 'hwDone' ? inp.checked : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
+          l[k] = (k === 'hwDone' || k === 'paid') ? inp.checked : (k === 'video' || k === 'quiz') ? url(inp.value) : inp.value.trim();
         });
         if (!s.recordingConsent) l.video = '';
         L2[i] = l; put(L2, '保存しました ✅');
@@ -85,6 +86,11 @@
   $('l-sid').onchange = editor;
 
   function jst(iso) { var d = new Date(iso); return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function paidOf(q) {
+    var s = STU[q.sid]; if (!s) return false;
+    var l = (s.lessons || []).filter(function (l) { return new Date(l.start).getTime() === new Date(q.lessonStart).getTime(); })[0];
+    return !!(l && l.paid);
+  }
   function loadRq() {
     F.getDocs(F.query(F.collection(F.db, 'requests'), F.where('status', '==', 'pending'))).then(function (qs) {
       var R = []; qs.forEach(function (d) { R.push([d.id, d.data()]); });
@@ -92,7 +98,7 @@
         var q = r[1], who = (STU[q.sid] && STU[q.sid].name) || q.sid;
         var opts = q.type === 'cancel' ? '<button class="btn small" data-ok="' + r[0] + '">キャンセルOK</button>' :
           (q.wish || []).map(function (w, i) { return '<button class="btn small" data-ok="' + r[0] + '" data-w="' + i + '">' + esc(jst(w)) + ' にする</button>'; }).join(' ');
-        return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · ' + (q.type === 'cancel' ? '✖ キャンセル' : '🔄 日時変更') + '<div class="small">今の授業: ' + esc(jst(q.lessonStart)) + '（日本時間）</div>' +
+        return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · ' + (q.type === 'cancel' ? '✖ キャンセル' : '🔄 日時変更') + '<div class="small">今の授業: ' + esc(jst(q.lessonStart)) + '（日本時間）' + (paidOf(q) ? ' · 💳 支払い済み' : ' · 未払い') + '</div>' +
           (q.note ? '<p style="margin:4px 0">💬 ' + esc(q.note) + '</p>' : '') + '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' + opts + ' <button class="btn ghost small" data-no="' + r[0] + '">今回はできない</button></div><span class="small" data-out="' + r[0] + '"></span></div></div>';
       }).join('') + '<p class="small">⚠️ OK したら、Google カレンダーの予定も同じように直してください。</p>' : '<p class="empty">お願いはありません。</p>';
       R.forEach(function (r) {
@@ -102,11 +108,16 @@
             var s = STU[q.sid]; if (!s) { out.textContent = '生徒が見つかりません'; return; }
             var L = (s.lessons || []).slice(), i = L.findIndex(function (l) { return new Date(l.start).getTime() === new Date(q.lessonStart).getTime(); });
             if (i < 0) { out.textContent = 'その授業が見つかりません（もう消えているかも）'; return; }
-            var done = q.type === 'cancel' ? 'キャンセルしました' : '日時を変えました';
+            var refund = q.type === 'cancel' && L[i].paid;
+            var done = q.type === 'cancel' ? 'キャンセルしました' + (refund ? '。💸 PayPal で返金してください → ' : '') : '日時を変えました';
             if (q.type === 'cancel') L.splice(i, 1); else L[i] = Object.assign({}, L[i], { start: q.wish[+b.dataset.w] });
             F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
               .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { status: 'done', decided: q.type === 'cancel' ? 'cancel' : q.wish[+b.dataset.w] }); })
-              .then(function () { out.textContent = ' ' + done + ' ✅'; return load(); })
+              .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { refund: refund ? 'todo' : 'none' }); })
+              .then(function () {
+                if (refund) { out.innerHTML = ' ' + esc(done) + '<a href="https://www.paypal.com/myaccount/activities/" target="_blank" rel="noopener">PayPal を開く</a>'; setTimeout(load, 15000); }
+                else { out.textContent = ' ' + done + ' ✅'; load(); }
+              })
               .catch(function (e) { out.textContent = ' できませんでした ' + (e.code || ''); });
           };
         });
@@ -139,7 +150,7 @@
     if (!sid || !v) { msg('lessonmsg', '生徒と日時を入れてください', true); return; }
     var s = STU[sid], L = (s.lessons || []).slice(), vid = url($('l-video').value);
     if (vid && !s.recordingConsent) { msg('lessonmsg', 'この生徒は「録画OK」になっていません。録画リンクは入れられません。', true); return; }
-    L.push({ start: v + ':00+09:00', mins: +$('l-mins').value || 60, title: $('l-title').value.trim() || 'Japanese lesson', quiz: url($('l-quiz').value), hwText: $('l-hw').value.trim(), hwDone: false, video: vid });
+    L.push({ start: v + ':00+09:00', mins: +$('l-mins').value || 60, title: $('l-title').value.trim() || 'Japanese lesson', quiz: url($('l-quiz').value), hwText: $('l-hw').value.trim(), hwDone: false, video: vid, paid: $('l-paid').checked });
     F.setDoc(F.doc(F.db, 'students', sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
       .then(function () { msg('lessonmsg', '追加しました ✅'); return load(); }).catch(function (e) { msg('lessonmsg', '追加できませんでした ' + (e.code || ''), true); });
   };
