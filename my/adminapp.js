@@ -184,7 +184,7 @@
         (zoom ? '<a class="btn lbig" href="' + esc(zoom) + '" target="_blank" rel="noopener">🎥 Zoom に入る</a>'
           : '<div class="lsh-z"><p class="lsh-p">⚠️ この生徒の Zoom リンクがまだありません。入れると生徒のページに Zoom ボタンが出ます。</p><input id="lzoom" placeholder="https://zoom.us/j/..."><button class="btn" id="lzsave">Zoom リンクを保存</button></div>');
     } else {
-      main = '<p class="lsh-p">💳 まだ支払いがありません。PayPal で払われると、<b>5分くらいで自動で「支払い済み」になり、生徒のページが Zoom ボタンに変わります</b>。</p>' +
+      main = '<p class="lsh-p">💳 まだ支払いがありません。PayPal で払われると、<b>すぐに自動で「支払い済み」になり、生徒のページが Zoom ボタンに変わります</b>。</p>' +
         (+l.price > 0 ? '<button class="btn lbig pp" id="lpsend">💬 PayPal の支払いリンクを生徒に送る（USD ' + (+l.price) + '）</button>' : '<p class="lsh-p">料金が入っていません（「生徒」タブの授業の編集で入れられます）。</p>');
     }
     var cal = 'https://calendar.google.com/calendar/r/day/' + jstParts(t).slice(0, 10).replace(/-/g, '/');
@@ -196,7 +196,11 @@
         '<div id="lmovebox" hidden class="lsh-z"><label>新しい日時（日本時間）</label><input type="datetime-local" id="lnew" value="' + loc + '">' +
         '<label style="display:flex;gap:8px;align-items:center;margin:6px 0 10px"><input type="checkbox" id="ltell" checked style="width:auto;margin:0"> 💬 生徒にメッセージで知らせる</label>' +
         '<button class="btn" id="lmsave">この日時にする</button> <a class="small" href="' + cal + '" target="_blank" rel="noopener">Google カレンダーを開く</a>' +
-        '<p class="small">⚠️ 予約の空き時間がずれないように、Google カレンダーの予定も同じ時間に動かしてください。</p></div>' : '') +
+        '<p class="small">⚠️ 予約の空き時間がずれないように、Google カレンダーの予定も同じ時間に動かしてください。</p></div>' +
+        '<button class="btn lbig ghost lcancel" id="lcan">✖ この授業をキャンセルする</button>' +
+        '<div id="lcanbox" hidden class="lsh-z"><p class="lsh-p" style="margin-top:0">' + (l.paid ? '💸 支払い済みなので、<b>PayPal の手数料を引いた金額を、1時間以内に自動で返金</b>します。' : 'まだ未払いなので、返金はありません。') + '<br>授業は生徒のページから消えます。</p>' +
+        '<label style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" id="lcantell" checked style="width:auto;margin:0"> 💬 生徒にメッセージで知らせる</label>' +
+        '<button class="btn" id="lcango" style="background:#d33;border-color:#d33">キャンセルする</button> <button class="btn ghost" id="lcanno">やめる</button></div>' : '') +
       '</div><div class="lsh-sec lsh-who"><button class="lsh-wb" data-who>' + face(s) + '<span><b>' + esc(s.name || sid) + '</b><small>' + esc(window.MProfile ? MProfile.line(s) : '') + '</small></span></button><button class="btn ghost small" data-chat>メッセージ</button></div>' +
       '<div class="lsh-sec"><b>' + esc(l.title || 'Japanese lesson') + '</b><div class="small">日本語 - ' + (+l.mins || 60) + ' 分' + (+l.price > 0 ? ' · USD ' + (+l.price) : '') + '</div></div>' +
       '<div class="lsh-sec"><b>記録</b><ul class="lsh-log">' + (l.booked ? '<li>ホームページから予約されました</li>' : '<li>管理ページで追加しました</li>') +
@@ -215,6 +219,26 @@
     if ((b = $('lzsave'))) b.onclick = function () {
       var u = safe($('lzoom').value.trim()); if (!u) { out.textContent = 'https:// で始まる Zoom リンクを入れてね'; return; }
       window.FB.updateDoc(window.FB.doc(window.FB.db, 'students', sid), { zoom: u }).then(function () { s.zoom = u; drawSheet('🎥 Zoom リンクを保存しました ✅'); }).catch(fail);
+    };
+    if ((b = $('lcan'))) b.onclick = function () { $('lcanbox').hidden = !$('lcanbox').hidden; $('lcanbox').scrollIntoView({ block: 'nearest' }); };
+    if ((b = $('lcanno'))) b.onclick = function () { $('lcanbox').hidden = true; };
+    if ((b = $('lcango'))) b.onclick = function () {
+      var F = window.FB, tellIt = $('lcantell').checked, paid = !!l.paid; b.disabled = true;
+      var L = (s.lessons || []).slice(), i = L.findIndex(function (x) { return sameT(x.start, l.start); });
+      if (i < 0) { out.textContent = 'その授業が見つかりません'; return; }
+      L.splice(i, 1);
+      (paid ? F.addDoc(F.collection(F.db, 'requests'), { email: (s.viewers || [])[0] || '', sid: sid, type: 'cancel', lessonStart: l.start, wish: [], note: '先生がキャンセル',
+        status: 'done', decided: 'teacher', refund: 'todo', tx: l.paypalTx || '', amount: +l.price || 0, createdAt: F.serverTimestamp() }) : Promise.resolve())
+        .then(function () { return F.setDoc(F.doc(F.db, 'students', sid), { lessons: L, updated: new Date().toISOString() }, { merge: true }); })
+        .then(function () { s.lessons = L; })
+        .then(function () { return tellIt ? tell(sid, '✖ Your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) has been cancelled.' + (paid ? ' Your payment will be refunded to your PayPal within about an hour (minus PayPal\'s processing fee).' : '') + ' Feel free to book another time anytime: https://learn-japanese-with-marichan.com/#book 🌸') : null; })
+        .then(function () {
+          ADM.reload();
+          m.querySelector('.lsh-b').innerHTML = '<div class="lsh-sec"><p class="ldate">' + esc(date) + ' ' + hm(t) + '–' + hm(end) + '</p><div class="msg">✖ キャンセルしました' + (paid ? '。💸 1時間以内に自動で返金します（「メッセージ → 通知」の返金で確認できます）' : '') + (tellIt ? '。生徒に知らせました' : '') + '。</div>' +
+            '<p class="lsh-p">⚠️ 予約の空き時間を戻すために、Google カレンダーの予定も消してください。</p><a class="btn lbig ghost" href="' + cal + '" target="_blank" rel="noopener">📅 Google カレンダーを開く</a></div>';
+          m.querySelector('.lbadge').textContent = 'キャンセル'; m.querySelector('.lbadge').className = 'lbadge gray';
+        })
+        .catch(function (e) { b.disabled = false; fail(e); });
     };
     if ((b = $('lmove'))) b.onclick = function () { $('lmovebox').hidden = !$('lmovebox').hidden; };
     if ((b = $('lmsave'))) b.onclick = function () {

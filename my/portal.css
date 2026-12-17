@@ -251,3 +251,4 @@ body.chat-open-t{overflow:hidden}
 .srow .cav{width:46px;height:46px;flex:none}.srow-b{flex:1;min-width:0}.srow-id{color:var(--mute)}
 .srow-m{font-size:.88rem;color:var(--mute);overflow-wrap:anywhere}.srow-t{font-size:.82rem;margin-top:2px}.srow-w{color:#c27400;font-weight:700}
 .srow-a{display:flex;flex-direction:column;gap:6px;flex:none}
+.lcancel{color:#d33!important;border-color:#f3b5b5!important}
