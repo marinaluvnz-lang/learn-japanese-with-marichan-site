@@ -1,0 +1,348 @@
+{
+ "slug": "frases-de-anime-en-japones",
+ "date": "2026-12-17",
+ "level": "N5",
+ "title": "30 frases en japonés que escuchas en el anime (y qué significan de verdad)",
+ "description": "Itadakimasu, tadaima, yatta, sugoi, senpai… Las palabras japonesas que oyes en todo anime, con romaji, significado y cuándo se usan de verdad en Japón. Explicado por una profesora nativa.",
+ "intro": [
+  "Ver anime es una de las mejores formas de empezar con el japonés: ¡ya conoces más palabras de las que crees! Pero algunas frases del anime son japonés de todos los días, y otras suenan raras (o hasta groseras) en la vida real.",
+  "Soy Marichan, profesora de japonés. Aquí tienes 30 palabras y frases que salen en casi todos los animes, con lo que significan de verdad y cuándo puedes usarlas tú."
+ ],
+ "theme": "purple",
+ "hero_jp": "アニメの にほんご",
+ "hero_emojis": "📺 ✨ 🍙 🗡️ 💬 🌸",
+ "hero_photo": {
+  "title": "The Scenery of Cybercity",
+  "creator": "OiMax",
+  "creator_url": "https://www.flickr.com/photos/72396314@N00",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/72396314@N00/2165150601",
+  "openverse_id": "4d01226d-543f-4bba-b5bd-e611a47bfa17",
+  "file": "japanese-anime-phrases-hero.jpg"
+ },
+ "sections": [
+  {
+   "h": "1. Palabras de todos los días en casa",
+   "jp": "いえで つかう ことば",
+   "emojis": "🏠 🚪 🍚 🌙 👋",
+   "theme": "orange",
+   "photo": {
+    "title": "Entrance / GENKAN / 玄関(げんかん)",
+    "creator": "TANAKA Juuyoh (田中十洋)",
+    "creator_url": "https://www.flickr.com/photos/13910409@N05",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/13910409@N05/6252800346",
+    "openverse_id": "fe661c76-6235-4069-968d-2f18743a6cdc",
+    "file": "japanese-anime-phrases-p1.webp"
+   },
+   "items": [
+    {
+     "jp": "いってきます",
+     "romaji": "ittekimasu",
+     "en": "I'm off! (said when leaving home)",
+     "icon": "🚪",
+     "note": "Literalmente \"voy y vuelvo\". Los personajes lo dicen cada mañana antes de ir a la escuela.",
+     "es": "¡Me voy! (al salir de casa)"
+    },
+    {
+     "jp": "いってらっしゃい",
+     "romaji": "itterasshai",
+     "en": "Have a good day! (reply to ittekimasu)",
+     "icon": "👋",
+     "es": "¡Que te vaya bien! (respuesta a ittekimasu)"
+    },
+    {
+     "jp": "ただいま",
+     "romaji": "tadaima",
+     "en": "I'm home!",
+     "icon": "🏠",
+     "es": "¡Ya llegué!"
+    },
+    {
+     "jp": "おかえり",
+     "romaji": "okaeri",
+     "en": "Welcome home! (reply to tadaima)",
+     "icon": "🤗",
+     "note": "La forma educada es おかえりなさい (okaerinasai).",
+     "es": "¡Bienvenido/a a casa! (respuesta a tadaima)"
+    },
+    {
+     "jp": "いただきます",
+     "romaji": "itadakimasu",
+     "en": "Said before eating",
+     "icon": "🍚",
+     "note": "Manos juntas y una pequeña reverencia: esto es 100 % vida real.",
+     "es": "Se dice antes de comer"
+    },
+    {
+     "jp": "おやすみ",
+     "romaji": "oyasumi",
+     "en": "Good night",
+     "icon": "🌙",
+     "note": "Educado: おやすみなさい (oyasuminasai).",
+     "es": "Buenas noches"
+    }
+   ]
+  },
+  {
+   "h": "2. Reacciones y sentimientos",
+   "jp": "きもちの ことば",
+   "emojis": "😲 🎉 😱 🤔 😨",
+   "theme": "pink",
+   "photo": {
+    "title": "Tokyo at Night",
+    "creator": "fakelvis",
+    "creator_url": "https://www.flickr.com/photos/40933543@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/40933543@N00/4099238266",
+    "openverse_id": "d8f82ccb-dbf6-4b51-96c1-693cffa444d5",
+    "file": "japanese-anime-phrases-p2.webp"
+   },
+   "items": [
+    {
+     "jp": "すごい！",
+     "romaji": "sugoi!",
+     "en": "Amazing! / Wow!",
+     "icon": "🤩",
+     "note": "Puedes usarlo con amigos todos los días. Con gente que no conoces bien, すごいですね (sugoi desu ne) suena más suave.",
+     "es": "¡Increíble! / ¡Guau!"
+    },
+    {
+     "jp": "やった！",
+     "romaji": "yatta!",
+     "en": "I did it! / Yay!",
+     "icon": "🎉",
+     "es": "¡Lo logré! / ¡Bien!"
+    },
+    {
+     "jp": "うそ！",
+     "romaji": "uso!",
+     "en": "No way! / Seriously?!",
+     "icon": "😲",
+     "note": "Uso significa \"mentira\", pero aquí solo muestra sorpresa: no estás llamando mentiroso a nadie.",
+     "es": "¡No puede ser! / ¡¿En serio?!"
+    },
+    {
+     "jp": "まじで？",
+     "romaji": "maji de?",
+     "en": "For real?",
+     "icon": "😳",
+     "note": "Muy informal. Úsalo con amigos, no con tu profe ni con tu jefe.",
+     "es": "¿En serio?"
+    },
+    {
+     "jp": "なるほど",
+     "romaji": "naruhodo",
+     "en": "I see! / That makes sense",
+     "icon": "🤔",
+     "es": "¡Ah, ya entiendo! / Tiene sentido"
+    },
+    {
+     "jp": "こわい",
+     "romaji": "kowai",
+     "en": "Scary! / I'm scared",
+     "icon": "😨",
+     "es": "¡Qué miedo! / Tengo miedo"
+    }
+   ]
+  },
+  {
+   "h": "3. Amistad y ánimo",
+   "jp": "ともだちと おうえん",
+   "emojis": "💪 🤝 ✨ 🔥 🌟",
+   "theme": "teal",
+   "photo": {
+    "title": "Summer Lantern",
+    "creator": "jessicahtam",
+    "creator_url": "https://www.flickr.com/photos/42305326@N05",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/42305326@N05/6099362896",
+    "openverse_id": "f5daee83-17a7-4f91-b515-f0b2321d4d41",
+    "file": "japanese-anime-phrases-p3.webp"
+   },
+   "items": [
+    {
+     "jp": "がんばって！",
+     "romaji": "ganbatte!",
+     "en": "Good luck! / You can do it!",
+     "icon": "💪",
+     "note": "La palabra de ánimo más útil: antes de un examen, un partido o una entrevista de trabajo.",
+     "es": "¡Suerte! / ¡Tú puedes!"
+    },
+    {
+     "jp": "がんばる！",
+     "romaji": "ganbaru!",
+     "en": "I'll do my best!",
+     "icon": "🔥",
+     "es": "¡Voy a dar lo mejor de mí!"
+    },
+    {
+     "jp": "だいじょうぶ？",
+     "romaji": "daijōbu?",
+     "en": "Are you OK?",
+     "icon": "🩹",
+     "es": "¿Estás bien?"
+    },
+    {
+     "jp": "まかせて！",
+     "romaji": "makasete!",
+     "en": "Leave it to me!",
+     "icon": "👍",
+     "es": "¡Déjamelo a mí!"
+    },
+    {
+     "jp": "いっしょに いこう",
+     "romaji": "issho ni ikō",
+     "en": "Let's go together",
+     "icon": "🤝",
+     "es": "Vamos juntos"
+    },
+    {
+     "jp": "ありがとう",
+     "romaji": "arigatō",
+     "en": "Thanks!",
+     "icon": "🙏",
+     "note": "Informal. Con desconocidos y en tiendas, di ありがとうございます (arigatō gozaimasu).",
+     "es": "¡Gracias!"
+    }
+   ]
+  },
+  {
+   "h": "4. Nombres: san, kun, chan, senpai",
+   "jp": "なまえの よびかた",
+   "emojis": "🏫 👩‍🏫 🧑‍🎓 🎀 👑",
+   "theme": "blue",
+   "photo": {
+    "title": "Sakura & Train",
+    "creator": "kalleboo",
+    "creator_url": "https://www.flickr.com/photos/82365211@N00",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/82365211@N00/4496630648",
+    "openverse_id": "bc5dab5d-ee6c-4198-880b-50b6eec4bae3",
+    "file": "japanese-anime-phrases-p4.webp"
+   },
+   "items": [
+    {
+     "jp": "〇〇さん",
+     "romaji": "〇〇-san",
+     "en": "Mr. / Ms. 〇〇 — polite, for anyone",
+     "icon": "🙂",
+     "note": "La opción segura. ¡Nunca lo uses con tu propio nombre!",
+     "es": "Sr. / Sra. 〇〇: educado, para cualquier persona"
+    },
+    {
+     "jp": "〇〇くん",
+     "romaji": "〇〇-kun",
+     "en": "For boys and younger men (friendly)",
+     "icon": "🧢",
+     "es": "Para chicos y hombres más jóvenes (amistoso)"
+    },
+    {
+     "jp": "〇〇ちゃん",
+     "romaji": "〇〇-chan",
+     "en": "For children, close friends, cute things",
+     "icon": "🎀",
+     "note": "Llamar \"-chan\" a un adulto que acabas de conocer puede sonar demasiado familiar.",
+     "es": "Para niños, amigos cercanos y cosas lindas"
+    },
+    {
+     "jp": "せんぱい",
+     "romaji": "senpai",
+     "en": "An older student or coworker",
+     "icon": "🧑‍🎓",
+     "note": "En Japón es una relación real en la escuela y el trabajo, no solo en el anime.",
+     "es": "Un estudiante o compañero de trabajo con más antigüedad"
+    },
+    {
+     "jp": "せんせい",
+     "romaji": "sensei",
+     "en": "Teacher / doctor",
+     "icon": "👩‍🏫",
+     "es": "Profesor/a / médico/a"
+    },
+    {
+     "jp": "〇〇さま",
+     "romaji": "〇〇-sama",
+     "en": "Very polite: customers, gods",
+     "icon": "👑",
+     "note": "Las tiendas llaman a los clientes おきゃくさま (okyakusama). Llamar \"-sama\" a un amigo suena a broma.",
+     "es": "Muy educado: para clientes y dioses"
+    }
+   ]
+  },
+  {
+   "h": "5. Palabras del anime con las que hay que tener cuidado",
+   "jp": "きをつけたい ことば",
+   "emojis": "⚠️ 😠 🙊 🛑 🤐",
+   "theme": "red",
+   "photo": {
+    "title": "Raining night, pavement...",
+    "creator": "OiMax",
+    "creator_url": "https://www.flickr.com/photos/72396314@N00",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/72396314@N00/360496651",
+    "openverse_id": "d09008ec-171d-4fc9-a1f7-7fe9ea7cc1b3",
+    "file": "japanese-anime-phrases-p5.webp"
+   },
+   "items": [
+    {
+     "jp": "おまえ",
+     "romaji": "omae",
+     "en": "You (rough)",
+     "icon": "😠",
+     "note": "Muy común en el anime, pero grosero con la mayoría de la gente en la vida real. Mejor usa el nombre de la persona + さん.",
+     "es": "Tú (brusco)"
+    },
+    {
+     "jp": "うるさい！",
+     "romaji": "urusai!",
+     "en": "Shut up! / Too noisy!",
+     "icon": "🙉",
+     "note": "Es grosero decírselo a una persona. うるさいですね sobre una calle ruidosa está bien.",
+     "es": "¡Cállate! / ¡Qué ruido!"
+    },
+    {
+     "jp": "ばか",
+     "romaji": "baka",
+     "en": "Idiot / stupid",
+     "icon": "🙊",
+     "note": "Puede herir a la gente, incluso en broma. Mejor no usarlo.",
+     "es": "Tonto / idiota"
+    },
+    {
+     "jp": "ちょっと まって！",
+     "romaji": "chotto matte!",
+     "en": "Wait a moment!",
+     "icon": "✋",
+     "note": "Bien con amigos. Educado: ちょっと まってください (chotto matte kudasai).",
+     "es": "¡Espera un momento!"
+    },
+    {
+     "jp": "〜だぜ / 〜ぞ",
+     "romaji": "~da ze / ~zo",
+     "en": "Tough-sounding sentence endings",
+     "icon": "🗯️",
+     "note": "Los héroes del anime las usan mucho, pero suenan fuertes y dramáticas. Empieza con です / ます.",
+     "es": "Terminaciones de frase que suenan duras"
+    },
+    {
+     "jp": "なに？！",
+     "romaji": "nani?!",
+     "en": "What?!",
+     "icon": "❓",
+     "note": "Natural con amigos. De forma educada: すみません、もう いちど おねがいします (sumimasen, mō ichido onegaishimasu): \"Perdón, otra vez, por favor\".",
+     "es": "¡¿Qué?!"
+    }
+   ]
+  }
+ ],
+ "tip": "El anime es un gran profe para el oído: sin estudiar, empezarás a reconocer palabras como いってきます y がんばって. Solo recuerda que los personajes de anime suelen hablar de forma dramática y muy informal. Con personas que todavía no conoces, añade です / ます y さん, y sonarás amable y natural. En mis clases convertimos las palabras que oyes en tu anime favorito en conversaciones reales (en japonés con explicaciones en español sencillo o en inglés).",
+ "lang": "es",
+ "pair": "japanese-anime-phrases"
+}
