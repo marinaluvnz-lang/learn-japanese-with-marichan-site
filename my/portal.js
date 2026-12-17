@@ -295,7 +295,7 @@
       var late = (l.d - new Date()) < 864e5;
       $('rqtitle').textContent = type === 'cancel' ? 'Cancel this lesson?' : 'Change the time';
       $('rqlesson').textContent = fmtDate(l.d, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + l.d.toLocaleString([], { hour: 'numeric', minute: '2-digit' }) + ' (your time)';
-      $('rqwish').hidden = type === 'cancel'; $('rqnote').value = ''; msg('rqmsg', '');
+      $('rqwish').hidden = type === 'cancel'; $('rqnote').value = ''; msg('rqmsg', ''); $('rqfree').hidden = true;
       document.querySelectorAll('.rqt').forEach(function (x) { x.value = ''; });
       $('rqsend').hidden = false; $('rqsend').disabled = false;
       if (late) {
@@ -327,12 +327,49 @@
         BK.map(function (r) { var f = FR.filter(function (x) { return x.k === r.kind; })[0] || {}; return '<p class="pend" style="margin:10px 0 0">⏳ Request sent: ' + esc(f.title || '') + ' — Marichan will confirm soon.</p>'; }).join('');
       c.querySelectorAll('[data-fb]').forEach(function (b) { b.onclick = function () { openBook(FR.filter(function (x) { return x.k === b.dataset.fb; })[0]); }; });
     }
+    // 🗓️ Marichan's open times (the same hours.json the website uses: italki opening hours minus booked lessons), shown in the student's own time
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function localVal(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    function freeTimes(f) {
+      var box = $('rqfree'); box.hidden = false; box.innerHTML = '<p class="small">Loading Marichan\'s open times…</p>';
+      var need = Math.max(f.block || 0, f.mins || 60) * 6e4, mine = L.map(function (l) { return [l.d.getTime(), l.d.getTime() + Math.max(+l.mins || 60, 60) * 6e4]; });
+      fetch('../hours.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (h) {
+        var byDay = {}, order = [], soon = Date.now() + 864e5;
+        (h.days || []).forEach(function (d) {
+          (d.slots || []).forEach(function (sl) {
+            var a = new Date(d.date + 'T' + sl[0] + ':00+09:00').getTime(), b = sl[1] === '24:00' ? new Date(d.date + 'T00:00:00+09:00').getTime() + 864e5 : new Date(d.date + 'T' + sl[1] + ':00+09:00').getTime();
+            for (var t = a; t + need <= b; t += 18e5) {
+              if (t < soon || mine.some(function (m) { return t < m[1] && m[0] < t + need; })) continue;
+              var dt = new Date(t), k = dt.toDateString();
+              if (!byDay[k]) { byDay[k] = []; order.push(k); }
+              byDay[k].push(dt);
+            }
+          });
+        });
+        if (!order.length) { box.innerHTML = '<p class="small">No open times showing right now — please write the times that work for you, or send Marichan a message 🙂</p>'; return; }
+        box.innerHTML = '<p class="small" style="margin-bottom:6px"><b>🗓️ Marichan\'s open times</b> (your time) — tap to choose:</p><div class="frees">' + order.slice(0, 14).map(function (k) {
+          var ds = byDay[k];
+          return '<div class="fday"><b>' + esc(ds[0].toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) + '</b><div>' +
+            ds.map(function (dt) { return '<button type="button" class="ftime" data-v="' + localVal(dt) + '" data-noi18n>' + esc(dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</button>'; }).join('') + '</div></div>';
+        }).join('') + '</div>';
+        box.querySelectorAll('.ftime').forEach(function (b) {
+          b.onclick = function () {
+            var ins = [].slice.call(document.querySelectorAll('.rqt')), same = ins.filter(function (x) { return x.value === b.dataset.v; })[0];
+            if (same) { same.value = ''; b.classList.remove('on'); return; }
+            var empty = ins.filter(function (x) { return !x.value; })[0];
+            if (!empty) { msg('rqmsg', 'Up to 3 times 🙂 Tap a chosen time again to remove it.', true); return; }
+            empty.value = b.dataset.v; b.classList.add('on'); msg('rqmsg', '');
+          };
+        });
+      }).catch(function () { box.innerHTML = ''; box.hidden = true; });
+    }
     function openBook(f) {
       $('rqtitle').textContent = 'Book: ' + f.emoji + ' ' + f.title;
       $('rqlesson').textContent = f.mins + ' min · USD ' + f.price + ' 🤝';
       $('rqwish').hidden = false; $('rqnote').value = ''; msg('rqmsg', '');
       document.querySelectorAll('.rqt').forEach(function (x) { x.value = ''; });
       $('rqsend').hidden = false; $('rqsend').disabled = false; $('rqsend').textContent = 'Send request';
+      freeTimes(f);
       $('rqsend').onclick = function () {
         var wish = [];
         document.querySelectorAll('.rqt').forEach(function (x) { if (x.value) { var d = new Date(x.value); if (!isNaN(d) && d > new Date()) wish.push(d.toISOString()); } });

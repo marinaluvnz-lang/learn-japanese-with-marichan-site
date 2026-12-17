@@ -266,3 +266,10 @@ body.chat-open-t{overflow:hidden}
 .fcard .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee}
 .fcard .frow:first-of-type{border-top:0}
 .fcard .pend{display:block;white-space:normal;border-radius:12px;padding:6px 10px}
+.frees{max-height:240px;overflow:auto;border:1px solid #f0d9e0;border-radius:12px;padding:6px 8px;background:#fff}
+.fday{padding:6px 0;border-top:1px solid #f5e8ec}.fday:first-child{border-top:0}
+.fday>b{display:block;font-size:.85rem;margin-bottom:4px}
+.fday>div{display:flex;flex-wrap:wrap;gap:6px}
+.ftime{border:1.5px solid #e9b8c6;background:#fff;color:#7a3a50;border-radius:999px;padding:4px 10px;font-size:.85rem;cursor:pointer}
+.ftime.on{background:#c9536f;border-color:#c9536f;color:#fff}
+#rqmodal .box{max-height:92vh;overflow:auto}
