@@ -291,7 +291,7 @@
     ['Advanced Output Practice', 30, 40], ['Advanced Output Practice', 60, 50], ['Advanced Output Practice', 90, 58],
     ['Group lesson', 30, 55], ['Group lesson', 60, 75], ['Group lesson', 90, 85],
     ['Omotenashi coaching', 60, 60],
-    ['☕ Casual free conversation (🤝 friend)', 60, 15], ['📝 Personalized Lesson (with prep) (🤝 friend)', 60, 25],
+    ['☕ Casual free conversation (🤝 friend)', 30, 15], ['📝 Personalized Lesson (with prep) (🤝 friend)', 30, 25],
     ['🧪 Payment test', 30, 1]]; // for testing the PayPal → Zoom switch with USD 1 (refund it afterwards)
   $('l-type').innerHTML = TYPES.map(function (t, i) { return '<option value="' + i + '"' + (i === 2 ? ' selected' : '') + '>' + esc(t[0]) + ' · ' + t[1] + '分 · USD ' + t[2] + '</option>'; }).join('');
   function pickType() { var t = TYPES[+$('l-type').value]; $('l-mins').value = t[1]; $('l-price').value = t[2]; $('l-title').value = t[0]; $('l-sum').textContent = '→ ' + t[1] + '分 · USD ' + t[2] + '（自動で入りました）'; }
@@ -333,7 +333,7 @@
       $('requests').innerHTML = R.length ? R.map(function (r) {
         var q = r[1], who = (STU[q.sid] && STU[q.sid].name) || q.sid;
         if (q.type === 'book') { var f = fr(q.kind);
-          return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · 🤝 予約のお願い（友達割）<div class="small">' + esc((f.emoji || '') + ' ' + (f.title || q.kind)) + ' · ' + (f.mins || 60) + '分 · USD ' + (f.price || '?') + '</div>' +
+          return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · 🤝 予約のお願い（友達割）<div class="small">' + esc((f.emoji || '') + ' ' + (f.title || q.kind)) + ' · ' + (f.mins || 60) + '分（カレンダーは' + (f.block || f.mins || 60) + '分おさえる） · USD ' + (f.price || '?') + '</div>' +
             (q.note ? '<p style="margin:4px 0">💬 ' + esc(q.note) + '</p>' : '') + '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' +
             (q.wish || []).map(function (w, i) { return '<button class="btn small" data-ok="' + r[0] + '" data-w="' + i + '">' + esc(jst(w)) + ' にする</button>'; }).join(' ') +
             ' <button class="btn ghost small" data-no="' + r[0] + '">今回はできない</button></div><span class="small" data-out="' + r[0] + '"></span></div></div>'; }
@@ -371,10 +371,10 @@
   // 🤝 friend-price lessons (window.MJ_FRIEND in payconfig.js)
   function fr(k) { return (window.MJ_FRIEND || []).filter(function (x) { return x.k === k; })[0] || {}; }
   function okBook(rid, q, s, when, out, btn) {
-    var f = fr(q.kind), t = new Date(when).getTime(), mins = f.mins || 60;
+    var f = fr(q.kind), t = new Date(when).getTime(), mins = f.mins || 60, blk = Math.max(f.block || 0, mins);
     if (!f.k || isNaN(t)) { out.textContent = ' お願いの内容が読めませんでした'; return; }
     if (t < Date.now()) { out.textContent = ' その時間はもう過ぎています'; return; }
-    var clash = Object.keys(STU).some(function (id) { return (STU[id].lessons || []).some(function (l) { var a = new Date(l.start).getTime(); return a < t + mins * 6e4 && t < a + (+l.mins || 60) * 6e4; }); });
+    var clash = Object.keys(STU).some(function (id) { return (STU[id].lessons || []).some(function (l) { var a = new Date(l.start).getTime(); return a < t + blk * 6e4 && t < a + (+l.mins || 60) * 6e4; }); });
     if (clash && !confirm('この時間、ほかの授業と重なっています。それでも OK にしますか？')) return;
     btn.disabled = true;
     var L = (s.lessons || []).slice(), start = new Date(t).toISOString();
@@ -382,7 +382,7 @@
     L.sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
     var A = window.ADMfmt || {}, ok = '✅';
     F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
-      .then(function () { return calJob('add', q.sid, s, start, null, { title: f.title, mins: mins }); })
+      .then(function () { return calJob('add', q.sid, s, start, null, { title: f.title, mins: blk }); })
       .then(function (c) { if (!c) ok = '✅（Google カレンダーには手で入れてね）'; return F.updateDoc(F.doc(F.db, 'requests', rid), { status: 'done', decided: start }); })
       .then(function () {
         if (!window.ADMsay || !A.hm) return;
