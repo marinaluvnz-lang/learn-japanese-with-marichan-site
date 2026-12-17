@@ -97,6 +97,11 @@
     '🎬 Video': '🎬 Video', '🎮 Quiz': '🎮 Quiz', '📒 Notes': '📒 Apuntes', 'Watch again ▶': 'Ver otra vez ▶',
     'Cancel this lesson?': '¿Cancelar esta clase?', 'Change the time': 'Cambiar la hora', 'Times that work for you (': 'Horarios que te vienen bien (',
     'your time': 'tu hora', ') — up to 3:': '), hasta 3:', 'Message to Marichan (optional):': 'Mensaje para Marichan (opcional):',
+    '🤝 Your lessons (friend price)': '🤝 Tus clases (precio de amigo)', 'Book': 'Reservar',
+    'Choose a lesson and send the times that work for you. Marichan confirms it, then you pay with PayPal on this page.': 'Elige una clase y envía los horarios que te vienen bien. Marichan la confirma y luego pagas con PayPal en esta página.',
+    '☕ Casual free conversation': '☕ Conversación libre', '📝 Personalized Lesson (with prep)': '📝 Clase personalizada (con preparación)',
+    'Casual free conversation': 'Conversación libre', 'Personalized Lesson (with prep)': 'Clase personalizada (con preparación)',
+    '📨 Sent! Marichan will confirm soon.': '📨 ¡Enviado! Marichan lo confirmará pronto.',
     'Close': 'Cerrar', 'Send': 'Enviar', 'Send request': 'Enviar petición', 'Yes, cancel': 'Sí, cancelar',
     'Please choose at least one time 🙂': 'Elige al menos un horario 🙂', 'Marichan will read it soon.': 'Marichan lo leerá pronto.', 'Thank you! 💗': '¡Gracias! 💗',
     'This lesson is not paid yet, so there is nothing to refund.': 'Esta clase todavía no está pagada, así que no hay nada que reembolsar.',
@@ -173,7 +178,7 @@
   } catch (e) {}
   LANGS['Persian (Farsi)'] = 'Persa (farsi)'; LANGS['Taiwanese (Hokkien)'] = 'Taiwanés (hokkien)'; LANGS.Kurdish = 'Kurdo'; LANGS.Hmong = 'Hmong';
   Object.keys(LANGS).forEach(function (k) { if (!D[k]) D[k] = LANGS[k]; });
-  var KIND = { 'Trial lesson': 'Clase de prueba', 'Personalized Conversation': 'Conversación personalizada', 'Advanced Output Practice': 'Práctica avanzada', 'Group lesson': 'Clase en grupo', 'Omotenashi coaching': 'Coaching Omotenashi', 'Japanese lesson': 'Clase de japonés', 'Personalized': 'Personalizada', 'Trial': 'Prueba' };
+  var KIND = { 'Trial lesson': 'Clase de prueba', 'Personalized Conversation': 'Conversación personalizada', 'Advanced Output Practice': 'Práctica avanzada', 'Group lesson': 'Clase en grupo', 'Omotenashi coaching': 'Coaching Omotenashi', 'Casual free conversation': 'Conversación libre', 'Personalized Lesson (with prep)': 'Clase personalizada (con preparación)', 'Japanese lesson': 'Clase de japonés', 'Personalized': 'Personalizada', 'Trial': 'Prueba' };
   var region = null; try { region = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (e) {}
   var RX = [
     [/^Welcome back, (.+?) 👋$/, '¡Hola de nuevo, $1! 👋'],
@@ -183,7 +188,10 @@
     [/^🎯 Goal: (.+)$/, '🎯 Meta: $1'], [/^Lesson (.+)$/, 'Clase $1'], [/^You: /, 'Tú: '],
     [/ JST · your time /, ' JST · tu hora '], [/^Your time: /, 'Tu hora: '], [/ \(your time\)/, ' (tu hora)'],
     [/^💳 Pay with PayPal/, '💳 Pagar con PayPal'],
-    [/^(Trial lesson|Personalized Conversation|Advanced Output Practice|Group lesson|Omotenashi coaching|Japanese lesson) \((\d+) min\)$/, function (m, k, n) { return KIND[k] + ' (' + n + ' min)'; }],
+    [/^(\d+) min · USD (\d+)( 🤝)?$/, '$1 min · USD $2$3'],
+    [/^Book: (.+)$/, function (m, k) { return 'Reservar: ' + (D[k] || k); }],
+    [/^⏳ Request sent: (.*) — Marichan will confirm soon\.$/, function (m, k) { return '⏳ Petición enviada: ' + (D[k] || k) + ' — Marichan la confirmará pronto.'; }],
+    [/^(Trial lesson|Personalized Conversation|Advanced Output Practice|Group lesson|Omotenashi coaching|Casual free conversation|Personalized Lesson \(with prep\)|Japanese lesson) \((\d+) min\)$/, function (m, k, n) { return KIND[k] + ' (' + n + ' min)'; }],
     [/^(Personalized|Trial|Japanese lesson) · (\d+) min$/, function (m, k, n) { return KIND[k] + ' · ' + n + ' min'; }],
     [/^Professional Japanese teacher · /, 'Profesora profesional de japonés · '],
     [/^All levels · /, 'Todos los niveles · '],

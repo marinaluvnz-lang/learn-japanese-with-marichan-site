@@ -6,9 +6,10 @@
   function url(u) { u = (u || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : ''; }
   var STU = {}, RQ = [], RF = [], RV = [];
   // 📅 cancel / move in this page → the Google Calendar booking is deleted / moved too (Apps Script, about 1 minute)
-  window.calJob = function (op, sid, s, start, to) {
+  window.calJob = function (op, sid, s, start, to, extra) {
     var o = { op: op, sid: sid, start: new Date(start).toISOString(), emails: ((s && s.viewers) || []).slice(0, 5), at: F.serverTimestamp() };
     if (to) o.to = new Date(to).toISOString();
+    if (extra) { o.title = String(extra.title || '').slice(0, 100); o.mins = +extra.mins || 60; } // op 'add': a new event in Marichan's calendar
     return F.addDoc(F.collection(F.db, 'calq'), o).then(function () { return true; }, function (e) { console.warn('calendar job', e); return false; });
   };
   var AUTO_REFUND = true; // PayPal personal account: refunds are done by hand (true = PayPal business + Apps Script keys)
@@ -33,14 +34,14 @@
         var s = STU[i], L = s.lessons || [], unpaid = L.filter(function (l) { return !l.paid && new Date(l.start) > new Date(); }).length;
         return '<div class="srow">' + MChat.av(s.avatar) + '<div class="srow-b"><b>' + esc(s.name || i) + '</b> <small class="srow-id">' + esc(i) + '</small>' +
           '<div class="srow-m">' + esc((s.viewers || []).join(', ')) + '</div>' +
-          '<div class="srow-t">📚 授業 ' + L.length + (unpaid ? ' · <span class="srow-w">未払い ' + unpaid + '</span>' : '') + ' · ' + (s.recordingConsent ? '🎬 録画OK' : '録画なし') + ' · ' + (s.lang === 'es' ? '🇪🇸 スペイン語' : '🇬🇧 英語') + '</div></div>' +
+          '<div class="srow-t">📚 授業 ' + L.length + (unpaid ? ' · <span class="srow-w">未払い ' + unpaid + '</span>' : '') + ' · ' + (s.recordingConsent ? '🎬 録画OK' : '録画なし') + ' · ' + (s.lang === 'es' ? '🇪🇸 スペイン語' : '🇬🇧 英語') + (s.friend ? ' · 🤝 友達割' : '') + '</div></div>' +
           '<div class="srow-a"><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button><button class="btn ghost small" data-delstu="' + esc(i) + '" title="この生徒を消す">🗑</button></div></div>';
       }).join('') : '<p class="empty">まだ生徒がいません。</p>';
       document.querySelectorAll('[data-edit]').forEach(function (b) {
         b.onclick = function () {
           var i = b.dataset.edit, s = STU[i];
           $('f-sid').value = i; $('f-name').value = s.name || ''; $('f-viewers').value = (s.viewers || []).join(', ');
-          $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); $('f-sid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('f-friend').checked = !!s.friend; $('l-sid').value = i; editor(); $('f-sid').scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
       });
       document.querySelectorAll('[data-delstu]').forEach(function (b) { b.onclick = function () { delStudent(b.dataset.delstu); }; });
@@ -125,7 +126,7 @@
     var A = [], now = Date.now(), H = 36e5;
     function nm(sid) { return esc((STU[sid] && STU[sid].name) || sid); }
     Object.keys(CH).forEach(function (sid) { if (CH[sid].unreadT && STU[sid]) A.push([1, '💬', '<b>' + nm(sid) + '</b> さんから新しいメッセージ：「' + esc(CH[sid].lastText || '') + '」', '返事をする', 'chat:' + sid]); });
-    RQ.forEach(function (r) { var q = r[1]; A.push([0, q.type === 'cancel' ? '✖' : '🔄', '<b>' + nm(q.sid) + '</b> さんが' + (q.type === 'cancel' ? 'キャンセル' : '日時の変更') + 'をお願いしています（' + esc(jst(q.lessonStart)) + '）', '確認する', 'go:rqcard']); });
+    RQ.forEach(function (r) { var q = r[1]; A.push(q.type === 'book' ? [0, '🤝', '<b>' + nm(q.sid) + '</b> さんが友達割の授業（' + esc(fr(q.kind).title || '') + '）をお願いしています', '確認する', 'go:rqcard'] : [0, q.type === 'cancel' ? '✖' : '🔄', '<b>' + nm(q.sid) + '</b> さんが' + (q.type === 'cancel' ? 'キャンセル' : '日時の変更') + 'をお願いしています（' + esc(jst(q.lessonStart)) + '）', '確認する', 'go:rqcard']); });
     RF.forEach(function (q) { if (q.refund === 'error' || q.refund === 'manual') A.push([0, '💸', '<b>' + nm(q.sid) + '</b> さんの返金が自動でできませんでした（' + esc(jst(q.lessonStart)) + '）', '返金を見る', 'go:rfcard']); });
     Object.keys(STU).forEach(function (sid) {
       (STU[sid].lessons || []).forEach(function (l) {
@@ -290,6 +291,7 @@
     ['Advanced Output Practice', 30, 40], ['Advanced Output Practice', 60, 50], ['Advanced Output Practice', 90, 58],
     ['Group lesson', 30, 55], ['Group lesson', 60, 75], ['Group lesson', 90, 85],
     ['Omotenashi coaching', 60, 60],
+    ['☕ Casual free conversation (🤝 friend)', 60, 15], ['📝 Personalized Lesson (with prep) (🤝 friend)', 60, 25],
     ['🧪 Payment test', 30, 1]]; // for testing the PayPal → Zoom switch with USD 1 (refund it afterwards)
   $('l-type').innerHTML = TYPES.map(function (t, i) { return '<option value="' + i + '"' + (i === 2 ? ' selected' : '') + '>' + esc(t[0]) + ' · ' + t[1] + '分 · USD ' + t[2] + '</option>'; }).join('');
   function pickType() { var t = TYPES[+$('l-type').value]; $('l-mins').value = t[1]; $('l-price').value = t[2]; $('l-title').value = t[0]; $('l-sum').textContent = '→ ' + t[1] + '分 · USD ' + t[2] + '（自動で入りました）'; }
@@ -330,6 +332,11 @@
       RQ = R; actions();
       $('requests').innerHTML = R.length ? R.map(function (r) {
         var q = r[1], who = (STU[q.sid] && STU[q.sid].name) || q.sid;
+        if (q.type === 'book') { var f = fr(q.kind);
+          return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · 🤝 予約のお願い（友達割）<div class="small">' + esc((f.emoji || '') + ' ' + (f.title || q.kind)) + ' · ' + (f.mins || 60) + '分 · USD ' + (f.price || '?') + '</div>' +
+            (q.note ? '<p style="margin:4px 0">💬 ' + esc(q.note) + '</p>' : '') + '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' +
+            (q.wish || []).map(function (w, i) { return '<button class="btn small" data-ok="' + r[0] + '" data-w="' + i + '">' + esc(jst(w)) + ' にする</button>'; }).join(' ') +
+            ' <button class="btn ghost small" data-no="' + r[0] + '">今回はできない</button></div><span class="small" data-out="' + r[0] + '"></span></div></div>'; }
         var opts = q.type === 'cancel' ? '<button class="btn small" data-ok="' + r[0] + '">キャンセルOK</button>' :
           (q.wish || []).map(function (w, i) { return '<button class="btn small" data-ok="' + r[0] + '" data-w="' + i + '">' + esc(jst(w)) + ' にする</button>'; }).join(' ');
         return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · ' + (q.type === 'cancel' ? '✖ キャンセル' : '🔄 日時変更') + '<div class="small">今の授業: ' + esc(jst(q.lessonStart)) + '（日本時間）' + (paidOf(q) ? ' · 💳 支払い済み' : ' · 未払い') + '</div>' +
@@ -340,6 +347,7 @@
         document.querySelectorAll('[data-ok="' + r[0] + '"]').forEach(function (b) {
           b.onclick = function () {
             var s = STU[q.sid]; if (!s) { out.textContent = '生徒が見つかりません'; return; }
+            if (q.type === 'book') { okBook(r[0], q, s, q.wish[+b.dataset.w], out, b); return; }
             var L = (s.lessons || []).slice(), i = L.findIndex(function (l) { return new Date(l.start).getTime() === new Date(q.lessonStart).getTime(); });
             if (i < 0) { out.textContent = 'その授業が見つかりません（もう消えているかも）'; return; }
             var refund = q.type === 'cancel' && L[i].paid, gone = L[i];
@@ -360,6 +368,32 @@
     }).catch(function (e) { $('requests').innerHTML = '<p class="msg err">読み込めませんでした（ルールの更新が必要かも）: ' + esc(e.code || e) + '</p>'; });
   }
 
+  // 🤝 friend-price lessons (window.MJ_FRIEND in payconfig.js)
+  function fr(k) { return (window.MJ_FRIEND || []).filter(function (x) { return x.k === k; })[0] || {}; }
+  function okBook(rid, q, s, when, out, btn) {
+    var f = fr(q.kind), t = new Date(when).getTime(), mins = f.mins || 60;
+    if (!f.k || isNaN(t)) { out.textContent = ' お願いの内容が読めませんでした'; return; }
+    if (t < Date.now()) { out.textContent = ' その時間はもう過ぎています'; return; }
+    var clash = Object.keys(STU).some(function (id) { return (STU[id].lessons || []).some(function (l) { var a = new Date(l.start).getTime(); return a < t + mins * 6e4 && t < a + (+l.mins || 60) * 6e4; }); });
+    if (clash && !confirm('この時間、ほかの授業と重なっています。それでも OK にしますか？')) return;
+    btn.disabled = true;
+    var L = (s.lessons || []).slice(), start = new Date(t).toISOString();
+    L.push({ start: start, mins: mins, title: f.title, price: f.price, booked: true, friend: true });
+    L.sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+    var A = window.ADMfmt || {}, ok = '✅';
+    F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
+      .then(function () { return calJob('add', q.sid, s, start, null, { title: f.title, mins: mins }); })
+      .then(function (c) { if (!c) ok = '✅（Google カレンダーには手で入れてね）'; return F.updateDoc(F.doc(F.db, 'requests', rid), { status: 'done', decided: start }); })
+      .then(function () {
+        if (!window.ADMsay || !A.hm) return;
+        var e = t + mins * 6e4;
+        return ADMsay(q.sid, '🤝 Your lesson is booked: ' + f.title + ' — ' + A.enDay(t) + ', ' + A.hm(t) + '–' + A.hm(e) + ' (Japan time), USD ' + f.price + '. Please pay with the PayPal button on your student page (it shows your own time): https://learn-japanese-with-marichan.com/my/ 🌸',
+          '🤝 Tu clase está reservada: ' + f.title + ' — ' + A.esDay(t) + ', ' + A.hm(t) + '–' + A.hm(e) + ' (hora de Japón), USD ' + f.price + '. Paga con el botón de PayPal en tu página (muestra tu propia hora): https://learn-japanese-with-marichan.com/my/ 🌸');
+      })
+      .then(function () { out.textContent = ' 予約を入れました。生徒に知らせました ' + ok; setTimeout(load, 1500); })
+      .catch(function (e) { btn.disabled = false; out.textContent = ' できませんでした ' + (e.code || ''); });
+  }
+
   function writeStudent(batch, sid, data) {
     batch.set(F.doc(F.db, 'students', sid), data, { merge: true });
     (data.viewers || []).forEach(function (em) { batch.set(F.doc(F.db, 'access', em), { sid: sid }); });
@@ -372,7 +406,7 @@
     if (!viewers.length) { msg('savemsg', 'メールを1つ以上入れてください', true); return; }
     var old = (STU[sid] && STU[sid].viewers) || [];
     var b = F.writeBatch(F.db);
-    writeStudent(b, sid, { name: $('f-name').value.trim() || sid, viewers: viewers, doc: url($('f-doc').value), zoom: url($('f-zoom').value), goal: $('f-goal').value.trim() || 'JLPT N5', recordingConsent: $('f-rec').checked, updated: new Date().toISOString() });
+    writeStudent(b, sid, { name: $('f-name').value.trim() || sid, viewers: viewers, doc: url($('f-doc').value), zoom: url($('f-zoom').value), goal: $('f-goal').value.trim() || 'JLPT N5', recordingConsent: $('f-rec').checked, friend: $('f-friend').checked, updated: new Date().toISOString() });
     old.filter(function (e) { return viewers.indexOf(e) < 0; }).forEach(function (e) { b.delete(F.doc(F.db, 'access', e)); });
     b.commit().then(function () { msg('savemsg', '保存しました ✅'); return load(); }).catch(function (e) { msg('savemsg', '保存できませんでした ' + (e.code || ''), true); });
   };

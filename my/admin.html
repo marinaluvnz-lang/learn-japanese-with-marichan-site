@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>管理ページ · My Japanese</title>
-<link rel="stylesheet" href="portal.css?v=27">
+<link rel="stylesheet" href="portal.css?v=28">
 <link rel="apple-touch-icon" href="../icons/admin-180.png">
 <meta name="apple-mobile-web-app-title" content="マリちゃん管理">
 </head>
@@ -63,6 +63,7 @@
         <label>Zoom のリンク</label><input id="f-zoom" placeholder="https://zoom.us/j/...">
         <label>目標</label><input id="f-goal" value="JLPT N5">
         <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-bottom:12px"><input type="checkbox" id="f-rec" style="width:auto;margin-top:4px"> <span>🎬 録画OK（本人の同意あり。18歳未満は<b>保護者の同意</b>も）</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-bottom:12px"><input type="checkbox" id="f-friend" style="width:auto;margin-top:4px"> <span>🤝 友達割（この生徒だけ、生徒のページから <b>$15 Casual free conversation</b> と <b>$25 Personalized Lesson (with prep)</b> をお願いできる）</span></label>
         <button class="btn" id="save">保存</button><div id="savemsg"></div>
       </div>
       <div class="card" id="addlcard" style="scroll-margin-top:80px"><h3>📅 授業を追加</h3>
@@ -116,11 +117,11 @@
   <button data-tab="me"><span>👤</span>プロフィール</button>
 </nav>
 <script src="watchdog.js?v=1"></script>
-<script src="payconfig.js?v=2"></script>
+<script src="payconfig.js?v=3"></script>
 <script src="fb.js?v=4"></script>
 <script src="chat.js?v=9"></script>
 <script src="profile.js?v=5"></script>
-<script src="admin.js?v=31"></script>
-<script src="adminapp.js?v=10"></script>
+<script src="admin.js?v=32"></script>
+<script src="adminapp.js?v=11"></script>
 </body>
 </html>

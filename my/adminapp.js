@@ -153,6 +153,8 @@
     return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   }
   function safe(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }
+  window.ADMsay = function (sid, en, esT) { return tell(sid, es(ADM.stu()[sid]) ? esT : en); }; // for admin.js (friend-lesson OK)
+  window.ADMfmt = { hm: hm, esDay: esDay, enDay: enDay };
   function tell(sid, text) { // a message from Marichan in this student's chat (only when she presses the button)
     var F = window.FB;
     return F.addDoc(F.collection(F.db, 'chats', sid, 'msgs'), { from: 't', email: $('mename').textContent, text: text, at: F.serverTimestamp() })
@@ -206,7 +208,7 @@
         '<button class="btn" id="lcango" style="background:#d33;border-color:#d33">キャンセルする</button> <button class="btn ghost" id="lcanno">やめる</button></div>' : '') +
       '</div><div class="lsh-sec lsh-who"><button class="lsh-wb" data-who>' + face(s) + '<span><b>' + esc(s.name || sid) + '</b><small>' + esc(window.MProfile ? MProfile.line(s) : '') + '</small></span></button><button class="btn ghost small" data-chat>メッセージ</button></div>' +
       '<div class="lsh-sec"><b>' + esc(l.title || 'Japanese lesson') + '</b><div class="small">日本語 - ' + (+l.mins || 60) + ' 分' + (+l.price > 0 ? ' · USD ' + (+l.price) : '') + '</div></div>' +
-      '<div class="lsh-sec"><b>記録</b><ul class="lsh-log">' + (l.booked ? '<li>ホームページから予約されました</li>' : '<li>管理ページで追加しました</li>') +
+      '<div class="lsh-sec"><b>記録</b><ul class="lsh-log">' + (l.friend ? '<li>🤝 友達割：生徒のお願いを OK しました</li>' : l.booked ? '<li>ホームページから予約されました</li>' : '<li>管理ページで追加しました</li>') +
       (l.paid ? '<li>支払い済み' + (l.paypalTx ? '（PayPal ' + esc(l.paypalTx) + '）' : '') + '</li>' : '<li>支払い待ち</li>') + (l.moved ? '<li>日時を変更しました（' + esc(l.moved) + '）</li>' : '') + (l.refunded ? '<li>返金しました</li>' : '') + '</ul></div></div><div class="small" id="lout" style="padding:0 16px 20px"></div>';
     var out = $('lout'); function fail(e) { out.textContent = 'できませんでした ' + (e.code || ''); }
     m.querySelector('[data-x]').onclick = function () { if (history.state && history.state.ls) history.back(); else closeSheet(); };
