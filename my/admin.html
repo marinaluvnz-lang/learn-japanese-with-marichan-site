@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>管理ページ · My Japanese</title>
-<link rel="stylesheet" href="portal.css?v=15">
+<link rel="stylesheet" href="portal.css?v=16">
 </head>
 <body class="adm">
 <header><div class="wrap top"><a class="logo" href="./">🌸 My Japanese <span>管理</span></a><div class="me" id="me" hidden><span class="cav"><img src="../marina.jpg" alt=""></span><span id="mename"></span><button class="btn ghost small" id="logout">ログアウト</button></div></div></header>
-<div class="wrap" style="padding-bottom:40px">
+<div class="wrap" style="padding-bottom:96px">
   <div id="loading">読み込み中… 🌸</div>
 
   <div id="login" hidden style="min-height:auto"><div class="box">
@@ -20,15 +20,30 @@
   <div id="none" hidden><p class="msg err">このアカウントには管理の権限がありません。<b id="noneemail"></b></p></div>
 
   <div id="app" hidden>
-    <h1 style="margin:22px 0 6px">管理ページ</h1>
-    <p class="small">ここで入れた内容は、その生徒（と保護者）だけが見られます。</p>
-
+    <section class="pane" data-pane="home">
+      <h1 class="ph1">ホーム</h1>
+      <div class="hcard" id="hnext"></div>
+      <div class="hcard hearn"><div><span class="small">今月の売上（支払い済み）</span><b id="hmonth">—</b></div><div class="hsep"></div><div><span class="small">先月</span><b id="hlast">—</b></div><div class="hsep"></div><div><span class="small">生徒</span><b id="hstu">—</b></div></div>
+      <h3 class="hsec">予定 · <span id="hcount">0</span></h3>
+      <div class="hscroll" id="hup"></div>
     <div class="card actcard" style="margin-top:14px" id="actcard"><h3>🔔 アクションが必要です <span class="newb" id="actcount"></span></h3><div id="acts"><p class="empty">…</p></div></div>
-
-    <div class="card" style="margin-top:14px" id="chatcard"><div class="pf-head"><h3>💬 メッセージ <span class="dot" id="chatdot" hidden></span></h3><button class="btn ghost small" id="tedit">🌸 先生のプロフィール</button></div>
+    </section>
+    <section class="pane" data-pane="msg" hidden>
+      <div class="subtabs"><button data-sub="note" class="on">通知 <span class="dotr" id="notedot" hidden></span></button><button data-sub="chat">メッセージ <span class="dotr" id="chatdot2" hidden></span></button></div>
+      <div data-subpane="note">
+    <div class="card" style="margin-top:14px" id="rqcard"><h3>🔄 キャンセル・日時変更のお願い</h3><div id="requests"></div></div>
+    <div class="card" style="margin-top:14px" id="rfcard"><h3>💸 返金</h3><div id="refunds"></div></div>
+    <div class="card" style="margin-top:14px" id="rvcard"><h3>✍️ レビュー（確認待ち）</h3><div id="reviews"></div></div>
+      </div>
+      <div data-subpane="chat" hidden>
+    <div class="card" style="margin-top:14px" id="chatcard"><div class="pf-head"><h3>💬 メッセージ <span class="dot" id="chatdot" hidden></span></h3></div>
       <p class="small">生徒とのやりとりです。左で生徒を選ぶと会話が出ます（新しいメッセージは自動で出ます）。ここに書いたことは、その生徒（と保護者）だけが見られます。</p>
       <div class="inbox"><div class="who" id="who"></div><div><details class="pf pf-intake" id="pview" hidden><summary>🙋 プロフィール</summary><div id="pviewb"></div></details><div id="convo"><p class="empty">左から生徒を選んでください。</p></div></div></div></div>
-
+      </div>
+    </section>
+    <section class="pane" data-pane="stu" hidden>
+      <h1 class="ph1">生徒</h1>
+    <div class="card" style="margin-top:14px"><h3>👩‍🎓 生徒一覧</h3><div id="list"></div></div>
     <div class="grid" style="margin-top:14px">
       <div class="card"><h3>➕ 生徒を追加・変更</h3>
         <label>ID（英数字。例: sara）</label><input id="f-sid" placeholder="sara">
@@ -56,23 +71,41 @@
         <label style="display:flex;gap:8px;color:var(--ink);margin-bottom:10px"><input type="checkbox" id="l-paid" style="width:auto"> 💳 支払い済み（または無料）</label>
         <button class="btn" id="addlesson">授業を追加</button><div id="lessonmsg"></div>
       </div>
-      <div class="card"><h3>📦 Claude のファイルで一括更新</h3>
+    </div>
+
+    <div class="card" style="margin-top:14px" id="editcard"><h3>📚 授業の編集（録画リンク・クイズ・宿題）</h3><p class="small">上の「授業を追加」で選んだ生徒の授業が出ます。直したら「この授業を保存」を押してください。</p><div id="edit"></div></div>
+    </section>
+    <section class="pane" data-pane="me" hidden>
+      <div class="pfband"><img src="../marina.jpg" alt=""><div><span class="pfid">講師</span><b>Marichan</b><span class="small" id="pfmail"></span></div></div>
+      <div class="menu">
+        <button id="tedit"><span>🌸</span>講師プロフィール<i>›</i></button>
+        <button data-go="stu" data-to="editcard"><span>📅</span>レッスン（録画・クイズ・宿題）<i>›</i></button>
+        <button data-go="stu"><span>👩‍🎓</span>生徒<i>›</i></button>
+        <button data-go="msg" data-to="rfcard"><span>💸</span>返金<i>›</i></button>
+        <a href="https://www.paypal.com/myaccount/summary" target="_blank" rel="noopener"><span>💳</span>PayPal（残高・引き出し）<i>›</i></a>
+        <a href="../" target="_blank" rel="noopener"><span>🌐</span>ホームページを見る<i>›</i></a>
+        <a href="../pay/" target="_blank" rel="noopener"><span>🧾</span>支払いページ（/pay/）<i>›</i></a>
+        <a href="./" target="_blank" rel="noopener"><span>🎓</span>生徒ページで見る<i>›</i></a>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>📦 Claude のファイルで一括更新</h3>
         <p class="small">Claude が作った <b>portal-sync.json</b> を選んで、「更新」を押します。</p>
         <input type="file" id="file" accept=".json,application/json">
         <button class="btn" id="sync">更新</button><div id="syncmsg"></div>
       </div>
-    </div>
 
-    <div class="card" style="margin-top:14px" id="rqcard"><h3>🔄 キャンセル・日時変更のお願い</h3><div id="requests"></div></div>
-    <div class="card" style="margin-top:14px" id="rfcard"><h3>💸 返金</h3><div id="refunds"></div></div>
-    <div class="card" style="margin-top:14px" id="editcard"><h3>📚 授業の編集（録画リンク・クイズ・宿題）</h3><p class="small">上の「授業を追加」で選んだ生徒の授業が出ます。直したら「この授業を保存」を押してください。</p><div id="edit"></div></div>
-    <div class="card" style="margin-top:14px"><h3>👩‍🎓 生徒一覧</h3><div id="list"></div></div>
-    <div class="card" style="margin-top:14px" id="rvcard"><h3>✍️ レビュー（確認待ち）</h3><div id="reviews"></div></div>
+    </section>
   </div>
 </div>
+<nav class="btabs" id="btabs" hidden>
+  <button data-tab="home" class="on"><span>🏠</span>ホーム</button>
+  <button data-tab="msg"><span>💬</span>メッセージ<em class="bb" id="bmsg"></em></button>
+  <button data-tab="stu"><span>👩‍🎓</span>生徒</button>
+  <button data-tab="me"><span>👤</span>プロフィール</button>
+</nav>
 <script src="fb.js?v=3"></script>
 <script src="chat.js?v=7"></script>
 <script src="profile.js?v=4"></script>
-<script src="admin.js?v=22"></script>
+<script src="admin.js?v=23"></script>
+<script src="adminapp.js?v=1"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@
         b.onclick = function () {
           var i = b.dataset.edit, s = STU[i];
           $('f-sid').value = i; $('f-name').value = s.name || ''; $('f-viewers').value = (s.viewers || []).join(', ');
-          $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); scrollTo(0, 0);
+          $('f-doc').value = s.doc || ''; $('f-zoom').value = s.zoom || ''; $('f-goal').value = s.goal || 'JLPT N5'; $('f-rec').checked = !!s.recordingConsent; $('l-sid').value = i; editor(); $('f-sid').scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
       });
       document.querySelectorAll('[data-delstu]').forEach(function (b) { b.onclick = function () { delStudent(b.dataset.delstu); }; });
@@ -51,6 +51,7 @@
 
   // 💬 inbox like italki: students on the left (newest message first), the conversation on the right
   var CH = {}, openSid = '', openChat = null, inboxOn = false;
+  window.ADM = { stu: function () { return STU; }, ch: function () { return CH; }, open: function (sid) { openConvo(sid); } };
   function inbox() {
     drawWho();
     if (inboxOn) return; inboxOn = true;
@@ -117,6 +118,7 @@
     if (RV.length) A.push([5, '✍️', 'レビューが ' + RV.length + ' 件、確認を待っています', '確認する', 'go:rvcard']);
     A.sort(function (a, b) { return a[0] - b[0]; });
     $('actcount').textContent = A.length ? A.length + ' 件' : '';
+    window.dispatchEvent(new CustomEvent('adm-update', { detail: { acts: A.length } }));
     $('actcard').classList.toggle('calm', !A.length);
     $('acts').innerHTML = A.length ? A.map(function (a, i) {
       return '<div class="act"><span class="ai">' + a[1] + '</span><span class="at">' + a[2] + '</span><button class="btn small" data-act="' + i + '">' + a[3] + '</button></div>';
