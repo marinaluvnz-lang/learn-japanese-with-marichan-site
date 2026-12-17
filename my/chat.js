@@ -6,7 +6,18 @@
 // Files (PDF) only from Marichan. Videos: paste a YouTube / Google Drive link.
 window.MChat = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function linkify(t) { return esc(t).replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>'); }
+  // links in messages: a PayPal payment link becomes a button; other long links are shortened (the whole link still opens)
+  function linkify(t) {
+    return esc(t).replace(/https:\/\/[^\s<]+/g, function (u) {
+      if (/^https:\/\/www\.paypal\.com\//.test(u)) {
+        var amt = (u.match(/[?&;]amount=([\d.]+)/) || [])[1], L = document.documentElement.lang;
+        var lab = L === 'ja' ? '💳 PayPal で支払う' : L === 'es' ? '💳 Pagar con PayPal' : '💳 Pay with PayPal';
+        return '<a class="chat-pay" href="' + u + '" target="_blank" rel="noopener">' + lab + (amt ? ' · USD ' + amt : '') + '</a>';
+      }
+      var short = u.length > 48 ? u.replace(/^https:\/\//, '').slice(0, 40) + '…' : u;
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + short + '</a>';
+    }).replace(/\n/g, '<br>');
+  }
   function when(ts, lang) {
     var d = ts && ts.toDate ? ts.toDate() : new Date(), today = new Date().toDateString() === d.toDateString();
     var o = today ? { hour: '2-digit', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };

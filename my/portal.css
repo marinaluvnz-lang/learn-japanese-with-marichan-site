@@ -260,3 +260,5 @@ body.chat-open-t{overflow:hidden}
 .cd-l{font-size:.9rem;opacity:.95}
 .cd-n{font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 .cdown.soon{background:#fff;color:var(--pink-d)}
+.chat-pay{display:inline-block;margin:8px 0 4px;padding:10px 18px;border-radius:999px;background:#0070ba;color:#fff!important;font-weight:700;text-decoration:none!important;white-space:nowrap}
+.bub .chat-pay{color:#fff!important}
