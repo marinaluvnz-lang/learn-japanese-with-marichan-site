@@ -16,6 +16,7 @@
     b.onclick = function () {
       var k = b.dataset.mt;
       if (k === 'pf') { var e = $('pfedit'); if (e) e.click(); }
+      else if (k === 'teacher') { if (window.teacherPage) window.teacherPage(); }
       else if (k === 'pw') $('pwbtn').click();
       else if (k === 'out') $('logout').click();
       else { top(k); scrollTo(0, 0); }

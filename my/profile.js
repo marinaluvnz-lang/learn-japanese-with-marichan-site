@@ -122,6 +122,9 @@
       '<textarea id="pf-intro" maxlength="' + MAX.intro + '" placeholder="Hi! I\'m … I live in … I started learning Japanese because …">' + esc(p.intro || '') + '</textarea>' +
       '<div class="pf-2"><div><label>Country I\'m from</label>' + selHtml('pf-from', COUNTRIES.map(function (x) { return x.n; }), p.from || '', 'Choose your country…', function (n) { return FLAG[n] + ' ' + n; }) + '</div>' +
       '<div><label>City (optional)</label><input id="pf-city" maxlength="' + MAX.city + '" value="' + esc(p.city || '') + '"></div></div>' +
+      (teacher ? '<label>🎬 自己紹介動画のリンク（YouTube か Google ドライブ。空ならホームページの動画）</label><input id="pf-video" maxlength="300" placeholder="https://youtu.be/..." value="' + esc(S.video || '') + '">' +
+        '<label>👩‍🏫 レッスンの進め方・教え方（生徒に見えます）</label><textarea id="pf-teach" maxlength="2000" placeholder="例：最初に話したいテーマを聞いて…">' + esc(S.teach || '') + '</textarea>' +
+        '<label>⭐ 先生の経歴（1行に1つ。空ならホームページの内容）</label><textarea id="pf-facts" maxlength="1000" style="min-height:90px" placeholder="' + esc(FACTS.join('\n')) + '">' + esc((S.facts || []).join('\n')) + '</textarea>' : '') +
       '<label>🗣️ Languages I speak (and my level)</label><div id="pf-langs"></div>' +
       '<label>My hobbies</label><div id="pf-hob"></div>' +
       '<label>Favorite foods</label><div id="pf-food"></div>' +
@@ -136,12 +139,53 @@
       var np = { intro: $('pf-intro').value.trim().slice(0, MAX.intro), from: $('pf-from').value.trim().slice(0, MAX.from), city: $('pf-city').value.trim().slice(0, MAX.city),
         langs: getL(), hobbies: getH(), foods: getF(), goal: $('pf-goal').value.trim().slice(0, MAX.goal) };
       $('pf-save').disabled = true;
-      var F = window.FB; (teacher ? F.setDoc(F.doc(F.db, 'teacher', 'marichan'), { profile: np }, { merge: true }) : F.updateDoc(F.doc(F.db, 'students', sid), { profile: np })).then(function () {
-        S.profile = np; m.hidden = true; if (onSaved) onSaved(np);
+      var tx = {};
+      if (teacher) {
+        var v = $('pf-video').value.trim();
+        if (v && !vidHtml(v)) { $('pf-msg').innerHTML = '<div class="msg err">動画のリンクは YouTube か Google ドライブのリンクにしてね。</div>'; $('pf-save').disabled = false; return; }
+        tx = { profile: np, video: v, teach: $('pf-teach').value.trim().slice(0, 2000), facts: $('pf-facts').value.split('\n').map(function (x) { return x.trim().slice(0, 120); }).filter(Boolean).slice(0, 10) };
+      }
+      var F = window.FB, ref = teacher && F.doc(F.db, 'teacher', 'marichan'), old = false;
+      (teacher ? F.setDoc(ref, tx, { merge: true }).catch(function (e) { // old database rules: save the profile part, say what to do
+        if (e.code !== 'permission-denied') throw e; old = true; return F.setDoc(ref, { profile: np }, { merge: true });
+      }) : F.updateDoc(F.doc(F.db, 'students', sid), { profile: np })).then(function () {
+        S.profile = np;
+        if (old) { alert('プロフィールは保存しました。\n動画・教え方・経歴は、Firebase のルールを新しく貼り替えると保存できます。'); }
+        else if (teacher) { S.video = tx.video; S.teach = tx.teach; S.facts = tx.facts; }
+        m.hidden = true; if (onSaved) onSaved(np);
       }).catch(function (e) {
         $('pf-msg').innerHTML = '<div class="msg err">Could not save. Please try again later. (' + esc(e.code || '') + ')</div>';
       }).then(function () { $('pf-save').disabled = false; });
     };
+  }
+
+  // ---------- 🌸 Marichan's teacher page (what students see, like an italki teacher profile) ----------
+  var INTRO = 'https://youtu.be/ToseRIKWAig';
+  var FACTS = ['🎓 Certified professional Japanese teacher', '📚 3,900+ lessons since 2021', '🌍 Students from 20+ countries', '✈️ Former international flight attendant', '🔤 Degree in Linguistic Science', '📍 Based in Miyazaki, Japan'];
+  var LESSONS = [['🌱', 'Trial lesson', '30 min · USD 15', 'trial'], ['💬', 'Personalized Japanese Conversation Practice', 'All levels · 30 / 60 / 90 min · USD 40 / 55 / 62', '60'],
+    ['🚀', 'Advanced Output Practice', 'B1–C2 · 30 / 60 / 90 min · USD 40 / 50 / 58', '60'], ['👨‍👩‍👧', 'Group lesson (2–6 people)', '30 / 60 / 90 min · USD 55 / 75 / 85', '60'], ['🎎', 'Omotenashi — hospitality coaching', 'B2–C2 · 60 min · USD 60', 'omotenashi']];
+  var BOOK = { trial: 'https://calendar.app.google/XkNG1TErJWryGdKx9', '60': 'https://calendar.app.google/nQw4MZ96btVWnXQU8', omotenashi: 'https://calendar.app.google/Mg62B4zHDQWWs1PJ7' };
+  function vidHtml(u) { // only YouTube / Google Drive links become a player
+    var y = (u || '').match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/), g = (u || '').match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})/);
+    if (y) return { src: 'https://www.youtube-nocookie.com/embed/' + y[1] + '?autoplay=1&rel=0', poster: y[1] === 'ToseRIKWAig' ? '../intro.jpg' : 'https://img.youtube.com/vi/' + y[1] + '/hqdefault.jpg', open: 'https://youtu.be/' + y[1] };
+    if (g) return { src: 'https://drive.google.com/file/d/' + g[1] + '/preview', poster: '', open: 'https://drive.google.com/file/d/' + g[1] + '/view' };
+    return null;
+  }
+  function teacherView(T) {
+    T = T || {}; var P = { profile: T.profile || {} }, v = vidHtml(T.video) || vidHtml(INTRO), facts = (T.facts && T.facts.length ? T.facts : FACTS);
+    return '<div class="tp-video"><button type="button" class="tp-play" data-src="' + esc(v.src) + '" style="' + (v.poster ? 'background-image:url(' + esc(v.poster) + ')' : '') + '"><span>▶</span><small>Watch my introduction</small></button></div>' +
+      '<div class="lsh-sec"><div class="who-top"><span class="cav huge"><img src="../marina.jpg" alt=""></span><div><h3 style="margin:0">Marichan 🌸</h3><p class="small" style="margin:2px 0 0">Professional Japanese teacher' + (line(P) ? ' · ' + esc(line(P)) : '') + '</p></div></div>' +
+      '<div class="tp-facts">' + facts.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div></div>' +
+      '<div class="lsh-sec pf"><h4 style="margin-top:0">About me</h4>' + view(P, 'en').replace('Tell Marichan about yourself! Tap “Edit my profile”.', 'Konnichiwa! 🌸') + '</div>' +
+      (T.teach ? '<div class="lsh-sec"><h4 style="margin-top:0">👩‍🏫 My lessons & teaching style</h4><p class="pf-intro">' + para(T.teach) + '</p></div>' : '') +
+      '<div class="lsh-sec"><h4 style="margin-top:0">📚 Lessons</h4>' + LESSONS.map(function (l) {
+        return '<a class="tp-les" href="' + BOOK[l[3]] + '" target="_blank" rel="noopener"><span class="tp-ic">' + l[0] + '</span><span><b>' + esc(l[1]) + '</b><small>' + esc(l[2]) + '</small></span><i>Book ›</i></a>';
+      }).join('') + '<p class="small" style="margin:10px 0 0">Times are shown in Japan time (JST) when you book. <a href="../#lessons" target="_blank" rel="noopener">More about each lesson</a></p></div>' +
+      '<p class="small" style="text-align:center;margin:6px 0 24px"><a href="' + esc(v.open) + '" target="_blank" rel="noopener">Open the video in a new tab ↗</a></p>';
+  }
+  function hookVideo(box) {
+    var b = box.querySelector('.tp-play'); if (!b) return;
+    b.onclick = function () { var f = document.createElement('iframe'); f.src = b.dataset.src; f.title = "Marichan's introduction video"; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; b.replaceWith(f); };
   }
 
   // one short line: "🇲🇽 Mexico · Spanish, English"
@@ -151,5 +195,5 @@
     if ((p.langs || []).length) a.push(p.langs.map(function (l) { return l.n; }).join(', '));
     return a.join(' · ');
   }
-  window.MProfile = { view: view, edit: edit, lvBar: lvBar, line: line };
+  window.MProfile = { view: view, edit: edit, lvBar: lvBar, line: line, teacherView: teacherView, hookVideo: hookVideo };
 })();

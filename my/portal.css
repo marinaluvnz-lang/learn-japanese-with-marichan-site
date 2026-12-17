@@ -234,3 +234,13 @@ body.chat-open{overflow:hidden}body.chat-open .btabs{display:none!important}
 .lsh-log{margin:8px 0 0;padding-left:20px;color:var(--mute);line-height:1.8}
 .lcb{display:flex;gap:6px;flex-wrap:wrap}
 .lsh-who .btn{white-space:nowrap;flex:none}
+
+/* 🌸 teacher page */
+body.chat-open-t{overflow:hidden}
+.tp-video{background:#000}.tp-video iframe,.tp-play{display:block;width:100%;aspect-ratio:16/9;border:0}
+.tp-play{cursor:pointer;color:#fff;font:inherit;background:linear-gradient(135deg,#c9566f,#7d2d45) center/cover;display:grid;place-items:center;align-content:center;gap:8px;text-shadow:0 2px 8px rgba(0,0,0,.5);position:relative}
+.tp-play span{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--pink-d);font-size:1.6rem;display:grid;place-items:center;text-shadow:none;padding-left:4px;box-sizing:border-box}
+.tp-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tp-facts span{background:var(--pink-l);border-radius:999px;padding:5px 11px;font-size:.85rem}
+.tp-les{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.tp-les:last-of-type{border-bottom:0}
+.tp-les span:not(.tp-ic){display:flex;flex-direction:column;flex:1;min-width:0}.tp-les small{color:var(--mute)}.tp-ic{font-size:1.6rem}.tp-les i{font-style:normal;color:var(--pink-d);font-weight:700;white-space:nowrap}
+.lsh-top b{font-size:1.05rem}

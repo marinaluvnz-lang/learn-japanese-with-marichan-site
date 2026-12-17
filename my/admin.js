@@ -195,6 +195,14 @@
       return F.setDoc(F.doc(F.db, 'teacher', 'marichan'), { profile: mine }, { merge: true }).then(function () { $('tedit').textContent = '🌸 先生のプロフィール ✅'; });
     }).catch(function () { teacherChecked = false; });
   }
+  $('tview').onclick = function () { // preview: the teacher page exactly as students see it
+    var m = $('tview-m');
+    if (!m) { m = document.createElement('div'); m.id = 'tview-m'; m.className = 'lsheet'; document.body.appendChild(m); }
+    F.getDoc(F.doc(F.db, 'teacher', 'marichan')).then(function (d) {
+      m.innerHTML = '<div class="lsh-top"><button class="chat-back" data-x>‹</button><b>生徒から見た先生ページ</b><span style="width:40px"></span></div>' + MProfile.teacherView(d.exists() ? d.data() : null);
+      m.hidden = false; MProfile.hookVideo(m); m.querySelector('[data-x]').onclick = function () { m.hidden = true; m.innerHTML = ''; };
+    });
+  };
   $('tedit').onclick = function () {
     F.getDoc(F.doc(F.db, 'teacher', 'marichan')).then(function (d) {
       var T = d.exists() ? d.data() : {};

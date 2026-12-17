@@ -171,18 +171,19 @@
   if (/[?&]paid=1/.test(location.search)) setTimeout(function () { alert('Thank you for your payment! 💗 Marichan will confirm it soon, and then your Zoom link will appear.'); history.replaceState(null, '', location.pathname); }, 600);
 
   // ---------- Marichan's profile (tap her picture in Messages) ----------
-  function teacherModal() {
+  function teacherModal() { // full page like an italki teacher profile: intro video, about, lessons
     var m = $('tmodal');
-    if (!m) { m = document.createElement('div'); m.id = 'tmodal'; m.className = 'modal'; document.body.appendChild(m); m.onclick = function (e) { if (e.target === m) m.hidden = true; }; }
+    if (!m) { m = document.createElement('div'); m.id = 'tmodal'; m.className = 'lsheet'; document.body.appendChild(m); }
+    function close() { m.hidden = true; m.innerHTML = ''; document.body.classList.remove('chat-open-t'); }
     function draw(T) {
-      var P = { profile: (T && T.profile) || {} };
-      m.innerHTML = '<div class="box pf-box pf"><div class="who-top"><span class="cav huge"><img src="../marina.jpg" alt=""></span><div><h3 style="margin:0">Marichan 🌸</h3><p class="small" style="margin:2px 0 0">Your Japanese teacher' + (window.MProfile && MProfile.line(P) ? ' · ' + esc(MProfile.line(P)) : '') + '</p></div></div>' +
-        (window.MProfile ? MProfile.view(P, 'en').replace('Tell Marichan about yourself! Tap “Edit my profile”.', 'Konnichiwa! 🌸') : '') +
-        '<div style="text-align:right;margin-top:14px"><button class="btn ghost" id="tclose">Close</button></div></div>';
-      m.hidden = false; $('tclose').onclick = function () { m.hidden = true; };
+      m.innerHTML = '<div class="lsh-top"><button class="chat-back" data-x aria-label="Back">‹</button><b>My teacher</b><span style="width:40px"></span></div>' +
+        (window.MProfile ? MProfile.teacherView(T) : '');
+      m.hidden = false; document.body.classList.add('chat-open-t'); if (window.MProfile) MProfile.hookVideo(m);
+      m.querySelector('[data-x]').onclick = close;
     }
     F.getDoc(F.doc(F.db, 'teacher', 'marichan')).then(function (d) { draw(d.exists() ? d.data() : null); }).catch(function () { draw(null); });
   }
+  window.teacherPage = teacherModal;
 
   // ---------- page ----------
   function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
