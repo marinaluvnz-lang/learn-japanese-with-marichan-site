@@ -227,19 +227,21 @@
     if ((b = $('lcan'))) b.onclick = function () { $('lcanbox').hidden = !$('lcanbox').hidden; $('lcanbox').scrollIntoView({ block: 'nearest' }); };
     if ((b = $('lcanno'))) b.onclick = function () { $('lcanbox').hidden = true; };
     if ((b = $('lcango'))) b.onclick = function () {
-      var F = window.FB, tellIt = $('lcantell').checked, paid = !!l.paid; b.disabled = true;
+      var F = window.FB, tellIt = $('lcantell').checked, paid = !!l.paid, calOk = false; b.disabled = true;
       var L = (s.lessons || []).slice(), i = L.findIndex(function (x) { return sameT(x.start, l.start); });
       if (i < 0) { out.textContent = 'その授業が見つかりません'; return; }
       L.splice(i, 1);
       (paid ? F.addDoc(F.collection(F.db, 'requests'), { email: (s.viewers || [])[0] || '', sid: sid, type: 'cancel', lessonStart: l.start, wish: [], note: '先生がキャンセル',
         status: 'done', decided: 'teacher', refund: 'todo', tx: l.paypalTx || '', amount: +l.price || 0, createdAt: F.serverTimestamp() }) : Promise.resolve())
         .then(function () { return F.setDoc(F.doc(F.db, 'students', sid), { lessons: L, updated: new Date().toISOString() }, { merge: true }); })
-        .then(function () { s.lessons = L; })
+        .then(function () { s.lessons = L; return window.calJob ? calJob('cancel', sid, s, l.start) : false; })
+        .then(function (cq) { calOk = cq; })
         .then(function () { return tellIt ? tell(sid, es(ADM.stu()[sid]) ? '✖ Tu clase del ' + esDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (hora de Japón) ha sido cancelada.' + (paid ? ' Tu pago se reembolsará a tu PayPal en aproximadamente una hora (menos la comisión de PayPal).' : '') + ' Puedes reservar otro horario cuando quieras: https://learn-japanese-with-marichan.com/es/#book 🌸' : '✖ Your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) has been cancelled.' + (paid ? ' Your payment will be refunded to your PayPal within about an hour (minus PayPal\'s processing fee).' : '') + ' Feel free to book another time anytime: https://learn-japanese-with-marichan.com/#book 🌸') : null; })
         .then(function () {
           ADM.reload();
           m.querySelector('.lsh-b').innerHTML = '<div class="lsh-sec"><p class="ldate">' + esc(date) + ' ' + hm(t) + '–' + hm(end) + '</p><div class="msg">✖ キャンセルしました' + (paid ? '。💸 1時間以内に自動で返金します（「メッセージ → 通知」の返金で確認できます）' : '') + (tellIt ? '。生徒に知らせました' : '') + '。</div>' +
-            '<p class="lsh-p">⚠️ 予約の空き時間を戻すために、Google カレンダーの予定も消してください。</p><a class="btn lbig ghost" href="' + cal + '" target="_blank" rel="noopener">📅 Google カレンダーを開く</a></div>';
+            (calOk ? '<p class="lsh-p">📅 Google カレンダーの予約も、1分くらいで自動で消えます（その時間はまた予約できるようになります）。</p>'
+              : '<p class="lsh-p">⚠️ カレンダーに自動でつながりませんでした。Google カレンダーの予定を手で消してください。</p><a class="btn lbig ghost" href="' + cal + '" target="_blank" rel="noopener">📅 Google カレンダーを開く</a>') + '</div>';
           m.querySelector('.lbadge').textContent = 'キャンセル'; m.querySelector('.lbadge').className = 'lbadge gray';
         })
         .catch(function (e) { b.disabled = false; fail(e); });
@@ -257,7 +259,8 @@
       // moved here, so it no longer follows the old calendar booking (the hourly sync would otherwise remove it)
       saveL(sid, function (x) { x.start = new Date(nt).toISOString(); x.moved = hm(t) + ' ' + jstParts(t).slice(5, 10).replace('-', '/') + ' → ' + hm(nt) + ' ' + jstParts(nt).slice(5, 10).replace('-', '/'); delete x.ev; return x; })
         .then(function () { return tellIt ? tell(sid, es(ADM.stu()[sid]) ? '📅 Tu clase se ha cambiado al ' + esDay(nt) + ', ' + hm(nt) + '–' + hm(ne) + ' (hora de Japón). Tu página la muestra en tu propia hora: https://learn-japanese-with-marichan.com/my/ 🌸' : '📅 Your lesson has moved to ' + enDay(nt) + ', ' + hm(nt) + '–' + hm(ne) + ' (Japan time). Your student page shows it in your own time: https://learn-japanese-with-marichan.com/my/ 🌸') : null; })
-        .then(function () { drawSheet('📅 日時を変えました ✅' + (tellIt ? '（生徒に知らせました）' : '') + '<br>Google カレンダーの予定も動かしてね → <a href="' + cal + '" target="_blank" rel="noopener">開く</a>'); ADM.reload(); })
+        .then(function () { return window.calJob ? calJob('move', sid, s, t, nt) : false; })
+        .then(function (cq) { drawSheet('📅 日時を変えました ✅' + (tellIt ? '（生徒に知らせました）' : '') + (cq ? '<br>Google カレンダーの予定も、1分くらいで自動で動きます。' : '<br>Google カレンダーの予定も動かしてね → <a href="' + cal + '" target="_blank" rel="noopener">開く</a>')); ADM.reload(); })
         .catch(function (e) { b.disabled = false; fail(e); });
     };
   }

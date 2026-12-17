@@ -5,6 +5,12 @@
   function msg(el, text, err) { $(el).innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : ''; }
   function url(u) { u = (u || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : ''; }
   var STU = {}, RQ = [], RF = [], RV = [];
+  // 📅 cancel / move in this page → the Google Calendar booking is deleted / moved too (Apps Script, about 1 minute)
+  window.calJob = function (op, sid, s, start, to) {
+    var o = { op: op, sid: sid, start: new Date(start).toISOString(), emails: ((s && s.viewers) || []).slice(0, 5), at: F.serverTimestamp() };
+    if (to) o.to = new Date(to).toISOString();
+    return F.addDoc(F.collection(F.db, 'calq'), o).then(function () { return true; }, function (e) { console.warn('calendar job', e); return false; });
+  };
   var AUTO_REFUND = true; // PayPal personal account: refunds are done by hand (true = PayPal business + Apps Script keys)
 
   $('google').onclick = function () { F.signInWithPopup(F.auth, new F.GoogleAuthProvider()).catch(function (e) { msg('loginmsg', 'ログインできませんでした ' + (e.code || ''), true); }); };
@@ -265,7 +271,7 @@
           status: 'done', decided: 'teacher', refund: AUTO_REFUND ? 'todo' : 'manual', tx: l.paypalTx || '', amount: +l.price || 0, createdAt: F.serverTimestamp() })
           .then(function () {
             var L2 = s.lessons.slice();
-            if (future) L2.splice(i, 1); else L2[i] = Object.assign({}, l, { refunded: true });
+            if (future) { L2.splice(i, 1); calJob('cancel', sid, s, l.start); } else L2[i] = Object.assign({}, l, { refunded: true });
             put(L2, '💸 返金の手続きをしました（下の「返金」で確認できます）'); loadRefunds();
           })
           .catch(function (e) { rb.disabled = false; out.textContent = ' 返金を始められませんでした ' + (e.code || ''); });
@@ -340,6 +346,7 @@
             var done = q.type === 'cancel' ? 'キャンセルしました' + (refund ? (AUTO_REFUND ? '。💸 1時間以内に PayPal から自動で返金します' : '。💸 下の「返金」から PayPal で返金してください') : '') : '日時を変えました';
             if (q.type === 'cancel') L.splice(i, 1); else { L[i] = Object.assign({}, L[i], { start: q.wish[+b.dataset.w] }); delete L[i].ev; }
             F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
+              .then(function () { return q.type === 'cancel' ? calJob('cancel', q.sid, s, gone.start) : calJob('move', q.sid, s, gone.start, q.wish[+b.dataset.w]); })
               .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { status: 'done', decided: q.type === 'cancel' ? 'cancel' : q.wish[+b.dataset.w] }); })
               .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { refund: refund ? (AUTO_REFUND ? 'todo' : 'manual') : 'none', tx: (gone && gone.paypalTx) || '', amount: (gone && gone.price) || 0 }); })
               .then(function () { out.textContent = ' ' + done + ' ✅'; setTimeout(load, refund ? 4000 : 0); })
