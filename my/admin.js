@@ -58,10 +58,6 @@
     F.onSnapshot(F.collection(F.db, 'chats'), function (qs) {
       CH = {}; qs.forEach(function (d) { CH[d.id] = d.data(); });
       drawWho(); actions();
-      if (!openSid) { // open the newest conversation (unread first), like italki
-        var ids = Object.keys(STU).filter(function (i) { return CH[i]; }).sort(function (a, b) { return (CH[b].unreadT ? 1 : 0) - (CH[a].unreadT ? 1 : 0) || (CH[b].lastAt ? CH[b].lastAt.toMillis() : 0) - (CH[a].lastAt ? CH[a].lastAt.toMillis() : 0); });
-        if (ids[0]) openConvo(ids[0]);
-      }
     }, function (e) { $('who').innerHTML = '<p class="empty">メッセージを読めませんでした（' + esc(e.code || '') + '）。ルールの貼り替えが必要かもしれません。</p>'; });
   }
   function drawWho() {
@@ -74,17 +70,35 @@
     document.title = (unread ? '(' + unread + ') ' : '') + '管理ページ · My Japanese';
     $('who').innerHTML = ids.length ? ids.map(function (i) {
       var c = CH[i] || {};
-      return '<button data-chat="' + esc(i) + '"' + (i === openSid ? ' class="on"' : '') + '>' + MChat.av(STU[i].avatar) + '<span class="wt"><b>' + esc(STU[i].name || i) + (c.unreadT ? '<span class="dot"></span>' : '') + '</b>' +
-        '<small>' + (c.lastText ? (c.lastFrom === 't' ? 'あなた: ' : '') + esc(c.lastText) : 'まだメッセージはありません') + '</small>' +
-        (c.lastAt ? '<small>' + esc(MChat.when(c.lastAt, 'ja')) + '</small>' : '') + '</span></button>';
+      return '<button data-chat="' + esc(i) + '"' + (c.unreadT ? ' class="new"' : '') + '>' + MChat.av(STU[i].avatar) + '<span class="wt"><span class="wr"><b>' + esc(STU[i].name || i) + '</b>' +
+        (c.lastAt ? '<small class="wtm">' + esc(when2(c.lastAt)) + '</small>' : '') + '</span><span class="wr"><small class="wpv">' +
+        (c.lastText ? (c.lastFrom === 't' ? 'あなた: ' : '') + esc(c.lastText) : 'まだメッセージはありません') + '</small>' + (c.unreadT ? '<i class="wdot"></i>' : '') + '</span></span></button>';
     }).join('') : '<p class="empty">まだ生徒がいません。</p>';
     document.querySelectorAll('[data-chat]').forEach(function (b) { b.onclick = function () { openConvo(b.dataset.chat); }; });
   }
+  // list time like LINE: today → 9:13, yesterday → 昨日, older → 12月14日
+  function when2(ts) {
+    var d = ts.toDate(), n = new Date();
+    if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+    if (d.toDateString() === new Date(n - 864e5).toDateString()) return '昨日';
+    return d.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' });
+  }
+  // the conversation opens over the whole screen; ‹ (or the phone's back) goes back to the list
+  function closeConvo() {
+    if (!openSid) return;
+    openSid = ''; if (openChat) { openChat.stop(); openChat = null; }
+    $('cpane').classList.remove('chatfull'); document.body.classList.remove('chat-open');
+    $('convo').innerHTML = ''; drawWho();
+  }
+  addEventListener('popstate', function () { closeConvo(); });
   function openConvo(sid) {
     if (!STU[sid]) return;
+    if (!openSid && history.pushState) history.pushState({ chat: 1 }, '');
     openSid = sid; if (openChat) openChat.stop();
+    $('cpane').classList.add('chatfull'); document.body.classList.add('chat-open'); MChat.vv();
     openChat = MChat.mount($('convo'), { sid: sid, me: 't', email: $('mename').textContent, title: (STU[sid].name || sid) + ' さん', lang: 'ja', avS: function () { return STU[sid] && STU[sid].avatar; },
-      sub: function () { return window.MProfile ? MProfile.line(STU[sid]) : ''; }, onWho: function () { whoModal(sid); } });
+      sub: function () { return window.MProfile ? MProfile.line(STU[sid]) : ''; }, onWho: function () { whoModal(sid); },
+      onBack: function () { if (history.state && history.state.chat) history.back(); else closeConvo(); } });
     // 📷 photos from this student: off until Marichan turns them on (the Firestore rules check this too)
     var hx = openChat.headExtra;
     hx.innerHTML = '<label class="mediasw"><input type="checkbox"' + (STU[sid].media ? ' checked' : '') + '> 📷 写真OK</label>';

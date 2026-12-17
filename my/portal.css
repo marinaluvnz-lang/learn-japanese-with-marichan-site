@@ -189,3 +189,27 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .chead{min-width:640px}.clsn .cav{width:24px;height:24px;font-size:.85rem;flex:none}.clsn{gap:0;line-height:1.15}
 /* 📱 student: bottom tabs like the admin page; the old pill tabs stay hidden */
 body:not(.adm) .tabs{display:none}body:not(.adm) #app .wrap{padding-bottom:90px}#t-me .menu{margin:8px 0 14px}
+
+/* 💬 full-screen chat (LINE / WhatsApp style) */
+.chatfull{position:fixed!important;left:0;right:0;top:var(--vvt,0);height:var(--vvh,100dvh);z-index:40;margin:0!important;padding:0!important;max-width:none!important;border:0!important;border-radius:0!important;background:#fff;display:flex;flex-direction:column}
+.chatfull>h3,.chatfull>p,.chatfull>details{display:none!important}
+.chatfull>#convo,.chatfull>#chatbox{flex:1;min-height:0;display:flex}
+.chatfull .chat{flex:1;border:0;border-radius:0;min-height:0}
+.chatfull .chat-h{padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));background:#fff;box-shadow:0 1px 0 var(--line)}
+.chatfull .chat-m{flex:1;height:auto;min-height:0;background:#f4f1f6}
+.chatfull .chat-f{padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff}
+.chatfull .chat-note,.chatfull [data-e]:empty{display:none}
+body.chat-open{overflow:hidden}body.chat-open .btabs{display:none!important}
+@media (min-width:900px){.chatfull{left:50%;right:auto;width:760px;transform:translateX(-50%);box-shadow:0 0 40px rgba(0,0,0,.18)}}
+.chat-back{border:0;background:none;font-size:2.2rem;line-height:1;padding:0 8px 4px 0;color:var(--ink);cursor:pointer}
+.chat-f textarea{resize:none;min-height:40px;max-height:130px;border-radius:20px;padding:9px 14px;line-height:1.4;font-size:16px}
+.chat-send{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--pink-d);color:#fff;font-size:1.15rem;cursor:pointer;align-self:flex-end}.chat-send:disabled{opacity:.5}
+.cday-sep{text-align:center;margin:6px 0}.cday-sep span{display:inline-block;background:rgba(59,42,48,.08);color:var(--mute);font-size:.75rem;border-radius:999px;padding:3px 10px}
+/* inbox list like LINE */
+.inbox{display:block}.inbox .who{max-height:none!important;border:0;border-radius:0;background:none}
+.inbox .who button{padding:12px 4px;gap:12px;border-bottom:1px solid var(--line)}.inbox .who .cav{width:54px;height:54px;flex:none;font-size:1.7rem}
+.inbox .who .wt{flex:1;min-width:0}.inbox .who .wr{display:flex;align-items:center;gap:8px;width:100%}
+.inbox .who .wr b{font-size:1.05rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inbox .who small.wtm{flex:none;max-width:none;font-size:.8rem}.inbox .who small.wpv{flex:1;max-width:none;font-size:.92rem}
+.inbox .who .new b{font-weight:800}.inbox .who .new small.wpv{color:var(--ink)}.wdot{flex:none;width:10px;height:10px;border-radius:50%;background:#e5484d}
+#cpane:not(.chatfull){display:none}

@@ -12,6 +12,21 @@ window.MChat = (function () {
     var o = today ? { hour: '2-digit', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
     return d.toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-GB', o);
   }
+  function hm(ts) { var d = ts && ts.toDate ? ts.toDate() : new Date(); return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+  function day(ts, lang) {
+    var d = ts && ts.toDate ? ts.toDate() : new Date(), n = new Date(), y = new Date(n - 864e5);
+    if (d.toDateString() === n.toDateString()) return lang === 'ja' ? '今日' : 'Today';
+    if (d.toDateString() === y.toDateString()) return lang === 'ja' ? '昨日' : 'Yesterday';
+    return d.toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'en-GB', { month: 'short', day: 'numeric', weekday: 'short' });
+  }
+  // full-screen chat (like LINE / WhatsApp): follow the visible screen so the keyboard never hides the box
+  function vv() {
+    var v = window.visualViewport, r = document.documentElement.style;
+    r.setProperty('--vvh', (v ? v.height : innerHeight) + 'px'); r.setProperty('--vvt', (v ? v.offsetTop : 0) + 'px');
+    document.querySelectorAll('.chatfull [data-m]').forEach(function (m) { m.scrollTop = m.scrollHeight; });
+  }
+  if (window.visualViewport) { visualViewport.addEventListener('resize', vv); visualViewport.addEventListener('scroll', vv); }
+  addEventListener('resize', vv); vv();
   var STICKERS = { iine: 'いいね！', arigatou: 'ありがとう！', matane: 'またね！', jaane: 'じゃーね〜', ganbatte: 'がんばって！', sugoi: 'すごい！',
     ryoukai: 'りょうかい！', otsukare: 'おつかれさま！', yoroshiku: 'よろしくね！', omedetou: 'おめでとう！', gomen: 'ごめんね', oyasumi: 'おやすみ〜' };
   var IMG_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/, PDF_RE = /^data:application\/pdf;base64,[A-Za-z0-9+\/=]+$/;
@@ -80,10 +95,10 @@ window.MChat = (function () {
   // o = {sid, me: 's'|'t', email, title, lang: 'en'|'ja', avS(), media()}
   function mount(box, o) {
     var F = window.FB, ja = o.lang === 'ja';
-    var T = ja ? { ph: 'メッセージを書く…（Enter で送信、Shift+Enter で改行）', send: '送信', empty: 'まだメッセージはありません。', err: '送れませんでした。もう一度ためしてね。', load: '読めませんでした',
+    var T = ja ? { ph: 'メッセージ', send: '送信', empty: 'まだメッセージはありません。', err: '送れませんでした。もう一度ためしてね。', load: '読めませんでした',
       photo: '写真', st: 'スタンプ', check: '🔍 写真をチェック中…', unsafe: '🚫 この写真は送れません。', big: '写真が大きすぎます。', bad: '写真を読めませんでした。', pdf: 'PDF だけ送れます。', pdfbig: 'PDF が大きすぎます（480KB まで）。',
       hidden: '👀 生徒の写真（タップで見る）', del: '削除', delq: 'このメッセージを消しますか？', vid: '動画は YouTube や Google ドライブのリンクを貼ってね。' }
-      : { ph: 'Write a message… (Enter to send, Shift+Enter for a new line)', send: 'Send', empty: 'No messages yet. Say hi to Marichan! 👋', err: 'Could not send. Please try again.', load: 'Could not load messages',
+      : { ph: 'Message', send: 'Send', empty: 'No messages yet. Say hi to Marichan! 👋', err: 'Could not send. Please try again.', load: 'Could not load messages',
       photo: 'Photo', st: 'Stickers', check: '🔍 Checking your photo…', unsafe: '🚫 This photo cannot be sent.', big: 'This photo is too big.', bad: 'Could not read this photo.',
       nomedia: '📷 Photos are not turned on yet. Ask Marichan if you want to send photos!', vid: 'For videos, paste a YouTube or Google Drive link.' };
     var teacher = o.me === 't';
@@ -91,6 +106,7 @@ window.MChat = (function () {
     var sub = o.sub ? o.sub() : '';
     var head = o.me === 's' ? avT + '<span>Marichan 🌸</span>' : avS() + '<span class="cw"><span>' + esc(o.title || '') + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
     if (o.onWho) head = '<button type="button" class="chat-who" data-who title="' + (ja ? 'プロフィールを見る' : 'Profile') + '">' + head + '</button>';
+    if (o.onBack) head = '<button type="button" class="chat-back" data-back aria-label="' + (ja ? 'もどる' : 'Back') + '">‹</button>' + head;
     box.innerHTML = '<div class="chat"><div class="chat-h">' + head + '<span class="chat-hx" data-hx></span></div>' +
       '<div class="chat-m" data-m><p class="empty">…</p></div>' +
       '<div class="chat-st" data-st hidden>' + Object.keys(STICKERS).map(function (k) { return '<button type="button" data-k="' + k + '" title="' + esc(STICKERS[k]) + '"><img src="stickers/' + k + '.svg" alt="' + esc(STICKERS[k]) + '"></button>'; }).join('') + '</div>' +
@@ -98,16 +114,17 @@ window.MChat = (function () {
         '<button type="button" class="ct" data-tst title="' + T.st + '">😊</button>' +
         '<label class="ct" title="' + T.photo + '">📷<input type="file" accept="image/*" data-ph hidden></label>' +
         (teacher ? '<label class="ct" title="PDF">📄<input type="file" accept="application/pdf" data-pdf hidden></label>' : '') +
-      '</div><textarea rows="2" maxlength="2000" placeholder="' + esc(T.ph) + '"></textarea><button class="btn small" type="submit">' + T.send + '</button></form>' +
+      '</div><textarea rows="1" maxlength="2000" placeholder="' + esc(T.ph) + '"></textarea><button class="chat-send" type="submit" aria-label="' + T.send + '" title="' + T.send + '">➤</button></form>' +
       '<div data-e></div><p class="chat-note">🎬 ' + T.vid + '</p></div>';
     var m = box.querySelector('[data-m]'), f = box.querySelector('[data-f]'), ta = f.querySelector('textarea'), btn = f.querySelector('button[type=submit]'), errEl = box.querySelector('[data-e]');
     var stBox = box.querySelector('[data-st]');
     if (o.onWho) box.querySelector('.chat-h [data-who]').onclick = o.onWho;
+    if (o.onBack) box.querySelector('[data-back]').onclick = o.onBack;
     var chatRef = F.doc(F.db, 'chats', o.sid), meta = {}, shown = {};
     function info(html, bad) { errEl.innerHTML = html ? '<div class="msg' + (bad ? ' err' : '') + '">' + html + '</div>' : ''; }
 
     function bubble(x, id) {
-      var t = esc(when(x.at, o.lang)), mine = x.from === o.me, body;
+      var t = esc(hm(x.at)), mine = x.from === o.me, body;
       if (x.from === 'i') return '<div class="bub note"><div>' + linkify(x.text) + '</div><span>' + t + '</span></div>';
       if (x.sticker && STICKERS[x.sticker]) body = '<img class="stk" src="stickers/' + x.sticker + '.svg" alt="' + esc(STICKERS[x.sticker]) + '">';
       else if (x.img && IMG_RE.test(x.img)) {
@@ -128,7 +145,11 @@ window.MChat = (function () {
     }
     var last = [];
     function draw() {
-      m.innerHTML = last.length ? last.map(function (p) { return bubble(p[1], p[0]); }).join('') : '<p class="empty">' + T.empty + '</p>';
+      var dd = '';
+      m.innerHTML = last.length ? last.map(function (p) {
+        var k = day(p[1].at, o.lang), sep = k !== dd ? '<div class="cday-sep"><span>' + esc(k) + '</span></div>' : ''; dd = k;
+        return sep + bubble(p[1], p[0]);
+      }).join('') : '<p class="empty">' + T.empty + '</p>';
       m.querySelectorAll('[data-show]').forEach(function (b) { b.onclick = function () { shown[b.dataset.show] = 1; draw(); }; });
       if (o.onWho) m.querySelectorAll('[data-who]').forEach(function (b) { b.onclick = o.onWho; });
       m.querySelectorAll('[data-rx]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); picker(b, b.dataset.rx); }; });
@@ -178,10 +199,13 @@ window.MChat = (function () {
     }
     function send() {
       var text = ta.value.trim(); if (!text) return;
-      post({ text: text }).then(function (ok) { if (ok) ta.value = ''; ta.focus(); });
+      post({ text: text }).then(function (ok) { if (ok) { ta.value = ''; grow(); } ta.focus(); });
     }
     f.onsubmit = function (e) { e.preventDefault(); send(); };
-    ta.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } };
+    function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 130) + 'px'; }
+    ta.oninput = grow;
+    var phone = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    ta.onkeydown = function (e) { if (!phone && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } };
     box.querySelector('[data-tst]').onclick = function () { stBox.hidden = !stBox.hidden; };
     stBox.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { stBox.hidden = true; post({ sticker: b.dataset.k }); }; });
     box.querySelector('[data-ph]').onchange = function () {
@@ -198,5 +222,5 @@ window.MChat = (function () {
     };
     return { read: read, stop: function () { u1(); u2(); document.removeEventListener('visibilitychange', read); }, headExtra: box.querySelector('[data-hx]') };
   }
-  return { mount: mount, esc: esc, when: when, av: av, STICKERS: STICKERS };
+  return { vv: vv, mount: mount, esc: esc, when: when, av: av, STICKERS: STICKERS };
 })();

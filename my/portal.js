@@ -330,7 +330,7 @@
     };
 
     // 💬 chat with Marichan (live). The red dot shows a new message from her.
-    var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en', avS: function () { return S.avatar; }, media: function () { return !!S.media; }, onWho: teacherModal }) : null;
+    var chat = window.MChat ? window.MChat.mount($('chatbox'), { sid: sid, me: 's', email: email, lang: 'en', avS: function () { return S.avatar; }, media: function () { return !!S.media; }, onWho: teacherModal, onBack: function () { if (history.state && history.state.chat) history.back(); else { var h = document.querySelector('.tabs [data-t="home"]'); if (h) h.click(); } } }) : null;
     F.onSnapshot(F.doc(F.db, 'chats', sid), function (d) {
       var c = d.exists() ? d.data() : {}, isNew = !!c.unreadS;
       $('chatdot').hidden = !isNew;

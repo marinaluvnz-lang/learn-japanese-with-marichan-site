@@ -29,6 +29,17 @@
     $('tmode').hidden = !(u && u.emailVerified && (u.email || '').toLowerCase() === 'marinaluvnz@gmail.com');
     var pf = $('pfcard'); if (!app.hidden && pf && pf.parentNode !== $('mepf')) $('mepf').appendChild(pf);
   }).observe($('app'), { attributes: true, attributeFilter: ['hidden'] });
+  // 💬 Messages opens full screen (like LINE); ‹ or the phone's back goes Home
+  var cOn = false;
+  function chatMode() {
+    var on = !$('t-chat').hidden, card = $('t-chat').querySelector('.card');
+    if (on === cOn) return; cOn = on;
+    card.classList.toggle('chatfull', on); document.body.classList.toggle('chat-open', on);
+    if (on) { if (history.pushState && !(history.state && history.state.chat)) history.pushState({ chat: 1 }, ''); if (window.MChat) MChat.vv(); }
+    else if (history.state && history.state.chat) history.back();
+  }
+  new MutationObserver(chatMode).observe($('t-chat'), { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('popstate', function () { if (cOn) { top('home'); mark(); } });
   // NEW badge on Messages mirrors the old one
   setInterval(function () { var d = $('chatdot'); $('bmsg').textContent = d && !d.hidden ? '1' : ''; }, 1500);
 })();
