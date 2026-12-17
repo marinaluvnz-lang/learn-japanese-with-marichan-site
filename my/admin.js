@@ -22,10 +22,14 @@
       if (typeof drawProfile === 'function') drawProfile();
       var ids = Object.keys(STU).sort();
       $('l-sid').innerHTML = ids.map(function (i) { return '<option value="' + esc(i) + '">' + esc(STU[i].name || i) + ' (' + esc(i) + ')</option>'; }).join('');
-      $('list').innerHTML = ids.length ? '<table><tr><th>ID</th><th>名前</th><th>録画</th><th>ログインメール</th><th>授業</th><th></th></tr>' + ids.map(function (i) {
-        var s = STU[i];
-        return '<tr><td>' + esc(i) + '</td><td>' + esc(s.name) + '</td><td>' + (s.recordingConsent ? '✅' : '—') + '</td><td>' + esc((s.viewers || []).join(', ')) + '</td><td>' + (s.lessons || []).length + '</td><td><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button> <button class="btn ghost small" data-delstu="' + esc(i) + '" title="この生徒を消す">🗑</button></td></tr>';
-      }).join('') + '</table>' : '<p class="empty">まだ生徒がいません。</p>';
+      // one card per student (fits a phone: long emails wrap instead of being cut off)
+      $('list').innerHTML = ids.length ? ids.map(function (i) {
+        var s = STU[i], L = s.lessons || [], unpaid = L.filter(function (l) { return !l.paid && new Date(l.start) > new Date(); }).length;
+        return '<div class="srow">' + MChat.av(s.avatar) + '<div class="srow-b"><b>' + esc(s.name || i) + '</b> <small class="srow-id">' + esc(i) + '</small>' +
+          '<div class="srow-m">' + esc((s.viewers || []).join(', ')) + '</div>' +
+          '<div class="srow-t">📚 授業 ' + L.length + (unpaid ? ' · <span class="srow-w">未払い ' + unpaid + '</span>' : '') + ' · ' + (s.recordingConsent ? '🎬 録画OK' : '録画なし') + '</div></div>' +
+          '<div class="srow-a"><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button><button class="btn ghost small" data-delstu="' + esc(i) + '" title="この生徒を消す">🗑</button></div></div>';
+      }).join('') : '<p class="empty">まだ生徒がいません。</p>';
       document.querySelectorAll('[data-edit]').forEach(function (b) {
         b.onclick = function () {
           var i = b.dataset.edit, s = STU[i];
