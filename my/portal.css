@@ -187,3 +187,5 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .cday i{width:100%;font-style:normal;text-align:center}.cday.open{background:#e6f8f1}.cday.now i{color:#fff;background:#e5484d;border-radius:999px;width:26px;margin:0 auto}
 .cday em{width:7px;height:7px;border-radius:50%;background:#19b7c2}
 .chead{min-width:640px}.clsn .cav{width:24px;height:24px;font-size:.85rem;flex:none}.clsn{gap:0;line-height:1.15}
+/* 📱 student: bottom tabs like the admin page; the old pill tabs stay hidden */
+body:not(.adm) .tabs{display:none}body:not(.adm) #app .wrap{padding-bottom:90px}#t-me .menu{margin:8px 0 14px}

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>My Japanese — Student page · Learn Japanese with Marichan</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
-<link rel="stylesheet" href="portal.css?v=15">
+<link rel="stylesheet" href="portal.css?v=18">
 </head>
 <body>
 <header><div class="wrap top"><a class="logo" href="../">🌸 Learn Japanese with <span>Marichan</span></a><div class="me" id="me" hidden><button class="av" id="avbtn" title="Edit my picture" style="border:0;cursor:pointer;overflow:hidden;padding:0;font-size:1.1rem">🙂</button><span id="mename"></span><button class="btn ghost small" id="pwbtn" title="Make or change my password">🔒</button><button class="btn ghost small" id="logout">Log out</button></div></div></header>
@@ -47,7 +47,7 @@
 <div id="app" hidden><div class="wrap">
   <div class="hello" style="display:flex;align-items:center;gap:16px"><button class="bigav" id="bigav" title="Edit my picture">🙂<span class="pen">✏️</span></button><div><p class="small jp" style="margin:0">おかえりなさい！</p><h1 id="hello"></h1></div></div>
   <div class="tabs" role="tablist">
-    <button class="on" data-t="home">🏠 Home</button><button data-t="lessons">📚 My lessons</button><button data-t="videos">🎬 My videos</button><button data-t="cards">🃏 Word cards</button><button data-t="badges">🏅 Progress</button><button data-t="chat" class="tab-chat">💬 Messages<span class="newb" id="chatdot" hidden>NEW</span></button><button data-t="review">✍️ Review</button>
+    <button class="on" data-t="home">🏠 Home</button><button data-t="lessons">📚 My lessons</button><button data-t="videos">🎬 My videos</button><button data-t="cards">🃏 Word cards</button><button data-t="badges">🏅 Progress</button><button data-t="chat" class="tab-chat">💬 Messages<span class="newb" id="chatdot" hidden>NEW</span></button><button data-t="review">✍️ Review</button><button data-t="me" hidden>👤 Me</button>
   </div>
 
   <section class="tab" id="t-home">
@@ -95,6 +95,19 @@
       <div id="chatbox"></div></div>
   </section>
 
+  <section class="tab" id="t-me" hidden>
+    <div class="menu" id="memenu">
+      <button data-mt="pf"><span>🙋</span>Edit my profile<i>›</i></button>
+      <button data-mt="videos"><span>🎬</span>My videos<i>›</i></button>
+      <button data-mt="cards"><span>🃏</span>Word cards<i>›</i></button>
+      <button data-mt="badges"><span>🏅</span>Progress<i>›</i></button>
+      <button data-mt="review"><span>✍️</span>Write a review<i>›</i></button>
+      <button data-mt="pw"><span>🔒</span>Password<i>›</i></button>
+      <a href="../" ><span>🌐</span>Website<i>›</i></a>
+      <button data-mt="out"><span>🚪</span>Log out<i>›</i></button>
+    </div>
+    <div id="mepf"></div>
+  </section>
   <section class="tab" id="t-review" hidden>
     <div class="card" style="max-width:640px"><h3>How are your lessons with Marichan?</h3>
       <div class="stars" id="stars"></div>
@@ -129,9 +142,16 @@
 </div></div>
 <footer>© Learn Japanese with Marichan · <a href="../privacy.html">Privacy</a></footer>
 
+<nav class="btabs" id="btabs" hidden>
+  <button data-b="home" class="on"><span>🏠</span>Home</button>
+  <button data-b="lessons"><span>📚</span>Lessons</button>
+  <button data-b="chat"><span>💬</span>Messages<em class="bb" id="bmsg"></em></button>
+  <button data-b="me"><span>👤</span>Me</button>
+</nav>
 <script src="fb.js?v=3"></script>
 <script src="chat.js?v=7"></script>
 <script src="profile.js?v=4"></script>
+<script src="studentapp.js?v=1" defer></script>
 <script src="portal.js?v=20"></script>
 </body>
 </html>

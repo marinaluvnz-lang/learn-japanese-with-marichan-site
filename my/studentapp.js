@@ -1,0 +1,32 @@
+// 📱 Student page: italki-style bottom tabs (Home · Lessons · Messages · Me).
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ME = ['me', 'videos', 'cards', 'badges', 'review'];
+  function top(t) { var b = document.querySelector('.tabs [data-t="' + t + '"]'); if (b) b.click(); }
+  function mark() {
+    var on = document.querySelector('.tabs button.on'), t = on ? on.dataset.t : 'home';
+    var key = ME.indexOf(t) >= 0 ? 'me' : t;
+    document.querySelectorAll('#btabs [data-b]').forEach(function (b) { b.classList.toggle('on', b.dataset.b === key); });
+  }
+  document.querySelectorAll('#btabs [data-b]').forEach(function (b) {
+    b.onclick = function () { top(b.dataset.b); scrollTo(0, 0); };
+  });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.tabs button, #mc-go')) setTimeout(mark, 0); }, true);
+  document.querySelectorAll('#memenu [data-mt]').forEach(function (b) {
+    b.onclick = function () {
+      var k = b.dataset.mt;
+      if (k === 'pf') { var e = $('pfedit'); if (e) e.click(); }
+      else if (k === 'pw') $('pwbtn').click();
+      else if (k === 'out') $('logout').click();
+      else { top(k); scrollTo(0, 0); }
+      mark();
+    };
+  });
+  // the "About me" card lives under Me (like italki); show the bar once logged in
+  new MutationObserver(function () {
+    var app = $('app'); $('btabs').hidden = app.hidden;
+    var pf = $('pfcard'); if (!app.hidden && pf && pf.parentNode !== $('mepf')) $('mepf').appendChild(pf);
+  }).observe($('app'), { attributes: true, attributeFilter: ['hidden'] });
+  // NEW badge on Messages mirrors the old one
+  setInterval(function () { var d = $('chatdot'); $('bmsg').textContent = d && !d.hidden ? '1' : ''; }, 1500);
+})();
