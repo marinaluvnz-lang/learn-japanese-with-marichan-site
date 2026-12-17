@@ -52,9 +52,10 @@
     </section>
     <section class="pane" data-pane="stu" hidden>
       <h1 class="ph1">生徒</h1>
+    <div class="lsh-row" style="margin:4px 0 0"><button class="btn" onclick="document.getElementById('addlcard').scrollIntoView({behavior:'smooth'})">📅 授業を追加</button><button class="btn ghost" onclick="document.getElementById('addscard').scrollIntoView({behavior:'smooth'})">➕ 生徒を追加</button></div>
     <div class="card" style="margin-top:14px"><h3>👩‍🎓 生徒一覧</h3><div id="list"></div></div>
     <div class="grid" style="margin-top:14px">
-      <div class="card"><h3>➕ 生徒を追加・変更</h3>
+      <div class="card" id="addscard" style="scroll-margin-top:80px"><h3>➕ 生徒を追加・変更</h3>
         <label>ID（英数字。例: sara）</label><input id="f-sid" placeholder="sara">
         <label>名前（生徒に見える名前）</label><input id="f-name" placeholder="Sara">
         <label>ログインできるメール（保護者も。カンマで区切る）</label><input id="f-viewers" placeholder="sara@example.com, mom@example.com">
@@ -64,7 +65,7 @@
         <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin-bottom:12px"><input type="checkbox" id="f-rec" style="width:auto;margin-top:4px"> <span>🎬 録画OK（本人の同意あり。18歳未満は<b>保護者の同意</b>も）</span></label>
         <button class="btn" id="save">保存</button><div id="savemsg"></div>
       </div>
-      <div class="card"><h3>📅 授業を追加</h3>
+      <div class="card" id="addlcard" style="scroll-margin-top:80px"><h3>📅 授業を追加</h3>
         <label>生徒</label><select id="l-sid" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0 10px"></select>
         <label>日時（日本時間）</label><input id="l-start" type="datetime-local">
         <label>レッスンの種類（料金が自動で入ります）</label><select id="l-type" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);margin:4px 0 10px"></select>
