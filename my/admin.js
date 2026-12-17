@@ -334,7 +334,7 @@
           (q.wish || []).map(function (w, i) { return '<button class="btn small" data-ok="' + r[0] + '" data-w="' + i + '">' + esc(jst(w)) + ' にする</button>'; }).join(' ');
         return '<div class="lesson" style="grid-template-columns:1fr"><div><b>' + esc(who) + '</b> さん · ' + (q.type === 'cancel' ? '✖ キャンセル' : '🔄 日時変更') + '<div class="small">今の授業: ' + esc(jst(q.lessonStart)) + '（日本時間）' + (paidOf(q) ? ' · 💳 支払い済み' : ' · 未払い') + '</div>' +
           (q.note ? '<p style="margin:4px 0">💬 ' + esc(q.note) + '</p>' : '') + '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' + opts + ' <button class="btn ghost small" data-no="' + r[0] + '">今回はできない</button></div><span class="small" data-out="' + r[0] + '"></span></div></div>';
-      }).join('') + '<p class="small">⚠️ OK したら、Google カレンダーの予定も同じように直してください。</p>' : '<p class="empty">お願いはありません。</p>';
+      }).join('') + '<p class="small">📅 OK すると、Google カレンダーの予定も1分くらいで自動で直ります。</p>' : '<p class="empty">お願いはありません。</p>';
       R.forEach(function (r) {
         var q = r[1], out = document.querySelector('[data-out="' + r[0] + '"]');
         document.querySelectorAll('[data-ok="' + r[0] + '"]').forEach(function (b) {

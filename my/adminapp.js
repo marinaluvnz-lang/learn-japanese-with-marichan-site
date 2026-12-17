@@ -61,7 +61,7 @@
         '<div class="lcb"><button class="btn small" data-lsid="' + esc(x.sid) + '" data-lst="' + esc(x.l.start) + '">📋 詳しく</button><button class="btn ghost small" data-hchat="' + esc(x.sid) + '">💬 メッセージ</button></div></div>';
     }).join('') : '<p class="empty">予定はまだありません。</p>';
     $('hup').querySelectorAll('[data-lsid]').forEach(function (b) { b.onclick = function () { sheet(b.dataset.lsid, b.dataset.lst); }; });
-    $('hup').querySelectorAll('[data-hchat]').forEach(function (b) { b.onclick = function () { ADM.open(b.dataset.hchat); $('chatcard').scrollIntoView({ behavior: 'smooth' }); }; });
+    $('hup').querySelectorAll('[data-hchat]').forEach(function (b) { b.onclick = function () { tab('msg', true); sub('chat'); ADM.open(b.dataset.hchat); }; });
     tick();
   }
   function tick() {
@@ -209,7 +209,7 @@
       (l.paid ? '<li>支払い済み' + (l.paypalTx ? '（PayPal ' + esc(l.paypalTx) + '）' : '') + '</li>' : '<li>支払い待ち</li>') + (l.moved ? '<li>日時を変更しました（' + esc(l.moved) + '）</li>' : '') + (l.refunded ? '<li>返金しました</li>' : '') + '</ul></div></div><div class="small" id="lout" style="padding:0 16px 20px"></div>';
     var out = $('lout'); function fail(e) { out.textContent = 'できませんでした ' + (e.code || ''); }
     m.querySelector('[data-x]').onclick = function () { if (history.state && history.state.ls) history.back(); else closeSheet(); };
-    m.querySelector('[data-chat]').onclick = function () { closeSheet(); ADM.open(sid); $('chatcard').scrollIntoView(); };
+    m.querySelector('[data-chat]').onclick = function () { closeSheet(); tab('msg', true); sub('chat'); ADM.open(sid); }; // the chat lives in the Messages tab: show it first
     m.querySelector('[data-who]').onclick = function () { ADM.who(sid); };
     var b;
     if ((b = $('lpsend'))) b.onclick = function () {
