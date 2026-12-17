@@ -25,11 +25,22 @@
   <form id="mailform"><input type="email" id="email" placeholder="Your email" required autocomplete="username">
   <input type="password" id="pw" placeholder="Password" autocomplete="current-password" style="margin-top:8px">
   <button class="btn" style="width:100%" type="submit" id="pwgo">Log in</button>
-  <button class="btn ghost" style="width:100%;margin-top:8px" type="button" id="linkgo">First time or forgot password? Send me a login link ✉️</button></form>
+  <button class="btn ghost" style="width:100%;margin-top:8px" type="button" id="creatego">First time? Create my account ✨</button>
+  <p class="small" style="margin:8px 0 0">Use the <b>same email you booked with</b>. · <a href="#" id="forgot">Forgot password?</a></p></form>
   <div class="or">or</div>
   <button class="btn gbtn" id="google">Continue with Google</button>
   <div id="loginmsg"></div>
   <p class="small" style="margin-top:14px">Students under 18: please log in with a parent's email.<br>We never see your password.</p>
+</div></div>
+
+<div id="verify" hidden><div class="box">
+  <h2 style="margin:.4rem 0">📩 Check your email</h2>
+  <p>We sent a link to <b id="vmail"></b>.<br>Press the link in the email, then come back and press the button below.</p>
+  <p class="small">Can't find it? Look in your <b>spam folder</b>.</p>
+  <button class="btn" style="width:100%" id="verdone">I pressed the link ✅</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" id="verresend">Send the email again</button>
+  <p class="small" style="margin-top:12px"><a href="#" id="verout">Use a different email</a></p>
+  <div id="vmsg"></div>
 </div></div>
 
 <div id="setpw" hidden><div class="box">
@@ -154,10 +165,10 @@
   <button data-b="chat"><span>💬</span>Messages<em class="bb" id="bmsg"></em></button>
   <button data-b="me"><span>👤</span>Me</button>
 </nav>
-<script src="fb.js?v=3"></script>
+<script src="fb.js?v=4"></script>
 <script src="chat.js?v=7"></script>
 <script src="profile.js?v=4"></script>
 <script src="studentapp.js?v=2" defer></script>
-<script src="portal.js?v=20"></script>
+<script src="portal.js?v=21"></script>
 </body>
 </html>

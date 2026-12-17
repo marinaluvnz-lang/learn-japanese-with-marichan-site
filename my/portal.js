@@ -2,31 +2,50 @@
   var F = window.FB, $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safeUrl(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }
-  function show(id) { ['loading', 'login', 'setpw', 'none', 'app'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function show(id) { ['loading', 'login', 'verify', 'setpw', 'none', 'app'].forEach(function (x) { $(x).hidden = x !== id; }); }
   function msg(el, text, err) { $(el).innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : ''; }
   var JST = { timeZone: 'Asia/Tokyo' };
 
   // ---------- login ----------
   var here = location.origin + location.pathname;
-  function sendLink() {
-    var em = $('email').value.trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(em)) { msg('loginmsg', 'Please type your email first.', true); return; }
-    F.sendSignInLinkToEmail(F.auth, em, { url: here + '?e=' + encodeURIComponent(em), handleCodeInApp: true }).then(function () {
-      localStorage.setItem('mjEmail', em);
-      msg('loginmsg', 'Check your email ✉️ We sent a login link to ' + em + '. (Look in spam too.)');
-    }).catch(function (e) { msg('loginmsg', 'Sorry, could not send the link. ' + (e.code || ''), true); });
-  }
-  $('linkgo').onclick = sendLink;
+  // First time: make an account with email + password, then confirm the email (free plan: plenty of these emails;
+  // email "login links" are limited to 5 a day, so we don't use them any more).
+  function mail() { var em = $('email').value.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(em)) { msg('loginmsg', 'Please type your email first.', true); return ''; } return em; }
+  $('creatego').onclick = function () {
+    var em = mail(), pw = $('pw').value; if (!em) return;
+    if (pw.length < 6) { msg('loginmsg', 'Please choose a password (6 or more characters) in the Password box, then press this button again.', true); $('pw').focus(); return; }
+    F.createUserWithEmailAndPassword(F.auth, em, pw).then(function (c) { return F.sendEmailVerification(c.user, { url: here }); })
+      .catch(function (e) {
+        msg('loginmsg', e.code === 'auth/email-already-in-use' ? 'You already have an account with this email 🙂 Press "Log in". Forgot your password? Press "Forgot password?".' :
+          e.code === 'auth/weak-password' ? 'Please use 6 or more characters.' : 'Could not create the account. (' + (e.code || '') + ')', true);
+      });
+  };
+  $('forgot').onclick = function (e) {
+    e.preventDefault(); var em = mail(); if (!em) return;
+    F.sendPasswordResetEmail(F.auth, em, { url: here }).then(function () { msg('loginmsg', 'Check your email ✉️ We sent a link to make a new password (look in spam too).'); })
+      .catch(function (e) { msg('loginmsg', 'Could not send the email. (' + (e.code || '') + ')', true); });
+  };
   $('mailform').onsubmit = function (e) {
     e.preventDefault();
     var em = $('email').value.trim().toLowerCase(), pw = $('pw').value;
     if (LINK) { finishLink(em); return; }
-    if (!pw) { sendLink(); return; }
+    if (!pw) { msg('loginmsg', 'Please type your password. First time? Type a new one and press "Create my account".', true); return; }
     F.signInWithEmailAndPassword(F.auth, em, pw).catch(function (e) {
-      msg('loginmsg', /invalid|wrong|not-found|credential/.test(e.code || '') ? 'Email or password is not right. First time, or forgot it? Press "Send me a login link".' :
-        'Could not log in. (' + (e.code || '') + ') Please use "Send me a login link".', true);
+      msg('loginmsg', /invalid|wrong|not-found|credential/.test(e.code || '') ? 'Email or password is not right. First time? Press "Create my account". Forgot it? Press "Forgot password?".' :
+        'Could not log in. (' + (e.code || '') + ')', true);
     });
   };
+  function verifyScreen(user) {
+    show('verify'); $('vmail').textContent = user.email || '';
+    $('verdone').onclick = function () {
+      user.reload().then(function () { return user.getIdToken(true); }).then(function () {
+        if (F.auth.currentUser && F.auth.currentUser.emailVerified) location.reload();
+        else msg('vmsg', 'Not confirmed yet. Please press the link in the email first.', true);
+      });
+    };
+    $('verresend').onclick = function () { F.sendEmailVerification(user, { url: here }).then(function () { msg('vmsg', 'Sent again ✉️'); }).catch(function (e) { msg('vmsg', 'Please wait a little and try again. (' + (e.code || '') + ')', true); }); };
+    $('verout').onclick = function (e) { e.preventDefault(); F.signOut(F.auth); };
+  }
   $('google').onclick = function () {
     F.signInWithPopup(F.auth, new F.GoogleAuthProvider()).catch(function (e) {
       if (e.code !== 'auth/popup-closed-by-user') msg('loginmsg', 'Google login did not work. ' + (e.code || ''), true);
@@ -76,6 +95,7 @@
   F.onAuthStateChanged(F.auth, function (user) {
     if (!user) { show('login'); $('me').hidden = true; return; }
     if (sessionStorage.getItem('mjNeedPw')) { askPw(user); return; }
+    if (!user.emailVerified) { verifyScreen(user); return; }
     $('me').hidden = false;
     var email = (user.email || '').toLowerCase();
     var sid;
