@@ -58,8 +58,9 @@
       return '<div class="lc"><div class="lct">' + esc(when(x.t)) + '</div><div class="lcn">' + esc(x.l.title || 'Japanese lesson') + '</div>' +
         '<div class="lcs">' + face(x.s) + '<b>' + esc(x.s.name || x.sid) + '</b></div>' +
         '<div class="lcp ' + (x.l.paid ? 'ok' : 'no') + '">' + (x.l.paid ? '✅ 支払い済み' : '⏳ 未払い') + (+x.l.price > 0 ? ' · $' + (+x.l.price) : '') + '</div>' +
-        '<button class="btn ghost small" data-hchat="' + esc(x.sid) + '">💬 メッセージ</button></div>';
+        '<div class="lcb"><button class="btn small" data-lsid="' + esc(x.sid) + '" data-lst="' + esc(x.l.start) + '">📋 詳しく</button><button class="btn ghost small" data-hchat="' + esc(x.sid) + '">💬 メッセージ</button></div></div>';
     }).join('') : '<p class="empty">予定はまだありません。</p>';
+    $('hup').querySelectorAll('[data-lsid]').forEach(function (b) { b.onclick = function () { sheet(b.dataset.lsid, b.dataset.lst); }; });
     $('hup').querySelectorAll('[data-hchat]').forEach(function (b) { b.onclick = function () { ADM.open(b.dataset.hchat); $('chatcard').scrollIntoView({ behavior: 'smooth' }); }; });
     tick();
   }
@@ -127,14 +128,116 @@
       ((HOURS && HOURS[dk]) || []).forEach(function (sl) { var a = mins(sl[0]) - H0 * 60, b = (sl[1] === '24:00' ? 1440 : mins(sl[1])) - H0 * 60; g += '<div class="cfree" style="top:' + a * PX / 60 + 'px;height:' + (b - a) * PX / 60 + 'px">予約可能</div>'; });
       L.filter(function (x) { return dkey(new Date(x.t)) === dk; }).forEach(function (x) {
         var hm = new Date(x.t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' }), a = mins(hm) - H0 * 60, len = +x.l.mins || 60;
-        g += '<button class="clsn' + (x.l.paid ? '' : ' unpaid') + '" data-csid="' + esc(x.sid) + '" style="top:' + Math.max(0, a) * PX / 60 + 'px;height:' + Math.max(len * PX / 60 - 2, 26) + 'px" title="' + esc(hm + ' ' + (x.l.title || '')) + '">' + face(x.s) + '<span>' + esc(x.s.name || x.sid) + '</span>' + (x.l.paid ? '' : '<small>未払い</small>') + '</button>';
+        g += '<button class="clsn' + (x.l.paid ? '' : ' unpaid') + '" data-csid="' + esc(x.sid) + '" data-cst="' + esc(x.l.start) + '" style="top:' + Math.max(0, a) * PX / 60 + 'px;height:' + Math.max(len * PX / 60 - 2, 26) + 'px" title="' + esc(hm + ' ' + (x.l.title || '')) + '">' + face(x.s) + '<span>' + esc(x.s.name || x.sid) + '</span>' + (x.l.paid ? '' : '<small>未払い</small>') + '</button>';
       });
       if (dk === dkey(today)) { var nm = mins(new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' })) - H0 * 60; if (nm > 0) g += '<div class="cnow" style="top:' + nm * PX / 60 + 'px"></div>'; }
       g += '</div>';
     });
     $('calbox').innerHTML = g + '</div></div>';
-    $('calbox').querySelectorAll('[data-csid]').forEach(function (b) { b.onclick = function () { ADM.open(b.dataset.csid); $('chatcard').scrollIntoView({ behavior: 'smooth' }); }; });
+    $('calbox').querySelectorAll('[data-csid]').forEach(function (b) { b.onclick = function () { sheet(b.dataset.csid, b.dataset.cst); }; });
     $('calbox').querySelector('.cweek').scrollTop = PX;
+  }
+  // ---------- 📋 one lesson (like italki): time, PayPal link while unpaid → Zoom button once paid, change the time ----------
+  var SH = null;
+  function sameT(a, b) { return new Date(a).getTime() === new Date(b).getTime(); }
+  function jstParts(t) { return new Date(t + 9 * 36e5).toISOString(); }
+  function hm(t) { return new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' }); }
+  function enDay(t) { return new Date(t).toLocaleDateString('en-GB', { timeZone: 'Asia/Tokyo', weekday: 'short', day: 'numeric', month: 'short' }); }
+  function payUrl(sid, s, l) { // same link as the student's own Pay button (the "ref" lets the payment match this lesson)
+    var t = new Date(l.start).getTime(), j = jstParts(t), ref = 'ref ' + sid + '-' + j.slice(0, 4) + j.slice(5, 7) + j.slice(8, 10) + j.slice(11, 13) + j.slice(14, 16);
+    var q = { cmd: '_xclick', business: 'marinaluvnz@gmail.com', item_name: 'Japanese lesson - ' + (s.name || sid) + ' - ' + enDay(t) + ' ' + hm(t) + ' JST - ' + ref,
+      currency_code: 'USD', amount: String(+l.price), no_shipping: '1', no_note: '0', 'return': location.origin + '/my/?paid=1', cancel_return: location.origin + '/my/' };
+    return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+  }
+  function safe(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }
+  function tell(sid, text) { // a message from Marichan in this student's chat (only when she presses the button)
+    var F = window.FB;
+    return F.addDoc(F.collection(F.db, 'chats', sid, 'msgs'), { from: 't', email: $('mename').textContent, text: text, at: F.serverTimestamp() })
+      .then(function () { return F.setDoc(F.doc(F.db, 'chats', sid), { lastText: text.slice(0, 200), lastAt: F.serverTimestamp(), lastFrom: 't', unreadT: false, unreadS: true }, { merge: true }); });
+  }
+  function saveL(sid, fn) {
+    var F = window.FB, s = ADM.stu()[sid], L = (s.lessons || []).slice(), i = L.findIndex(function (l) { return sameT(l.start, SH.st); });
+    if (i < 0) return Promise.reject({ code: 'その授業が見つかりません' });
+    L[i] = fn(Object.assign({}, L[i]));
+    return F.setDoc(F.doc(F.db, 'students', sid), { lessons: L, updated: new Date().toISOString() }, { merge: true }).then(function () { s.lessons = L; SH.st = L[i].start; return L[i]; });
+  }
+  function sheet(sid, st) {
+    SH = { sid: sid, st: st };
+    var m = $('lsheet');
+    if (!m) { m = document.createElement('div'); m.id = 'lsheet'; m.className = 'lsheet'; document.body.appendChild(m); }
+    if (history.pushState && !(history.state && history.state.ls)) history.pushState({ ls: 1 }, '');
+    m.hidden = false; document.body.classList.add('chat-open'); drawSheet();
+  }
+  function closeSheet() { var m = $('lsheet'); if (m) m.hidden = true; SH = null; document.body.classList.remove('chat-open'); }
+  addEventListener('popstate', function () { if (SH) closeSheet(); });
+  function drawSheet(note) {
+    var m = $('lsheet'), S = ADM.stu(), s = S[SH.sid], sid = SH.sid;
+    var l = s && (s.lessons || []).filter(function (x) { return sameT(x.start, SH.st); })[0];
+    if (!l) { m.innerHTML = '<div class="lsh-top"><button class="chat-back" data-x>‹</button></div><p class="empty">この授業は見つかりません（消えたか、日時が変わったかも）。</p>'; m.querySelector('[data-x]').onclick = function () { history.back(); }; return; }
+    var t = new Date(l.start).getTime(), end = t + (+l.mins || 60) * 6e4, now = Date.now(), zoom = safe(s.zoom);
+    var st = l.refunded ? ['返金済み', 'gray'] : now > end ? ['終了', 'gray'] : now >= t ? ['授業中', 'live'] : !l.paid ? ['未払い', 'warn'] : ['予定', 'ok'];
+    var date = new Date(t).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+    var main;
+    if (l.paid || l.refunded) {
+      main = '<p class="lsh-p">' + (l.paid ? '✅ 支払い済み' + (+l.price > 0 ? '（USD ' + (+l.price) + '）' : '') + '。生徒のページには Zoom ボタンが出ています。' : '') + '</p>' +
+        (zoom ? '<a class="btn lbig" href="' + esc(zoom) + '" target="_blank" rel="noopener">🎥 Zoom に入る</a>'
+          : '<div class="lsh-z"><p class="lsh-p">⚠️ この生徒の Zoom リンクがまだありません。入れると生徒のページに Zoom ボタンが出ます。</p><input id="lzoom" placeholder="https://zoom.us/j/..."><button class="btn" id="lzsave">Zoom リンクを保存</button></div>');
+    } else {
+      main = '<p class="lsh-p">💳 まだ支払いがありません。PayPal で支払いがあると、<b>自動で Zoom ボタンに変わります</b>（生徒のページ）。</p>' +
+        (+l.price > 0 ? '<button class="btn lbig pp" id="lpsend">💬 PayPal の支払いリンクを生徒に送る（USD ' + (+l.price) + '）</button>' +
+          '<div class="lsh-row"><button class="btn ghost small" id="lpcopy">🔗 リンクをコピー</button><a class="btn ghost small" href="' + esc(payUrl(sid, s, l)) + '" target="_blank" rel="noopener">👀 リンクを開いて確認</a><button class="btn ghost small" id="lpaid">✅ 支払い済みにする</button></div>'
+          : '<p class="lsh-p">料金が入っていません（「生徒」タブの授業の編集で入れられます）。</p><div class="lsh-row"><button class="btn ghost small" id="lpaid">✅ 支払い済み（無料）にする</button></div>');
+    }
+    var cal = 'https://calendar.google.com/calendar/r/day/' + jstParts(t).slice(0, 10).replace(/-/g, '/');
+    var loc = jstParts(t).slice(0, 16);
+    m.innerHTML = '<div class="lsh-top"><button class="chat-back" data-x aria-label="もどる">‹</button><span class="lbadge ' + st[1] + '">' + st[0] + '</span><span style="width:40px"></span></div>' +
+      '<div class="lsh-b"><div class="lsh-sec"><p class="ldate">' + esc(date) + '</p><div class="ltime"><b>' + hm(t) + '</b><i></i><b>' + hm(end) + '</b></div><p class="small" style="text-align:center;margin:0 0 14px">日本時間</p>' +
+      (note ? '<div class="msg">' + note + '</div>' : '') + main +
+      (now < t ? '<button class="btn lbig ghost" id="lmove">📅 日時を変更する</button>' +
+        '<div id="lmovebox" hidden class="lsh-z"><label>新しい日時（日本時間）</label><input type="datetime-local" id="lnew" value="' + loc + '">' +
+        '<label style="display:flex;gap:8px;align-items:center;margin:6px 0 10px"><input type="checkbox" id="ltell" checked style="width:auto;margin:0"> 💬 生徒にメッセージで知らせる</label>' +
+        '<button class="btn" id="lmsave">この日時にする</button> <a class="small" href="' + cal + '" target="_blank" rel="noopener">Google カレンダーを開く</a>' +
+        '<p class="small">⚠️ 予約の空き時間がずれないように、Google カレンダーの予定も同じ時間に動かしてください。</p></div>' : '') +
+      '</div><div class="lsh-sec lsh-who"><button class="lsh-wb" data-who>' + face(s) + '<span><b>' + esc(s.name || sid) + '</b><small>' + esc(window.MProfile ? MProfile.line(s) : '') + '</small></span></button><button class="btn ghost small" data-chat>メッセージ</button></div>' +
+      '<div class="lsh-sec"><b>' + esc(l.title || 'Japanese lesson') + '</b><div class="small">日本語 - ' + (+l.mins || 60) + ' 分' + (+l.price > 0 ? ' · USD ' + (+l.price) : '') + '</div></div>' +
+      '<div class="lsh-sec"><b>記録</b><ul class="lsh-log">' + (l.booked ? '<li>ホームページから予約されました</li>' : '<li>管理ページで追加しました</li>') +
+      (l.paid ? '<li>支払い済み' + (l.paypalTx ? '（PayPal ' + esc(l.paypalTx) + '）' : '') + '</li>' : '<li>支払い待ち</li>') + (l.moved ? '<li>日時を変更しました（' + esc(l.moved) + '）</li>' : '') + (l.refunded ? '<li>返金しました</li>' : '') + '</ul></div></div><div class="small" id="lout" style="padding:0 16px 20px"></div>';
+    var out = $('lout'); function fail(e) { out.textContent = 'できませんでした ' + (e.code || ''); }
+    m.querySelector('[data-x]').onclick = function () { if (history.state && history.state.ls) history.back(); else closeSheet(); };
+    m.querySelector('[data-chat]').onclick = function () { closeSheet(); ADM.open(sid); $('chatcard').scrollIntoView(); };
+    m.querySelector('[data-who]').onclick = function () { ADM.who(sid); };
+    var b;
+    if ((b = $('lpsend'))) b.onclick = function () {
+      b.disabled = true;
+      tell(sid, '💳 Payment link for your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) — USD ' + (+l.price) + ':\n' + payUrl(sid, s, l) +
+        '\n\nAfter you pay, the Zoom button will appear on your student page: https://learn-japanese-with-marichan.com/my/ 🌸')
+        .then(function () { drawSheet('💬 支払いリンクを送りました ✅'); }).catch(function (e) { b.disabled = false; fail(e); });
+    };
+    if ((b = $('lpcopy'))) b.onclick = function () { navigator.clipboard.writeText(payUrl(sid, s, l)).then(function () { out.textContent = 'コピーしました ✅'; }, function () { prompt('コピーしてね', payUrl(sid, s, l)); }); };
+    if ((b = $('lpaid'))) b.onclick = function () {
+      if (!confirm('PayPal 以外で受け取った・無料、などで「支払い済み」にしますか？\n（PayPal で払われたら、ふつうは自動で変わります）')) return;
+      saveL(sid, function (x) { x.paid = true; x.paidBy = 'hand'; return x; }).then(function () { drawSheet('✅ 支払い済みにしました。生徒のページに Zoom ボタンが出ます。'); ADM.reload(); }).catch(fail);
+    };
+    if ((b = $('lzsave'))) b.onclick = function () {
+      var u = safe($('lzoom').value.trim()); if (!u) { out.textContent = 'https:// で始まる Zoom リンクを入れてね'; return; }
+      window.FB.updateDoc(window.FB.doc(window.FB.db, 'students', sid), { zoom: u }).then(function () { s.zoom = u; drawSheet('🎥 Zoom リンクを保存しました ✅'); }).catch(fail);
+    };
+    if ((b = $('lmove'))) b.onclick = function () { $('lmovebox').hidden = !$('lmovebox').hidden; };
+    if ((b = $('lmsave'))) b.onclick = function () {
+      var v = $('lnew').value; if (!v) return;
+      var nt = new Date(v + ':00+09:00').getTime();
+      if (!nt || nt < Date.now()) { out.textContent = '未来の日時を選んでね'; return; }
+      if (nt === t) { out.textContent = '同じ日時です'; return; }
+      var conflict = lessonsAll().some(function (x) { return !(x.sid === sid && sameT(x.l.start, l.start)) && nt < x.t + (+x.l.mins || 60) * 6e4 && x.t < nt + (+l.mins || 60) * 6e4; });
+      if (conflict && !confirm('その時間は、ほかの授業と重なっています。それでも変えますか？')) return;
+      var tellIt = $('ltell').checked, ne = nt + (+l.mins || 60) * 6e4;
+      b.disabled = true;
+      // moved here, so it no longer follows the old calendar booking (the hourly sync would otherwise remove it)
+      saveL(sid, function (x) { x.start = new Date(nt).toISOString(); x.moved = hm(t) + ' ' + jstParts(t).slice(5, 10).replace('-', '/') + ' → ' + hm(nt) + ' ' + jstParts(nt).slice(5, 10).replace('-', '/'); delete x.ev; return x; })
+        .then(function () { return tellIt ? tell(sid, '📅 Your lesson has moved to ' + enDay(nt) + ', ' + hm(nt) + '–' + hm(ne) + ' (Japan time). Your student page shows it in your own time: https://learn-japanese-with-marichan.com/my/ 🌸') : null; })
+        .then(function () { drawSheet('📅 日時を変えました ✅' + (tellIt ? '（生徒に知らせました）' : '') + '<br>Google カレンダーの予定も動かしてね → <a href="' + cal + '" target="_blank" rel="noopener">開く</a>'); ADM.reload(); })
+        .catch(function (e) { b.disabled = false; fail(e); });
+    };
   }
   window.addEventListener('adm-update', function (e) { acts = e.detail.acts || 0; home(); badges(); if (!document.querySelector('[data-pane=cal]').hidden) cal(); });
   setInterval(badges, 3000);

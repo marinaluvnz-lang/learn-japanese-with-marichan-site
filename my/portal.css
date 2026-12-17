@@ -213,3 +213,24 @@ body.chat-open{overflow:hidden}body.chat-open .btabs{display:none!important}
 .inbox .who small.wtm{flex:none;max-width:none;font-size:.8rem}.inbox .who small.wpv{flex:1;max-width:none;font-size:.92rem}
 .inbox .who .new b{font-weight:800}.inbox .who .new small.wpv{color:var(--ink)}.wdot{flex:none;width:10px;height:10px;border-radius:50%;background:#e5484d}
 #cpane:not(.chatfull){display:none}
+
+/* 📋 lesson sheet (italki style) */
+.lsheet{position:fixed;inset:0;z-index:45;background:#f4f1f6;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lsheet[hidden]{display:none}
+@media (min-width:900px){.lsheet{left:50%;right:auto;width:600px;transform:translateX(-50%);box-shadow:0 0 40px rgba(0,0,0,.18)}}
+.lsh-top{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));position:sticky;top:0;z-index:2}
+.lbadge{border-radius:999px;padding:5px 14px;font-size:.9rem;font-weight:700}.lbadge.ok{background:#e3f6f6;color:#0f9aa4}.lbadge.warn{background:#fff1dc;color:#c27400}.lbadge.live{background:#ffe3e3;color:#d33}.lbadge.gray{background:#eee;color:#777}
+.lsh-b{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.lsh-sec{background:#fff;padding:16px 18px;margin-bottom:10px}
+.ldate{margin:0 0 6px;font-size:1.05rem}.ltime{display:flex;align-items:center;justify-content:space-around;margin:4px 0}.ltime b{font-size:2.6rem;font-weight:800;letter-spacing:-.02em}.ltime i{width:40px;height:2px;background:#ccc}
+.lsh-p{margin:6px 0 12px;line-height:1.6}
+.lbig{display:block;width:100%;text-align:center;padding:14px;font-size:1.02rem;margin:0 0 10px;box-sizing:border-box;text-decoration:none}
+.lbig.pp{background:#0070ba;border-color:#0070ba;color:#fff}
+.lsh-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.lsh-z{background:#fffafc;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.lsh-who{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lsh-wb{display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}.lsh-wb .cav{width:48px;height:48px;flex:none}
+.lsh-wb span{display:flex;flex-direction:column;min-width:0}.lsh-wb small{color:var(--mute)}
+.lsh-log{margin:8px 0 0;padding-left:20px;color:var(--mute);line-height:1.8}
+.lcb{display:flex;gap:6px;flex-wrap:wrap}
+.lsh-who .btn{white-space:nowrap;flex:none}

@@ -51,7 +51,7 @@
 
   // 💬 inbox like italki: students on the left (newest message first), the conversation on the right
   var CH = {}, openSid = '', openChat = null, inboxOn = false;
-  window.ADM = { stu: function () { return STU; }, ch: function () { return CH; }, open: function (sid) { openConvo(sid); } };
+  window.ADM = { stu: function () { return STU; }, ch: function () { return CH; }, open: function (sid) { openConvo(sid); }, reload: function () { load(); }, who: function (sid) { whoModal(sid); } };
   function inbox() {
     drawWho();
     if (inboxOn) return; inboxOn = true;
@@ -325,7 +325,7 @@
             if (i < 0) { out.textContent = 'その授業が見つかりません（もう消えているかも）'; return; }
             var refund = q.type === 'cancel' && L[i].paid, gone = L[i];
             var done = q.type === 'cancel' ? 'キャンセルしました' + (refund ? (AUTO_REFUND ? '。💸 1時間以内に PayPal から自動で返金します' : '。💸 下の「返金」から PayPal で返金してください') : '') : '日時を変えました';
-            if (q.type === 'cancel') L.splice(i, 1); else L[i] = Object.assign({}, L[i], { start: q.wish[+b.dataset.w] });
+            if (q.type === 'cancel') L.splice(i, 1); else { L[i] = Object.assign({}, L[i], { start: q.wish[+b.dataset.w] }); delete L[i].ev; }
             F.setDoc(F.doc(F.db, 'students', q.sid), { lessons: L, updated: new Date().toISOString() }, { merge: true })
               .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { status: 'done', decided: q.type === 'cancel' ? 'cancel' : q.wish[+b.dataset.w] }); })
               .then(function () { return F.updateDoc(F.doc(F.db, 'requests', r[0]), { refund: refund ? (AUTO_REFUND ? 'todo' : 'manual') : 'none', tx: (gone && gone.paypalTx) || '', amount: (gone && gone.price) || 0 }); })
