@@ -187,6 +187,7 @@
           : '<div class="lsh-z"><p class="lsh-p">⚠️ この生徒の Zoom リンクがまだありません。入れると生徒のページに Zoom ボタンが出ます。</p><input id="lzoom" placeholder="https://zoom.us/j/..."><button class="btn" id="lzsave">Zoom リンクを保存</button></div>');
     } else {
       main = '<p class="lsh-p">💳 まだ支払いがありません。PayPal で払われると、<b>すぐに自動で「支払い済み」になり、生徒のページが Zoom ボタンに変わります</b>。</p>' +
+        (l.booked && +l.price > 0 ? '<p class="lsh-p">⏰ 支払いしめきり：' + esc(new Date(l.payDue ? new Date(l.payDue).getTime() : t - 864e5).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' })) + '（48時間前にお知らせ → 過ぎても未払いなら自動でキャンセル）</p>' : '') +
         (+l.price > 0 ? '<button class="btn lbig pp" id="lpsend">💬 PayPal の支払いリンクを生徒に送る（USD ' + (+l.price) + '）</button>' : '<p class="lsh-p">料金が入っていません（「生徒」タブの授業の編集で入れられます）。</p>');
     }
     var cal = 'https://calendar.google.com/calendar/r/day/' + jstParts(t).slice(0, 10).replace(/-/g, '/');

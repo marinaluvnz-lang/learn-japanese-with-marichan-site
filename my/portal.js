@@ -207,6 +207,14 @@
 
   // ---------- page ----------
   function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
+  // ⏰ payment deadline (website bookings): pay 24 hours before, or the lesson is cancelled automatically
+  function dueNote(l) {
+    if (l.paid || !l.booked || !(+l.price > 0)) return '';
+    var due = l.payDue ? new Date(l.payDue) : new Date(new Date(l.start).getTime() - 864e5);
+    if (isNaN(due)) return '';
+    return ' <br>⏰ Please pay by <b>' + esc(due.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</b> (your time) — after that, the lesson is cancelled automatically.';
+  }
+
   // ⏰ live countdown to the next lesson (like italki): 4d 03h 12m 05s → "Happening now"
   function tick(st, en) {
     clearInterval(window.mjTick);
@@ -247,7 +255,7 @@
       var end = new Date(n.d.getTime() + (n.mins || 60) * 6e4), g = function (x) { return x.toISOString().replace(/[-:]|\.\d+/g, ''); };
       var cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Japanese lesson with Marichan') + '&dates=' + g(n.d) + '/' + g(end) + (zoom ? '&details=' + encodeURIComponent(zoom) : '');
       $('nextcard').innerHTML = '<p class="count">📅 Next lesson</p><div class="cdown" id="cdown"><span class="cd-l">Starts in</span><span class="cd-n" data-noi18n></span></div><div class="when">' + esc(t) + '</div><p class="count">Your time: ' + esc(loc) + '</p><p class="count">' + esc((n.title || 'Japanese lesson').replace(/\s*\(\d+ min\)$/, '')) + ' · ' + (n.mins || 60) + ' min</p>' +
-        (n.paid ? (zoom ? '<a class="btn small" href="' + esc(zoom) + '" target="_blank" rel="noopener">Join on Zoom</a> ' : '<p class="count">✅ Paid — your Zoom link will appear here.</p>') : '<p class="count" style="background:rgba(255,255,255,.2);border-radius:12px;padding:8px 12px">💳 <b>Not paid yet</b> — your Zoom link appears after payment.</p>' + payBtn(n, name, true) + ' ') +
+        (n.paid ? (zoom ? '<a class="btn small" href="' + esc(zoom) + '" target="_blank" rel="noopener">Join on Zoom</a> ' : '<p class="count">✅ Paid — your Zoom link will appear here.</p>') : '<p class="count" style="background:rgba(255,255,255,.2);border-radius:12px;padding:8px 12px">💳 <b>Not paid yet</b> — your Zoom link appears after payment.' + dueNote(n) + '</p>' + payBtn(n, name, true) + ' ') +
         '<a class="btn small" style="background:transparent;color:#fff;border:2px solid #fff" href="' + esc(cal) + '" target="_blank" rel="noopener">Add to my calendar</a>';
       tick(n.d.getTime(), end.getTime());
     } else {
@@ -275,7 +283,7 @@
     function drawUp() {
       $('upcoming').innerHTML = up.length ? up.map(function (l, k) {
         var r = RQ[l.start], late = (l.d - new Date()) < 864e5, right;
-        var pay = l.paid ? '<span class="done">paid ✓</span>' : '<span class="done todo">not paid yet</span> ' + payBtn(l, name);
+        var pay = l.paid ? '<span class="done">paid ✓</span>' : '<span class="done todo">not paid yet</span> ' + payBtn(l, name) + (dueNote(l) ? '<div class="small">' + dueNote(l) + '</div>' : '');
         if (r) right = '<span class="pend">' + (r.type === 'cancel' ? 'cancel requested ⏳' : 'change requested ⏳') + '</span>';
         else right = '<div class="rqbtns"><button class="btn ghost small" data-rq="reschedule" data-k="' + k + '">🔄 Change time</button><button class="btn ghost small" data-rq="cancel" data-k="' + k + '">✖ Cancel</button></div>';
         return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + ' · ' + (l.mins || 60) + ' min</b><div class="small">' + esc(l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST))) + ' JST · your time ' + esc(l.d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })) + '</div><div style="margin-top:6px">' + pay + '</div></div>' + right + '</div>';
