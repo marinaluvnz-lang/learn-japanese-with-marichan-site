@@ -105,7 +105,11 @@
       return F.getDoc(F.doc(F.db, 'students', sid));
     }).then(function (s) {
       if (!s.exists()) throw { code: 'none' };
-      render(s.data(), email, sid); livePay(sid, s.data());
+      var sd = s.data();
+      // 🌐 language: saved in the student's own record (so Marichan's messages can be in their language too)
+      window.MJLangSave = function (v) { return F.updateDoc(F.doc(F.db, 'students', sid), { lang: v }).catch(function () {}); };
+      if (window.MJLang) { if (sd.lang) MJLang.fromAccount(sd.lang); else if (MJLang.get() === 'es') MJLangSave('es'); }
+      render(sd, email, sid); livePay(sid, sd);
     }).catch(function (e) {
       $('noneemail').textContent = email; $('mename').textContent = email; show('none');
       if (e && e.code && e.code !== 'none') console.warn(e);

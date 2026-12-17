@@ -142,6 +142,8 @@
   function sameT(a, b) { return new Date(a).getTime() === new Date(b).getTime(); }
   function jstParts(t) { return new Date(t + 9 * 36e5).toISOString(); }
   function hm(t) { return new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' }); }
+  function es(s) { return !!(s && s.lang === 'es'); } // student chose Español in their app
+  function esDay(t) { return new Date(t).toLocaleDateString('es-ES', { timeZone: 'Asia/Tokyo', weekday: 'short', day: 'numeric', month: 'short' }); }
   function enDay(t) { return new Date(t).toLocaleDateString('en-GB', { timeZone: 'Asia/Tokyo', weekday: 'short', day: 'numeric', month: 'short' }); }
   function payUrl(sid, s, l) { // same link as the student's own Pay button (the "ref" lets the payment match this lesson)
     var t = new Date(l.start).getTime(), j = jstParts(t), ref = 'ref ' + sid + '-' + j.slice(0, 4) + j.slice(5, 7) + j.slice(8, 10) + j.slice(11, 13) + j.slice(14, 16);
@@ -212,7 +214,9 @@
     var b;
     if ((b = $('lpsend'))) b.onclick = function () {
       b.disabled = true;
-      tell(sid, '💳 Payment link for your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) — USD ' + (+l.price) + ':\n' + payUrl(sid, s, l) +
+      tell(sid, es(s) ? '💳 Enlace de pago para tu clase del ' + esDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (hora de Japón) — USD ' + (+l.price) + ':\n' + payUrl(sid, s, l) +
+        '\n\nDespués de pagar, el botón de Zoom aparecerá en tu página: https://learn-japanese-with-marichan.com/my/ 🌸'
+        : '💳 Payment link for your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) — USD ' + (+l.price) + ':\n' + payUrl(sid, s, l) +
         '\n\nAfter you pay, the Zoom button will appear on your student page: https://learn-japanese-with-marichan.com/my/ 🌸')
         .then(function () { drawSheet('💬 支払いリンクを送りました ✅'); }).catch(function (e) { b.disabled = false; fail(e); });
     };
@@ -231,7 +235,7 @@
         status: 'done', decided: 'teacher', refund: 'todo', tx: l.paypalTx || '', amount: +l.price || 0, createdAt: F.serverTimestamp() }) : Promise.resolve())
         .then(function () { return F.setDoc(F.doc(F.db, 'students', sid), { lessons: L, updated: new Date().toISOString() }, { merge: true }); })
         .then(function () { s.lessons = L; })
-        .then(function () { return tellIt ? tell(sid, '✖ Your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) has been cancelled.' + (paid ? ' Your payment will be refunded to your PayPal within about an hour (minus PayPal\'s processing fee).' : '') + ' Feel free to book another time anytime: https://learn-japanese-with-marichan.com/#book 🌸') : null; })
+        .then(function () { return tellIt ? tell(sid, es(ADM.stu()[sid]) ? '✖ Tu clase del ' + esDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (hora de Japón) ha sido cancelada.' + (paid ? ' Tu pago se reembolsará a tu PayPal en aproximadamente una hora (menos la comisión de PayPal).' : '') + ' Puedes reservar otro horario cuando quieras: https://learn-japanese-with-marichan.com/es/#book 🌸' : '✖ Your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) has been cancelled.' + (paid ? ' Your payment will be refunded to your PayPal within about an hour (minus PayPal\'s processing fee).' : '') + ' Feel free to book another time anytime: https://learn-japanese-with-marichan.com/#book 🌸') : null; })
         .then(function () {
           ADM.reload();
           m.querySelector('.lsh-b').innerHTML = '<div class="lsh-sec"><p class="ldate">' + esc(date) + ' ' + hm(t) + '–' + hm(end) + '</p><div class="msg">✖ キャンセルしました' + (paid ? '。💸 1時間以内に自動で返金します（「メッセージ → 通知」の返金で確認できます）' : '') + (tellIt ? '。生徒に知らせました' : '') + '。</div>' +
@@ -252,7 +256,7 @@
       b.disabled = true;
       // moved here, so it no longer follows the old calendar booking (the hourly sync would otherwise remove it)
       saveL(sid, function (x) { x.start = new Date(nt).toISOString(); x.moved = hm(t) + ' ' + jstParts(t).slice(5, 10).replace('-', '/') + ' → ' + hm(nt) + ' ' + jstParts(nt).slice(5, 10).replace('-', '/'); delete x.ev; return x; })
-        .then(function () { return tellIt ? tell(sid, '📅 Your lesson has moved to ' + enDay(nt) + ', ' + hm(nt) + '–' + hm(ne) + ' (Japan time). Your student page shows it in your own time: https://learn-japanese-with-marichan.com/my/ 🌸') : null; })
+        .then(function () { return tellIt ? tell(sid, es(ADM.stu()[sid]) ? '📅 Tu clase se ha cambiado al ' + esDay(nt) + ', ' + hm(nt) + '–' + hm(ne) + ' (hora de Japón). Tu página la muestra en tu propia hora: https://learn-japanese-with-marichan.com/my/ 🌸' : '📅 Your lesson has moved to ' + enDay(nt) + ', ' + hm(nt) + '–' + hm(ne) + ' (Japan time). Your student page shows it in your own time: https://learn-japanese-with-marichan.com/my/ 🌸') : null; })
         .then(function () { drawSheet('📅 日時を変えました ✅' + (tellIt ? '（生徒に知らせました）' : '') + '<br>Google カレンダーの予定も動かしてね → <a href="' + cal + '" target="_blank" rel="noopener">開く</a>'); ADM.reload(); })
         .catch(function (e) { b.disabled = false; fail(e); });
     };

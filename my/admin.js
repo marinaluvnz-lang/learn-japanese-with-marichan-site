@@ -27,7 +27,7 @@
         var s = STU[i], L = s.lessons || [], unpaid = L.filter(function (l) { return !l.paid && new Date(l.start) > new Date(); }).length;
         return '<div class="srow">' + MChat.av(s.avatar) + '<div class="srow-b"><b>' + esc(s.name || i) + '</b> <small class="srow-id">' + esc(i) + '</small>' +
           '<div class="srow-m">' + esc((s.viewers || []).join(', ')) + '</div>' +
-          '<div class="srow-t">📚 授業 ' + L.length + (unpaid ? ' · <span class="srow-w">未払い ' + unpaid + '</span>' : '') + ' · ' + (s.recordingConsent ? '🎬 録画OK' : '録画なし') + '</div></div>' +
+          '<div class="srow-t">📚 授業 ' + L.length + (unpaid ? ' · <span class="srow-w">未払い ' + unpaid + '</span>' : '') + ' · ' + (s.recordingConsent ? '🎬 録画OK' : '録画なし') + ' · ' + (s.lang === 'es' ? '🇪🇸 スペイン語' : '🇬🇧 英語') + '</div></div>' +
           '<div class="srow-a"><button class="btn ghost small" data-edit="' + esc(i) + '">編集</button><button class="btn ghost small" data-delstu="' + esc(i) + '" title="この生徒を消す">🗑</button></div></div>';
       }).join('') : '<p class="empty">まだ生徒がいません。</p>';
       document.querySelectorAll('[data-edit]').forEach(function (b) {

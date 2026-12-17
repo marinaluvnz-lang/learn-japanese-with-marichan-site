@@ -18,11 +18,18 @@
       if (k === 'pf') { var e = $('pfedit'); if (e) e.click(); }
       else if (k === 'teacher') { if (window.teacherPage) window.teacherPage(); }
       else if (k === 'pw') $('pwbtn').click();
+      else if (k === 'lang') { if (window.MJLang) MJLang.set(MJLang.get() === 'es' ? 'en' : 'es'); }
       else if (k === 'out') $('logout').click();
       else { top(k); scrollTo(0, 0); }
       mark();
     };
   });
+  // 🌐 language switch (English / Español)
+  document.querySelectorAll('[data-lang]').forEach(function (a) {
+    a.classList.toggle('on', window.MJL === a.dataset.lang);
+    a.onclick = function (e) { e.preventDefault(); if (window.MJLang && a.dataset.lang !== MJLang.get()) MJLang.set(a.dataset.lang); };
+  });
+  var ln = document.querySelector('.langnow'); if (ln) ln.textContent = window.MJL === 'es' ? 'Español ›' : 'English ›';
   // the "About me" card lives under Me (like italki); show the bar once logged in
   new MutationObserver(function () {
     var app = $('app'); $('btabs').hidden = app.hidden;
