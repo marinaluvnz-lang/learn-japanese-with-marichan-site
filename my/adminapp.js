@@ -179,14 +179,12 @@
     var date = new Date(t).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
     var main;
     if (l.paid || l.refunded) {
-      main = '<p class="lsh-p">' + (l.paid ? '✅ 支払い済み' + (+l.price > 0 ? '（USD ' + (+l.price) + '）' : '') + '。生徒のページには Zoom ボタンが出ています。' : '') + '</p>' +
+      main = '<p class="lsh-p">' + (l.paid ? '✅ 支払い済み' + (+l.price > 0 ? '（USD ' + (+l.price) + '）' : '') + (l.paypalTx ? ' · PayPal で自動確認' : '') + '。生徒のページには Zoom ボタンが出ています。' : '') + '</p>' +
         (zoom ? '<a class="btn lbig" href="' + esc(zoom) + '" target="_blank" rel="noopener">🎥 Zoom に入る</a>'
           : '<div class="lsh-z"><p class="lsh-p">⚠️ この生徒の Zoom リンクがまだありません。入れると生徒のページに Zoom ボタンが出ます。</p><input id="lzoom" placeholder="https://zoom.us/j/..."><button class="btn" id="lzsave">Zoom リンクを保存</button></div>');
     } else {
-      main = '<p class="lsh-p">💳 まだ支払いがありません。PayPal で支払いがあると、<b>自動で Zoom ボタンに変わります</b>（生徒のページ）。</p>' +
-        (+l.price > 0 ? '<button class="btn lbig pp" id="lpsend">💬 PayPal の支払いリンクを生徒に送る（USD ' + (+l.price) + '）</button>' +
-          '<div class="lsh-row"><button class="btn ghost small" id="lpcopy">🔗 リンクをコピー</button><a class="btn ghost small" href="' + esc(payUrl(sid, s, l)) + '" target="_blank" rel="noopener">👀 リンクを開いて確認</a><button class="btn ghost small" id="lpaid">✅ 支払い済みにする</button></div>'
-          : '<p class="lsh-p">料金が入っていません（「生徒」タブの授業の編集で入れられます）。</p><div class="lsh-row"><button class="btn ghost small" id="lpaid">✅ 支払い済み（無料）にする</button></div>');
+      main = '<p class="lsh-p">💳 まだ支払いがありません。PayPal で払われると、<b>5分くらいで自動で「支払い済み」になり、生徒のページが Zoom ボタンに変わります</b>。</p>' +
+        (+l.price > 0 ? '<button class="btn lbig pp" id="lpsend">💬 PayPal の支払いリンクを生徒に送る（USD ' + (+l.price) + '）</button>' : '<p class="lsh-p">料金が入っていません（「生徒」タブの授業の編集で入れられます）。</p>');
     }
     var cal = 'https://calendar.google.com/calendar/r/day/' + jstParts(t).slice(0, 10).replace(/-/g, '/');
     var loc = jstParts(t).slice(0, 16);
@@ -212,11 +210,6 @@
       tell(sid, '💳 Payment link for your lesson on ' + enDay(t) + ', ' + hm(t) + '–' + hm(end) + ' (Japan time) — USD ' + (+l.price) + ':\n' + payUrl(sid, s, l) +
         '\n\nAfter you pay, the Zoom button will appear on your student page: https://learn-japanese-with-marichan.com/my/ 🌸')
         .then(function () { drawSheet('💬 支払いリンクを送りました ✅'); }).catch(function (e) { b.disabled = false; fail(e); });
-    };
-    if ((b = $('lpcopy'))) b.onclick = function () { navigator.clipboard.writeText(payUrl(sid, s, l)).then(function () { out.textContent = 'コピーしました ✅'; }, function () { prompt('コピーしてね', payUrl(sid, s, l)); }); };
-    if ((b = $('lpaid'))) b.onclick = function () {
-      if (!confirm('PayPal 以外で受け取った・無料、などで「支払い済み」にしますか？\n（PayPal で払われたら、ふつうは自動で変わります）')) return;
-      saveL(sid, function (x) { x.paid = true; x.paidBy = 'hand'; return x; }).then(function () { drawSheet('✅ 支払い済みにしました。生徒のページに Zoom ボタンが出ます。'); ADM.reload(); }).catch(fail);
     };
     if ((b = $('lzsave'))) b.onclick = function () {
       var u = safe($('lzoom').value.trim()); if (!u) { out.textContent = 'https:// で始まる Zoom リンクを入れてね'; return; }
