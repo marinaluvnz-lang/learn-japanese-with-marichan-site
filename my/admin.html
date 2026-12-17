@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>管理ページ · My Japanese</title>
-<link rel="stylesheet" href="portal.css?v=16">
+<link rel="stylesheet" href="portal.css?v=18">
 </head>
 <body class="adm">
 <header><div class="wrap top"><a class="logo" href="./">🌸 My Japanese <span>管理</span></a><div class="me" id="me" hidden><span class="cav"><img src="../marina.jpg" alt=""></span><span id="mename"></span><button class="btn ghost small" id="logout">ログアウト</button></div></div></header>
@@ -27,6 +27,13 @@
       <h3 class="hsec">予定 · <span id="hcount">0</span></h3>
       <div class="hscroll" id="hup"></div>
     <div class="card actcard" style="margin-top:14px" id="actcard"><h3>🔔 アクションが必要です <span class="newb" id="actcount"></span></h3><div id="acts"><p class="empty">…</p></div></div>
+    </section>
+    <section class="pane" data-pane="cal" hidden>
+      <div class="calbar"><h1 class="ph1">カレンダー</h1><button class="btn ghost small" id="ctoday">今日</button><button class="btn ghost small" id="cprev">‹</button><button class="btn ghost small" id="cnext">›</button></div>
+      <div class="subtabs"><button data-cv="week" class="on">週</button><button data-cv="month">月</button></div>
+      <p class="small" id="cmonth"></p>
+      <div id="calbox"></div>
+      <p class="small">🟩 予約可能（ホームページで予約できる時間・italki の Opening hours から）　🟦 授業（このサイトの生徒）　italki の授業は italki アプリで見てください。</p>
     </section>
     <section class="pane" data-pane="msg" hidden>
       <div class="subtabs"><button data-sub="note" class="on">通知 <span class="dotr" id="notedot" hidden></span></button><button data-sub="chat">メッセージ <span class="dotr" id="chatdot2" hidden></span></button></div>
@@ -79,7 +86,8 @@
       <div class="pfband"><img src="../marina.jpg" alt=""><div><span class="pfid">講師</span><b>Marichan</b><span class="small" id="pfmail"></span></div></div>
       <div class="menu">
         <button id="tedit"><span>🌸</span>講師プロフィール<i>›</i></button>
-        <button data-go="stu" data-to="editcard"><span>📅</span>レッスン（録画・クイズ・宿題）<i>›</i></button>
+        <button data-go="cal"><span>📅</span>カレンダー<i>›</i></button>
+        <button data-go="stu" data-to="editcard"><span>📝</span>レッスン（録画・クイズ・宿題）<i>›</i></button>
         <button data-go="stu"><span>👩‍🎓</span>生徒<i>›</i></button>
         <button data-go="msg" data-to="rfcard"><span>💸</span>返金<i>›</i></button>
         <a href="https://www.paypal.com/myaccount/summary" target="_blank" rel="noopener"><span>💳</span>PayPal（残高・引き出し）<i>›</i></a>
@@ -98,6 +106,7 @@
 </div>
 <nav class="btabs" id="btabs" hidden>
   <button data-tab="home" class="on"><span>🏠</span>ホーム</button>
+  <button data-tab="cal"><span>📅</span>カレンダー</button>
   <button data-tab="msg"><span>💬</span>メッセージ<em class="bb" id="bmsg"></em></button>
   <button data-tab="stu"><span>👩‍🎓</span>生徒</button>
   <button data-tab="me"><span>👤</span>プロフィール</button>
@@ -106,6 +115,6 @@
 <script src="chat.js?v=7"></script>
 <script src="profile.js?v=4"></script>
 <script src="admin.js?v=23"></script>
-<script src="adminapp.js?v=1"></script>
+<script src="adminapp.js?v=2"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
     document.querySelectorAll('.subtabs [data-sub]').forEach(function (b) { b.classList.toggle('on', b.dataset.sub === name); });
     document.querySelectorAll('[data-subpane]').forEach(function (p) { p.hidden = p.dataset.subpane !== name; });
   }
-  tabs.forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
+  tabs.forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); if (b.dataset.tab === 'cal') cal(); }; });
   document.querySelectorAll('.subtabs [data-sub]').forEach(function (b) { b.onclick = function () { sub(b.dataset.sub); }; });
   // Any jump to a card (from 🔔 actions, menus…) first opens the tab that holds it.
   var orig = Element.prototype.scrollIntoView;
@@ -25,9 +25,9 @@
     var el = this; setTimeout(function () { orig.call(el, o); }, 30);
   };
   document.querySelectorAll('.menu [data-go]').forEach(function (b) {
-    b.onclick = function () { if (b.dataset.to) $(b.dataset.to).scrollIntoView({ behavior: 'smooth' }); else tab(b.dataset.go); };
+    b.onclick = function () { if (b.dataset.to) $(b.dataset.to).scrollIntoView({ behavior: 'smooth' }); else { tab(b.dataset.go); if (b.dataset.go === 'cal') cal(); } };
   });
-  var h = (location.hash || '').slice(1); if (['home', 'msg', 'stu', 'me'].indexOf(h) >= 0) tab(h, true);
+  var h = (location.hash || '').slice(1); if (['home', 'cal', 'msg', 'stu', 'me'].indexOf(h) >= 0) tab(h, true);
 
   // show the bar only once logged in
   new MutationObserver(function () { $('btabs').hidden = $('app').hidden; $('pfmail').textContent = $('mename').textContent; })
@@ -81,6 +81,61 @@
     $('chatdot2').hidden = !unread; $('notedot').hidden = acts - unread <= 0;
     var n = Math.max(acts, unread); $('bmsg').textContent = n ? (n > 9 ? '9+' : n) : '';
   }
-  window.addEventListener('adm-update', function (e) { acts = e.detail.acts || 0; home(); badges(); });
+  // ---------- 📅 calendar (week / month, like italki) ----------
+  var HOURS = null, CV = 'week', C0 = null, H0 = 7, H1 = 24, PX = 52;
+  fetch('../hours.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { HOURS = {}; (j.days || []).forEach(function (d) { HOURS[d.date] = d.slots; }); cal(); }).catch(function () { HOURS = {}; });
+  function dkey(d) { return d.toLocaleDateString('en-CA', JST); }
+  function jday(t) { var k = dkey(new Date(t)); return new Date(k + 'T00:00:00+09:00'); }
+  function addD(d, n) { return new Date(d.getTime() + n * 864e5); }
+  function mins(hm) { var a = hm.split(':'); return +a[0] * 60 + +a[1]; }
+  function lessonsAll() {
+    var S = window.ADM ? ADM.stu() : {}, L = [];
+    Object.keys(S).forEach(function (sid) { (S[sid].lessons || []).forEach(function (l) { var t = new Date(l.start).getTime(); if (t) L.push({ sid: sid, s: S[sid], l: l, t: t }); }); });
+    return L;
+  }
+  document.querySelectorAll('[data-cv]').forEach(function (b) { b.onclick = function () { CV = b.dataset.cv; document.querySelectorAll('[data-cv]').forEach(function (x) { x.classList.toggle('on', x === b); }); cal(); }; });
+  $('ctoday').onclick = function () { C0 = null; cal(); };
+  $('cprev').onclick = function () { C0 = CV === 'week' ? addD(C0, -7) : new Date(C0.getTime() - 15 * 864e5); cal(); };
+  $('cnext').onclick = function () { C0 = CV === 'week' ? addD(C0, 7) : new Date(C0.getTime() + 45 * 864e5); cal(); };
+  function cal() {
+    if (!$('calbox')) return;
+    var today = jday(Date.now()), L = lessonsAll();
+    if (!C0) C0 = CV === 'week' ? today : today;
+    if (CV === 'month') {
+      var k = dkey(C0).slice(0, 7), first = new Date(k + '-01T00:00:00+09:00');
+      var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(first.toLocaleDateString('en-US', { timeZone: 'Asia/Tokyo', weekday: 'short' }));
+      C0 = first; $('cmonth').textContent = k.replace('-', '年') + '月';
+      var h = '<div class="cmon">' + '日月火水木金土'.split('').map(function (x) { return '<b>' + x + '</b>'; }).join('');
+      for (var i = 0; i < wd; i++) h += '<span></span>';
+      for (var d = first; dkey(d).slice(0, 7) === k; d = addD(d, 1)) {
+        var dk = dkey(d), ls = L.filter(function (x) { return dkey(new Date(x.t)) === dk; });
+        h += '<button class="cday' + (dk === dkey(today) ? ' now' : '') + (HOURS && HOURS[dk] ? ' open' : '') + '" data-day="' + dk + '"><i>' + (+dk.slice(8)) + '</i>' + ls.map(function () { return '<em></em>'; }).join('') + '</button>';
+      }
+      $('calbox').innerHTML = h + '</div>';
+      $('calbox').querySelectorAll('[data-day]').forEach(function (b) { b.onclick = function () { C0 = new Date(b.dataset.day + 'T00:00:00+09:00'); CV = 'week'; document.querySelectorAll('[data-cv]').forEach(function (x) { x.classList.toggle('on', x.dataset.cv === 'week'); }); cal(); }; });
+      return;
+    }
+    var days = []; for (var j = 0; j < 7; j++) days.push(addD(C0, j));
+    $('cmonth').textContent = dkey(days[0]).slice(0, 7).replace('-', '年') + '月';
+    var g = '<div class="cweek"><div class="chead"><span></span>' + days.map(function (d) {
+      var dk = dkey(d); return '<b class="' + (dk === dkey(today) ? 'now' : '') + '"><small>' + d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', weekday: 'short' }) + '</small>' + (+dk.slice(8)) + '</b>';
+    }).join('') + '</div><div class="cbody" style="height:' + (H1 - H0) * PX + 'px"><div class="ctimes">';
+    for (var hh = H0; hh < H1; hh++) g += '<span style="top:' + (hh - H0) * PX + 'px">' + hh + ':00</span>';
+    g += '</div>';
+    days.forEach(function (d) {
+      var dk = dkey(d); g += '<div class="ccol">';
+      ((HOURS && HOURS[dk]) || []).forEach(function (sl) { var a = mins(sl[0]) - H0 * 60, b = (sl[1] === '24:00' ? 1440 : mins(sl[1])) - H0 * 60; g += '<div class="cfree" style="top:' + a * PX / 60 + 'px;height:' + (b - a) * PX / 60 + 'px">予約可能</div>'; });
+      L.filter(function (x) { return dkey(new Date(x.t)) === dk; }).forEach(function (x) {
+        var hm = new Date(x.t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' }), a = mins(hm) - H0 * 60, len = +x.l.mins || 60;
+        g += '<button class="clsn' + (x.l.paid ? '' : ' unpaid') + '" data-csid="' + esc(x.sid) + '" style="top:' + Math.max(0, a) * PX / 60 + 'px;height:' + Math.max(len * PX / 60 - 2, 26) + 'px" title="' + esc(hm + ' ' + (x.l.title || '')) + '">' + face(x.s) + '<span>' + esc(x.s.name || x.sid) + '</span>' + (x.l.paid ? '' : '<small>未払い</small>') + '</button>';
+      });
+      if (dk === dkey(today)) { var nm = mins(new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' })) - H0 * 60; if (nm > 0) g += '<div class="cnow" style="top:' + nm * PX / 60 + 'px"></div>'; }
+      g += '</div>';
+    });
+    $('calbox').innerHTML = g + '</div></div>';
+    $('calbox').querySelectorAll('[data-csid]').forEach(function (b) { b.onclick = function () { ADM.open(b.dataset.csid); $('chatcard').scrollIntoView({ behavior: 'smooth' }); }; });
+    $('calbox').querySelector('.cweek').scrollTop = PX;
+  }
+  window.addEventListener('adm-update', function (e) { acts = e.detail.acts || 0; home(); badges(); if (!document.querySelector('[data-pane=cal]').hidden) cal(); });
   setInterval(badges, 3000);
 })();
