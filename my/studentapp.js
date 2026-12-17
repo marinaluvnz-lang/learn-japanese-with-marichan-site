@@ -25,6 +25,8 @@
   // the "About me" card lives under Me (like italki); show the bar once logged in
   new MutationObserver(function () {
     var app = $('app'); $('btabs').hidden = app.hidden;
+    var u = window.FB && FB.auth.currentUser; // teacher-mode switch: only Marichan's own account sees it (admin page itself is locked by the database rules)
+    $('tmode').hidden = !(u && u.emailVerified && (u.email || '').toLowerCase() === 'marinaluvnz@gmail.com');
     var pf = $('pfcard'); if (!app.hidden && pf && pf.parentNode !== $('mepf')) $('mepf').appendChild(pf);
   }).observe($('app'), { attributes: true, attributeFilter: ['hidden'] });
   // NEW badge on Messages mirrors the old one
