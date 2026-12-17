@@ -246,6 +246,7 @@
     var up = L.filter(function (l) { return l.d > now; }).sort(function (a, b) { return a.d - b.d; });
     var past = L.filter(function (l) { return l.d <= now; }).sort(function (a, b) { return b.d - a.d; });
     var zoom = safeUrl(S.zoom), doc = safeUrl(S.doc);
+    var FR = Array.isArray(S.friendLessons) ? S.friendLessons : []; // 🤝 only in this student's own record (Marichan's 友達割 checkbox)
 
     // next lesson
     if (up.length) {
@@ -259,7 +260,7 @@
         '<a class="btn small" style="background:transparent;color:#fff;border:2px solid #fff" href="' + esc(cal) + '" target="_blank" rel="noopener">Add to my calendar</a>';
       tick(n.d.getTime(), end.getTime());
     } else {
-      $('nextcard').innerHTML = '<p class="count">📅 Next lesson</p><div class="when" style="font-size:1.2rem">No lesson booked yet</div>' + (S.friend ? '<a class="btn small" href="#friendcard" data-gofr>Book a lesson</a>' : '<a class="btn small" href="../#book">Book a lesson</a>');
+      $('nextcard').innerHTML = '<p class="count">📅 Next lesson</p><div class="when" style="font-size:1.2rem">No lesson booked yet</div>' + (S.friend && FR.length ? '<a class="btn small" href="#friendcard" data-gofr>Book a lesson</a>' : '<a class="btn small" href="../#book">Book a lesson</a>');
     }
 
     // homework (latest past lesson with homework)
@@ -287,7 +288,7 @@
         if (r) right = '<span class="pend">' + (r.type === 'cancel' ? 'cancel requested ⏳' : 'change requested ⏳') + '</span>';
         else right = '<div class="rqbtns"><button class="btn ghost small" data-rq="reschedule" data-k="' + k + '">🔄 Change time</button><button class="btn ghost small" data-rq="cancel" data-k="' + k + '">✖ Cancel</button></div>';
         return '<div class="lesson"><div class="date"><b>' + esc(fmtDate(l.d, { month: 'short', day: 'numeric' })) + '</b>' + esc(fmtDate(l.d, { weekday: 'short' })) + '</div><div><b>' + esc(l.title || 'Japanese lesson') + ' · ' + (l.mins || 60) + ' min</b><div class="small">' + esc(l.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST))) + ' JST · your time ' + esc(l.d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })) + '</div><div style="margin-top:6px">' + pay + '</div></div>' + right + '</div>';
-      }).join('') : '<p class="empty">No upcoming lessons. ' + (S.friend ? '<a href="#friendcard" data-gofr>Book one</a>' : '<a href="../#book">Book one</a>') + '</p>';
+      }).join('') : '<p class="empty">No upcoming lessons. ' + (S.friend && FR.length ? '<a href="#friendcard" data-gofr>Book one</a>' : '<a href="../#book">Book one</a>') + '</p>';
       $('upcoming').querySelectorAll('[data-rq]').forEach(function (b) { b.onclick = function () { openRq(up[+b.dataset.k], b.dataset.rq); }; });
     }
     function openRq(l, type) {
@@ -317,10 +318,10 @@
       $('rqmodal').hidden = false;
     }
     // 🤝 friend-price lessons (only for students Marichan marked): request a time, Marichan confirms it
-    var BK = [], FR = window.MJ_FRIEND || [];
+    var BK = [];
     function drawFriend() {
       var c = $('friendcard'); if (!c) return;
-      c.hidden = !S.friend; if (!S.friend) return;
+      var on = !!(S.friend && FR.length); c.hidden = !on; if (!on) return;
       c.innerHTML = '<h3>🤝 Your lessons (friend price)</h3><p class="small">Choose a lesson and send the times that work for you. Marichan confirms it, then you pay with PayPal on this page.</p>' +
         FR.map(function (f) { return '<div class="frow"><div><b>' + f.emoji + ' ' + esc(f.title) + '</b><div class="small">' + f.mins + ' min · USD ' + f.price + '</div></div><button class="btn small" data-fb="' + f.k + '">Book</button></div>'; }).join('') +
         BK.map(function (r) { var f = FR.filter(function (x) { return x.k === r.kind; })[0] || {}; return '<p class="pend" style="margin:10px 0 0">⏳ Request sent: ' + esc(f.title || '') + ' — Marichan will confirm soon.</p>'; }).join('');

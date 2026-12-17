@@ -368,8 +368,12 @@
     }).catch(function (e) { $('requests').innerHTML = '<p class="msg err">読み込めませんでした（ルールの更新が必要かも）: ' + esc(e.code || e) + '</p>'; });
   }
 
-  // 🤝 friend-price lessons (window.MJ_FRIEND in payconfig.js)
-  function fr(k) { return (window.MJ_FRIEND || []).filter(function (x) { return x.k === k; })[0] || {}; }
+  // 🤝 friend-price lessons (the list FRIEND below)
+  // Only in the admin page: written into the student's own record when 友達割 is checked, so no other student's page has it.
+  var FRIEND = [
+    { k: 'casual', emoji: '☕', title: 'Casual free conversation', mins: 30, block: 60, price: 15 },
+    { k: 'prep', emoji: '📝', title: 'Personalized Lesson (with prep)', mins: 30, block: 60, price: 25 }];
+  function fr(k) { return FRIEND.filter(function (x) { return x.k === k; })[0] || {}; }
   function okBook(rid, q, s, when, out, btn) {
     var f = fr(q.kind), t = new Date(when).getTime(), mins = f.mins || 60, blk = Math.max(f.block || 0, mins);
     if (!f.k || isNaN(t)) { out.textContent = ' お願いの内容が読めませんでした'; return; }
@@ -406,7 +410,7 @@
     if (!viewers.length) { msg('savemsg', 'メールを1つ以上入れてください', true); return; }
     var old = (STU[sid] && STU[sid].viewers) || [];
     var b = F.writeBatch(F.db);
-    writeStudent(b, sid, { name: $('f-name').value.trim() || sid, viewers: viewers, doc: url($('f-doc').value), zoom: url($('f-zoom').value), goal: $('f-goal').value.trim() || 'JLPT N5', recordingConsent: $('f-rec').checked, friend: $('f-friend').checked, updated: new Date().toISOString() });
+    writeStudent(b, sid, { name: $('f-name').value.trim() || sid, viewers: viewers, doc: url($('f-doc').value), zoom: url($('f-zoom').value), goal: $('f-goal').value.trim() || 'JLPT N5', recordingConsent: $('f-rec').checked, friend: $('f-friend').checked, friendLessons: $('f-friend').checked ? FRIEND : [], updated: new Date().toISOString() });
     old.filter(function (e) { return viewers.indexOf(e) < 0; }).forEach(function (e) { b.delete(F.doc(F.db, 'access', e)); });
     b.commit().then(function () { msg('savemsg', '保存しました ✅'); return load(); }).catch(function (e) { msg('savemsg', '保存できませんでした ' + (e.code || ''), true); });
   };
