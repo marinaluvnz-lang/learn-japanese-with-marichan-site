@@ -207,6 +207,24 @@
 
   // ---------- page ----------
   function fmtDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({}, JST, o)); }
+  // ⏰ live countdown to the next lesson (like italki): 4d 03h 12m 05s → "Happening now"
+  function tick(st, en) {
+    clearInterval(window.mjTick);
+    var p2 = function (x) { return (x < 10 ? '0' : '') + x; };
+    function draw() {
+      var box = $('cdown'); if (!box) return clearInterval(window.mjTick);
+      var ms = st - Date.now(), num = box.querySelector('.cd-n'), lab = box.querySelector('.cd-l');
+      if (ms > 0) {
+        var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+        num.textContent = (d ? d + 'd ' : '') + p2(h) + 'h ' + p2(m) + 'm ' + p2(s % 60) + 's';
+        box.classList.toggle('soon', ms < 36e5);
+      } else if (Date.now() < en) {
+        lab.textContent = '🔴 Happening now — join!'; num.textContent = ''; box.classList.add('soon');
+      } else { clearInterval(window.mjTick); location.reload(); }
+    }
+    draw(); window.mjTick = setInterval(draw, 1000);
+  }
+
   function render(S, email, sid) {
     SID = sid;
     var name = S.name || 'friend', now = new Date();
@@ -225,12 +243,13 @@
     if (up.length) {
       var n = up[0], ms = n.d - now, dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5);
       var t = fmtDate(n.d, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + n.d.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit' }, JST)) + ' JST';
-      var loc = n.d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      var loc = n.d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       var end = new Date(n.d.getTime() + (n.mins || 60) * 6e4), g = function (x) { return x.toISOString().replace(/[-:]|\.\d+/g, ''); };
       var cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Japanese lesson with Marichan') + '&dates=' + g(n.d) + '/' + g(end) + (zoom ? '&details=' + encodeURIComponent(zoom) : '');
-      $('nextcard').innerHTML = '<p class="count">📅 Next lesson · in <b>' + (dd ? dd + ' day' + (dd > 1 ? 's ' : ' ') : '') + hh + ' hour' + (hh === 1 ? '' : 's') + '</b></p><div class="when">' + esc(t) + '</div><p class="count">Your time: ' + esc(loc) + '</p><p class="count">' + esc(n.title || 'Japanese lesson') + ' · ' + (n.mins || 60) + ' min</p>' +
+      $('nextcard').innerHTML = '<p class="count">📅 Next lesson</p><div class="cdown" id="cdown"><span class="cd-l">Starts in</span><span class="cd-n" data-noi18n></span></div><div class="when">' + esc(t) + '</div><p class="count">Your time: ' + esc(loc) + '</p><p class="count">' + esc((n.title || 'Japanese lesson').replace(/\s*\(\d+ min\)$/, '')) + ' · ' + (n.mins || 60) + ' min</p>' +
         (n.paid ? (zoom ? '<a class="btn small" href="' + esc(zoom) + '" target="_blank" rel="noopener">Join on Zoom</a> ' : '<p class="count">✅ Paid — your Zoom link will appear here.</p>') : '<p class="count" style="background:rgba(255,255,255,.2);border-radius:12px;padding:8px 12px">💳 <b>Not paid yet</b> — your Zoom link appears after payment.</p>' + payBtn(n, name, true) + ' ') +
         '<a class="btn small" style="background:transparent;color:#fff;border:2px solid #fff" href="' + esc(cal) + '" target="_blank" rel="noopener">Add to my calendar</a>';
+      tick(n.d.getTime(), end.getTime());
     } else {
       $('nextcard').innerHTML = '<p class="count">📅 Next lesson</p><div class="when" style="font-size:1.2rem">No lesson booked yet</div><a class="btn small" href="../#book">Book a lesson</a>';
     }

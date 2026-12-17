@@ -159,7 +159,7 @@
     'Group lesson (2–6 people)': 'Clase en grupo (2–6 personas)', 'Omotenashi — hospitality coaching': 'Omotenashi: coaching de hospitalidad',
     'Times are shown in Japan time (JST) when you book.': 'Al reservar, los horarios se muestran en hora de Japón (JST).', 'More about each lesson': 'Más sobre cada clase',
     'Open the video in a new tab ↗': 'Abrir el video en otra pestaña ↗',
-    'My Japanese 🌸': 'Mi japonés 🌸', 'Trial': 'Prueba', 'Japan': 'Japón', '© Learn Japanese with Marichan ·': '© Aprende japonés con Marichan ·', 'Privacy': 'Privacidad'
+    'My Japanese 🌸': 'Mi japonés 🌸', 'Starts in': 'Empieza en', '🔴 Happening now — join!': '🔴 ¡Ya empezó, entra!', 'Trial': 'Prueba', 'Japan': 'Japón', '© Learn Japanese with Marichan ·': '© Aprende japonés con Marichan ·', 'Privacy': 'Privacidad'
   };
   var LANGS = { English: 'Inglés', Spanish: 'Español', Japanese: 'Japonés', French: 'Francés', German: 'Alemán', Portuguese: 'Portugués', Italian: 'Italiano',
     'Chinese (Mandarin)': 'Chino (mandarín)', Korean: 'Coreano', Russian: 'Ruso', Arabic: 'Árabe', Dutch: 'Neerlandés', Catalan: 'Catalán', Basque: 'Euskera', Galician: 'Gallego',
