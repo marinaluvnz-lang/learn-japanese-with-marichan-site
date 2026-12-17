@@ -33,6 +33,7 @@ También puedes pagar desde tu <a href="../my/">página de estudiante</a>.</p>
 <p>After payment, I'll send your Zoom link. / Después del pago, te envío el enlace de Zoom. 🎉</p>
 </div>
 </div></section></main>
+<script src="/my/payconfig.js"></script>
 <script>
 (function () {
   var L = [
@@ -46,6 +47,7 @@ También puedes pagar desde tu <a href="../my/">página de estudiante</a>.</p>
     var q = { cmd: '_xclick', business: 'marinaluvnz@gmail.com', item_name: x[1].replace(/^\S+\s/, '') + ' ' + x[2] + ' min',
       amount: String(x[3]), currency_code: 'USD', no_shipping: '1', no_note: '0',
       'return': location.origin + '/my/?paid=1', cancel_return: location.origin + '/pay/' };
+    if (window.MJ_IPN) q.notify_url = window.MJ_IPN;
     return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   }
   var want = new URLSearchParams(location.search).get('l'), hit = L.filter(function (x) { return x[0] === want; })[0];

@@ -147,6 +147,7 @@
     var t = new Date(l.start).getTime(), j = jstParts(t), ref = 'ref ' + sid + '-' + j.slice(0, 4) + j.slice(5, 7) + j.slice(8, 10) + j.slice(11, 13) + j.slice(14, 16);
     var q = { cmd: '_xclick', business: 'marinaluvnz@gmail.com', item_name: 'Japanese lesson - ' + (s.name || sid) + ' - ' + enDay(t) + ' ' + hm(t) + ' JST - ' + ref,
       currency_code: 'USD', amount: String(+l.price), no_shipping: '1', no_note: '0', 'return': location.origin + '/my/?paid=1', cancel_return: location.origin + '/my/' };
+    if (window.MJ_IPN) q.notify_url = window.MJ_IPN;
     return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   }
   function safe(u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; }

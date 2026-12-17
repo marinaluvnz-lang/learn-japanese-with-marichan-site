@@ -244,3 +244,5 @@ body.chat-open-t{overflow:hidden}
 .tp-les{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.tp-les:last-of-type{border-bottom:0}
 .tp-les span:not(.tp-ic){display:flex;flex-direction:column;flex:1;min-width:0}.tp-les small{color:var(--mute)}.tp-ic{font-size:1.6rem}.tp-les i{font-style:normal;color:var(--pink-d);font-weight:700;white-space:nowrap}
 .lsh-top b{font-size:1.05rem}
+
+.mj-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;background:#fff;border:2px solid var(--pink-d);border-radius:16px;padding:12px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);text-align:center;max-width:90vw;line-height:1.5}

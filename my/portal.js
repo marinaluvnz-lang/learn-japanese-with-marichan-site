@@ -105,7 +105,7 @@
       return F.getDoc(F.doc(F.db, 'students', sid));
     }).then(function (s) {
       if (!s.exists()) throw { code: 'none' };
-      render(s.data(), email, sid);
+      render(s.data(), email, sid); livePay(sid, s.data());
     }).catch(function (e) {
       $('noneemail').textContent = email; $('mename').textContent = email; show('none');
       if (e && e.code && e.code !== 'none') console.warn(e);
@@ -162,13 +162,29 @@
     var q = { cmd: '_xclick', business: 'marinaluvnz@gmail.com', item_name: label, currency_code: 'USD', no_shipping: '1', no_note: '0',
       'return': location.origin + location.pathname + '?paid=1', cancel_return: location.origin + location.pathname };
     if (+l.price > 0) q.amount = String(+l.price);
+    if (window.MJ_IPN) q.notify_url = window.MJ_IPN;
     return 'https://www.paypal.com/cgi-bin/webscr?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   }
   function payBtn(l, name, light) {
     if (!(+l.price > 0)) return '<span class="small">The payment button will appear here soon.</span>';
     return '<a class="btn small' + (light ? '' : ' pp') + '" href="' + esc(payUrl(l, name)) + '" target="_blank" rel="noopener">💳 Pay with PayPal' + (+l.price > 0 ? ' · USD ' + (+l.price) : '') + '</a>';
   }
-  if (/[?&]paid=1/.test(location.search)) setTimeout(function () { alert('Thank you for your payment! 💗 Marichan will confirm it soon, and then your Zoom link will appear.'); history.replaceState(null, '', location.pathname); }, 600);
+  // after paying: a friendly note, and the page switches to the Zoom button by itself the moment the payment is confirmed
+  function toast(html, ms) {
+    var t = document.createElement('div'); t.className = 'mj-toast'; t.innerHTML = html; document.body.appendChild(t);
+    if (ms) setTimeout(function () { t.remove(); }, ms); return t;
+  }
+  if (/[?&]paid=1/.test(location.search)) { history.replaceState(null, '', location.pathname); sessionStorage.setItem('mjWaitPay', '1'); }
+  if (sessionStorage.getItem('mjPaidNow')) { sessionStorage.removeItem('mjPaidNow'); setTimeout(function () { toast('✅ <b>Payment received — thank you!</b> 💗<br>Your Zoom button is ready on your lesson.', 9000); }, 400); }
+  else if (sessionStorage.getItem('mjWaitPay')) setTimeout(function () { toast('💗 Thank you! Confirming your payment… <small>(usually a few seconds)</small>', 12000); }, 400);
+  function livePay(sid, S) {
+    var paidN = function (x) { return (x.lessons || []).filter(function (l) { return l.paid; }).length; }, n0 = paidN(S), z0 = S.zoom || '';
+    if (!(S.lessons || []).some(function (l) { return !l.paid && new Date(l.start) > new Date(Date.now() - 2 * 36e5); })) return;
+    F.onSnapshot(F.doc(F.db, 'students', sid), function (d) {
+      if (!d.exists()) return; var x = d.data();
+      if (paidN(x) > n0 || (x.zoom || '') !== z0) { sessionStorage.removeItem('mjWaitPay'); sessionStorage.setItem('mjPaidNow', '1'); location.reload(); }
+    }, function () {});
+  }
 
   // ---------- Marichan's profile (tap her picture in Messages) ----------
   function teacherModal() { // full page like an italki teacher profile: intro video, about, lessons
