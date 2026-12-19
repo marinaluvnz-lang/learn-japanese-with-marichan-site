@@ -124,6 +124,8 @@
     // review
     'How are your lessons with Marichan?': '¿Qué tal tus clases con Marichan?', 'Write a few words about your lessons…': 'Escribe unas palabras sobre tus clases…',
     'Marichan may show my review on her website (first name only)': 'Marichan puede mostrar mi reseña en su web (solo mi nombre)',
+    'If you enjoyed it, a short review would make Marichan very happy 💗 It only takes a minute.': 'Si te gustó, una reseña corta haría muy feliz a Marichan 💗 Solo toma un minuto.',
+    'Later': 'Más tarde',
     'Send review': 'Enviar reseña', 'Reviews appear on the website only after Marichan checks them.': 'Las reseñas aparecen en la web solo después de que Marichan las revise.',
     'Please write a few words first 🙂': 'Primero escribe unas palabras 🙂',
     // picture
@@ -186,6 +188,7 @@
   var region = null; try { region = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (e) {}
   var RX = [
     [/^Welcome back, (.+?) 👋$/, '¡Hola de nuevo, $1! 👋'],
+    [/^⭐ How was your lesson on (.+)\?$/, '⭐ ¿Qué tal tu clase del $1?'],
     [/^(\d+) stars?$/, '$1 estrellas'], [/^(\d+)% of the way$/, '$1% del camino'],
     [/^(\d+) hours?$/, function (m, n) { return n + (n === '1' ? ' hora' : ' horas'); }], [/^(\d+) days?$/, function (m, n) { return n + (n === '1' ? ' día' : ' días'); }],
     [/^(\d+) minutes?$/, '$1 min'],

@@ -271,6 +271,23 @@
       : '<p class="empty">No homework right now 🎉</p>');
     $('doclink').innerHTML = doc ? '<a class="chip d" href="' + esc(doc) + '" target="_blank" rel="noopener">Open my Google Doc ↗</a>' : '<p class="empty">Coming after your first lesson.</p>';
 
+    // ⭐ after class: ask for a short review (lesson ended within 7 days; hidden after a review or "Later")
+    (function () {
+      var box = $('rvask'), nowT = Date.now();
+      var last = past.filter(function (l) { var e = l.d.getTime() + (l.mins || 60) * 6e4; return e <= nowT && nowT - e < 7 * 864e5; })[0];
+      if (!box || !last) return;
+      var key = 'mjRv:' + sid, st = {}; try { st = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
+      if ((st.done && nowT - st.done < 60 * 864e5) || st.skip === last.start) return;
+      box.innerHTML = '<h3>⭐ How was your lesson on ' + esc(fmtDate(last.d, { month: 'short', day: 'numeric' })) + '?</h3><p class="small">If you enjoyed it, a short review would make Marichan very happy 💗 It only takes a minute.</p><button class="btn small" id="rvgo">Write a review</button> <button class="btn ghost small" id="rvlater">Later</button>';
+      box.hidden = false;
+      $('rvgo').onclick = function () { var t = document.querySelector('.tabs [data-t="review"]'); if (t) t.click(); };
+      $('rvlater').onclick = function () { st.skip = last.start; try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} box.hidden = true; };
+      // already wrote one recently (maybe on another device)? then don't ask
+      F.getDocs(F.query(F.collection(F.db, 'reviews'), F.where('email', '==', email))).then(function (qs) {
+        qs.forEach(function (d) { var c = d.data().createdAt; if (c && c.toMillis && nowT - c.toMillis() < 60 * 864e5) box.hidden = true; });
+      }).catch(function () {});
+    })();
+
     // stats
     var words = S.words || [];
     $('s-lessons').textContent = past.length;
@@ -441,7 +458,7 @@
       if (text.length < 5) { msg('rmsg', 'Please write a few words first 🙂', true); return; }
       $('rsend').disabled = true;
       F.addDoc(F.collection(F.db, 'reviews'), { email: email, stars: stars, text: text, consent: $('rconsent').checked, status: 'pending', createdAt: F.serverTimestamp() })
-        .then(function () { $('rsend').textContent = 'Thank you! 💗'; msg('rmsg', 'Marichan will read it soon.'); $('rtext').value = ''; })
+        .then(function () { try { var k = 'mjRv:' + sid, o = JSON.parse(localStorage.getItem(k) || '{}') || {}; o.done = Date.now(); localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} if ($('rvask')) $('rvask').hidden = true; $('rsend').textContent = 'Thank you! 💗'; msg('rmsg', 'Marichan will read it soon.'); $('rtext').value = ''; })
         .catch(function (e) { $('rsend').disabled = false; msg('rmsg', 'Could not send. Please try again. (' + (e.code || '') + ')', true); });
     };
 

@@ -52,11 +52,37 @@
       RV = R; actions();
       $('reviews').innerHTML = R.length ? R.map(function (r) {
         var d = r[1];
-        return '<div class="lesson" style="grid-template-columns:1fr auto"><div><b>' + '★'.repeat(d.stars || 0) + '</b> <span class="small">' + esc(d.email) + (d.consent ? ' · サイト掲載OK' : ' · 掲載NG') + '</span><p style="margin:4px 0">' + esc(d.text) + '</p></div><div><button class="btn small" data-r="' + r[0] + '" data-s="approved">OK</button> <button class="btn ghost small" data-r="' + r[0] + '" data-s="hidden">出さない</button></div></div>';
+        return '<div class="lesson" style="grid-template-columns:1fr auto"><div><b>' + '★'.repeat(d.stars || 0) + '</b> <span class="small">' + esc(d.email) + (d.consent ? ' · サイト掲載OK' : ' · 掲載NG') + '</span><p style="margin:4px 0">' + esc(d.text) + '</p></div><div><button class="btn small" data-r="' + r[0] + '" data-s="approved">' + (d.consent ? 'OK（サイトに出す）' : 'OK（読んだ）') + '</button> <button class="btn ghost small" data-r="' + r[0] + '" data-s="hidden">出さない</button></div></div>';
       }).join('') : '<p class="empty">確認待ちのレビューはありません。</p>';
       document.querySelectorAll('[data-r]').forEach(function (b) {
-        b.onclick = function () { F.updateDoc(F.doc(F.db, 'reviews', b.dataset.r), { status: b.dataset.s }).then(load); };
+        b.onclick = function () {
+          var rid = b.dataset.r, d = (RV.filter(function (x) { return x[0] === rid; })[0] || [])[1] || {};
+          if (b.dataset.s !== 'approved' || !d.consent) { F.updateDoc(F.doc(F.db, 'reviews', rid), { status: b.dataset.s }).then(load); return; }
+          // 🌐 show it on the website: first name + flag only (never the email)
+          var sid = Object.keys(STU).filter(function (i) { return (STU[i].viewers || []).indexOf(d.email) >= 0; })[0], s = STU[sid] || {};
+          var name = prompt('ホームページに出す名前（下の名前だけ）', String(s.name || d.email.split('@')[0]).split(/\s+/)[0]);
+          if (name === null) return;
+          var flag = prompt('国旗の絵文字（なくてもOK。例: 🇺🇸）', '');
+          if (flag === null) return;
+          var past = (s.lessons || []).filter(function (l) { return new Date(l.start) <= new Date(); }).length;
+          var when = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate() : new Date();
+          var pub = { name: String(name).trim().slice(0, 40) || 'Student', flag: String(flag).trim().slice(0, 16), text: String(d.text || '').slice(0, 2000), stars: d.stars || 5,
+            month: when.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'Asia/Tokyo' }), lessons: past, at: F.serverTimestamp() };
+          b.disabled = true;
+          F.setDoc(F.doc(F.db, 'pubreviews', rid), pub).then(function () { return F.updateDoc(F.doc(F.db, 'reviews', rid), { status: 'approved' }); })
+            .then(load, function (e) { b.disabled = false; alert('ホームページに出せませんでした（Firebase のルールの貼り直しがまだかも）: ' + (e.code || e)); });
+        };
       });
+      F.getDocs(F.collection(F.db, 'pubreviews')).then(function (qs) {
+      var P = []; qs.forEach(function (d) { P.push([d.id, d.data()]); });
+      $('pubreviews').innerHTML = P.length ? P.map(function (r) {
+        var d = r[1];
+        return '<div class="lesson" style="grid-template-columns:1fr auto"><div><b>' + '★'.repeat(d.stars || 0) + '</b> <span class="small">' + esc(d.name) + ' ' + esc(d.flag || '') + ' · ' + esc(d.month || '') + '</span><p style="margin:4px 0">' + esc(d.text) + '</p></div><div><button class="btn ghost small" data-unpub="' + esc(r[0]) + '">サイトから消す</button></div></div>';
+      }).join('') : '<p class="empty">まだありません。</p>';
+      document.querySelectorAll('[data-unpub]').forEach(function (b) {
+        b.onclick = function () { if (!confirm('このレビューをホームページから消しますか？')) return; F.deleteDoc(F.doc(F.db, 'pubreviews', b.dataset.unpub)).then(load); };
+      });
+      }).catch(function (e) { if ($('pubreviews')) $('pubreviews').innerHTML = '<p class="empty">（ルールの貼り直し後に表示されます）</p>'; console.warn('pubreviews', e); });
     });
   }
 
