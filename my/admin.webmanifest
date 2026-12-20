@@ -1,0 +1,14 @@
+{
+  "name": "マリちゃん管理",
+  "short_name": "マリちゃん管理",
+  "id": "/my/admin.html",
+  "start_url": "/my/admin.html",
+  "scope": "/my/",
+  "display": "standalone",
+  "background_color": "#fffafb",
+  "theme_color": "#e8879c",
+  "icons": [
+    { "src": "/icons/admin-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/admin-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
