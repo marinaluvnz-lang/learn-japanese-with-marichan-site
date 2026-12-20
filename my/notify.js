@@ -115,6 +115,14 @@
       FB.getDoc(FB.doc(FB.db, 'push', me())).then(function () { build(); refresh(); }, function (e) { console.warn('push rules not ready', e && e.code); });
     });
   }
+  // 🔴 while the app is open, the Home Screen icon shows the real number of unread messages / to-dos (0 = no number)
+  function badge() {
+    if (document.hidden) return;
+    var el = $('bmsg'), t = el ? el.textContent.trim() : '', n = t === '9+' ? 10 : (parseInt(t, 10) || 0);
+    if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {});
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ badge: n });
+  }
+  setInterval(badge, 3000); document.addEventListener('visibilitychange', function () { setTimeout(badge, 1500); });
   if (window.FB) go(); else addEventListener('fb-ready', go);
   window.MJPush = { state: state, on: turnOn };
 })();
