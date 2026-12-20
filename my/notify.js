@@ -24,7 +24,11 @@
       no: 'このブラウザでは通知が使えません。iPhone はホーム画面のアプリから、パソコンは Chrome などで開いてください。',
       done: '✅ お知らせがオンになりました！', off: 'この端末のお知らせをオフにしますか？', fail: 'うまくオンにできませんでした。少しあとでもう一度試してください。' }
   }[L];
-  var KEY = 'mjPush', SKIP = 'mjPushSkip';
+  // remembered per account (one phone can be used with two accounts, e.g. a test student and Marichan)
+  var SKIP = 'mjPushSkip';
+  function KEY() { return 'mjPush:' + me(); }
+  function OFF() { return 'mjPushOff:' + me(); }
+  try { localStorage.removeItem('mjPush'); } catch (e) {}
   function $(id) { return document.getElementById(id); }
   function ios() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
@@ -32,7 +36,7 @@
   function state() {
     if (!sup()) return ios() && !standalone() ? 'home' : 'no';
     if (Notification.permission === 'denied') return 'denied';
-    return Notification.permission === 'granted' && localStorage.getItem(KEY) ? 'on' : 'off';
+    return Notification.permission === 'granted' && localStorage.getItem(KEY()) ? 'on' : 'off';
   }
   function me() { var u = window.FB && FB.auth.currentUser; return u && u.emailVerified && u.email ? u.email.toLowerCase() : ''; }
   var lib = null;
@@ -66,12 +70,12 @@
     // ask first, straight from the tap (iPhone needs this)
     Notification.requestPermission().then(function (p) {
       if (p !== 'granted') { if (p === 'denied') alert(T.denied); return; }
-      return getTok().then(function (tok) { return save(tok).then(function () { localStorage.setItem(KEY, tok); paint(); alert(T.done); }); });
+      return getTok().then(function (tok) { return save(tok).then(function () { localStorage.setItem(KEY(), tok); localStorage.removeItem(OFF()); paint(); alert(T.done); }); });
     }).catch(function (e) { console.error(e); alert(T.fail); });
   }
   function turnOff() {
     if (!confirm(T.off)) return;
-    var tok = localStorage.getItem(KEY); localStorage.removeItem(KEY); paint();
+    var tok = localStorage.getItem(KEY()); localStorage.removeItem(KEY()); localStorage.setItem(OFF(), '1'); paint();
     save('', tok).catch(function (e) { console.error(e); });
     loadLib().then(function (P) { return P.drop(); }).catch(function () {});
   }
@@ -104,8 +108,10 @@
   }
   // keep the saved push address fresh (it can change now and then)
   function refresh() {
-    var old = localStorage.getItem(KEY); if (state() !== 'on') return;
-    getTok().then(function (tok) { if (tok && tok !== old) return save(tok, old).then(function () { localStorage.setItem(KEY, tok); }); })
+    // notifications already allowed on this device → make sure THIS account has it too (unless it was turned off here)
+    if (!sup() || Notification.permission !== 'granted' || localStorage.getItem(OFF())) return;
+    var k = KEY(), old = localStorage.getItem(k);
+    getTok().then(function (tok) { if (tok && tok !== old) return save(tok, old).then(function () { localStorage.setItem(k, tok); paint(); }); })
       .catch(function (e) { console.warn('push refresh', e); });
   }
   function go() {
