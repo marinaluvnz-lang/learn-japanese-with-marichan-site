@@ -1,0 +1,339 @@
+{
+ "slug": "onomatopeyas-en-japones",
+ "date": "2026-12-21",
+ "level": "N3",
+ "title": "Onomatopeyas en japonés fáciles: 30 giongo y gitaigo que escucharás todos los días",
+ "description": "Doki doki, waku waku, zaa zaa, mochi mochi… Aprende 30 onomatopeyas japonesas de todos los días (giongo y gitaigo) con romaji, significado y frases de ejemplo naturales. Explicado por una profesora nativa.",
+ "intro": [
+  "El japonés tiene miles de palabras de sonido. Algunas imitan sonidos reales, como la lluvia o un perro que ladra (擬音語 giongo). Otras describen sentimientos, texturas y movimientos que no hacen ningún ruido (擬態語 gitaigo), como tu corazón que hace どきどき cuando estás nervioso.",
+  "Soy Marichan, profesora de japonés. Los japoneses usan estas palabras todo el tiempo: en conversaciones, en el manga, en anuncios de comida y hasta en el pronóstico del tiempo. Aquí tienes 30 que vas a escuchar de verdad, cada una con una frase de ejemplo. ¡Casi todas repiten un sonido dos veces, así que son fáciles de recordar!"
+ ],
+ "theme": "orange",
+ "hero_jp": "オノマトペ",
+ "hero_emojis": "💓 ☔ 🍡 😊 🐶 ✨",
+ "sections": [
+  {
+   "h": "1. Sonidos del tiempo: lluvia, viento y truenos",
+   "jp": "てんきの おと",
+   "emojis": "☔ 🌧️ ⚡ 🌬️ ☁️",
+   "theme": "blue",
+   "items": [
+    {
+     "jp": "ざあざあ",
+     "romaji": "zaa zaa",
+     "en": "Pouring rain (heavy rain)",
+     "icon": "🌧️",
+     "note": "雨（あめ）がざあざあ降（ふ）っています。 — Está lloviendo a cántaros.",
+     "es": "Lluvia fuerte, aguacero"
+    },
+    {
+     "jp": "しとしと",
+     "romaji": "shito shito",
+     "en": "Soft, gentle rain",
+     "icon": "☔",
+     "note": "朝（あさ）から雨がしとしと降っている。 — Llueve suavecito desde la mañana.",
+     "es": "Lluvia suave y tranquila"
+    },
+    {
+     "jp": "ぽつぽつ",
+     "romaji": "potsu potsu",
+     "en": "Rain starting to fall, drop by drop",
+     "icon": "💧",
+     "note": "あ、ぽつぽつ降ってきた。 — Ay, empieza a llover.",
+     "es": "La lluvia empieza a caer, gota a gota"
+    },
+    {
+     "jp": "ごろごろ",
+     "romaji": "goro goro",
+     "en": "Rumbling thunder",
+     "icon": "⚡",
+     "note": "También significa \"estar tirado sin hacer nada\": 週末（しゅうまつ）は家（いえ）でごろごろした。 — Me pasé el fin de semana tirado en casa.",
+     "es": "Truenos que retumban"
+    },
+    {
+     "jp": "びゅうびゅう",
+     "romaji": "byuu byuu",
+     "en": "Strong wind howling",
+     "icon": "🌬️",
+     "note": "風（かぜ）がびゅうびゅう吹（ふ）いている。 — El viento sopla con fuerza.",
+     "es": "Viento fuerte que sopla y silba"
+    },
+    {
+     "jp": "からっと",
+     "romaji": "karatto",
+     "en": "Dry and clear (weather); crispy (fried food)",
+     "icon": "☀️",
+     "note": "今日（きょう）はからっと晴（は）れた。 — Hoy está despejado y seco.",
+     "es": "Seco y despejado (tiempo); crujiente (frituras)"
+    }
+   ]
+  },
+  {
+   "h": "2. Texturas de la comida (¡las favoritas de los anuncios!)",
+   "jp": "たべものの かんじ",
+   "emojis": "🍡 🍞 🍤 🍜 😋",
+   "theme": "pink",
+   "items": [
+    {
+     "jp": "もちもち",
+     "romaji": "mochi mochi",
+     "en": "Soft and chewy (like mochi)",
+     "icon": "🍡",
+     "note": "このパン、もちもちしておいしい！ — ¡Este pan es masticable y está riquísimo!",
+     "es": "Suave y masticable (como el mochi)"
+    },
+    {
+     "jp": "ふわふわ",
+     "romaji": "fuwa fuwa",
+     "en": "Fluffy, soft and light",
+     "icon": "☁️",
+     "note": "ふわふわのパンケーキ — panqueques esponjosos",
+     "es": "Esponjoso, suave y ligero"
+    },
+    {
+     "jp": "さくさく",
+     "romaji": "saku saku",
+     "en": "Light and crispy",
+     "icon": "🍤",
+     "note": "さくさくの天（てん）ぷら — tempura crujiente",
+     "es": "Ligero y crujiente"
+    },
+    {
+     "jp": "ねばねば",
+     "romaji": "neba neba",
+     "en": "Sticky and stringy (like natto)",
+     "icon": "🫘",
+     "note": "納豆（なっとう）はねばねばしている。 — El natto es pegajoso.",
+     "es": "Pegajoso y elástico (como el natto)"
+    },
+    {
+     "jp": "ぱくぱく",
+     "romaji": "paku paku",
+     "en": "Eating with big, happy bites",
+     "icon": "😋",
+     "note": "子（こ）どもがぱくぱく食（た）べている。 — Los niños se lo están comiendo con ganas.",
+     "es": "Comer a bocados grandes y con ganas"
+    },
+    {
+     "jp": "ごくごく",
+     "romaji": "goku goku",
+     "en": "Gulping a drink",
+     "icon": "🥤",
+     "note": "水（みず）をごくごく飲（の）んだ。 — Me tomé el agua de un trago.",
+     "es": "Beber a grandes tragos"
+    }
+   ],
+   "photo": {
+    "title": "Tokyo Ramen - Ichiban Boshi, The Galleries Victoria - ramen set AUD16",
+    "creator": "avlxyz",
+    "creator_url": "https://www.flickr.com/photos/10559879@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/10559879@N00/3548097403",
+    "openverse_id": "0e46a40d-0ef9-4eee-9906-d397719c032f",
+    "file": "japanese-onomatopoeia-p2.webp"
+   }
+  },
+  {
+   "h": "3. Sentimientos",
+   "jp": "きもちの ことば",
+   "emojis": "💓 😊 😤 😢 🎢",
+   "theme": "red",
+   "items": [
+    {
+     "jp": "どきどき",
+     "romaji": "doki doki",
+     "en": "Heart pounding (nervous or in love)",
+     "icon": "💓",
+     "note": "明日（あした）の試験（しけん）、どきどきする。 — Estoy nervioso por el examen de mañana.",
+     "es": "Corazón que late fuerte (nervios o amor)"
+    },
+    {
+     "jp": "わくわく",
+     "romaji": "waku waku",
+     "en": "Excited, can't wait",
+     "icon": "🤩",
+     "note": "日本（にほん）旅行（りょこう）、わくわくする！ — ¡Qué emoción mi viaje a Japón!",
+     "es": "Emocionado, con muchas ganas"
+    },
+    {
+     "jp": "いらいら",
+     "romaji": "ira ira",
+     "en": "Irritated, annoyed",
+     "icon": "😤",
+     "note": "電車（でんしゃ）が来（こ）なくて、いらいらした。 — El tren no llegaba y me puse de mal humor.",
+     "es": "Irritado, molesto"
+    },
+    {
+     "jp": "にこにこ",
+     "romaji": "niko niko",
+     "en": "Smiling happily",
+     "icon": "😊",
+     "note": "彼女（かのじょ）はいつもにこにこしている。 — Ella siempre está sonriendo.",
+     "es": "Sonriendo feliz"
+    },
+    {
+     "jp": "しょんぼり",
+     "romaji": "shonbori",
+     "en": "Sad and down, shoulders dropped",
+     "icon": "😞",
+     "note": "試合（しあい）に負（ま）けて、しょんぼりしている。 — Está desanimado porque perdió el partido.",
+     "es": "Triste y desanimado"
+    },
+    {
+     "jp": "はらはら",
+     "romaji": "hara hara",
+     "en": "On the edge of your seat (worried, watching)",
+     "icon": "😰",
+     "note": "最後（さいご）まではらはらした映画（えいが） — una película que me tuvo con el alma en vilo hasta el final",
+     "es": "Con el alma en vilo (preocupado mirando algo)"
+    }
+   ],
+   "photo": {
+    "title": "Summer Lantern",
+    "creator": "jessicahtam",
+    "creator_url": "https://www.flickr.com/photos/42305326@N05",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://www.flickr.com/photos/42305326@N05/6099362896",
+    "openverse_id": "f5daee83-17a7-4f91-b515-f0b2321d4d41",
+    "file": "japanese-onomatopoeia-p3.webp"
+   }
+  },
+  {
+   "h": "4. Cómo te mueves y haces las cosas",
+   "jp": "うごきの ことば",
+   "emojis": "🚶 😴 🏃 🗣️ 🌿",
+   "theme": "green",
+   "items": [
+    {
+     "jp": "ぐっすり",
+     "romaji": "gussuri",
+     "en": "(Sleep) soundly, deeply",
+     "icon": "😴",
+     "note": "昨日（きのう）はぐっすり寝（ね）た。 — Anoche dormí como un tronco.",
+     "es": "Dormir profundamente"
+    },
+    {
+     "jp": "のんびり",
+     "romaji": "nonbiri",
+     "en": "Relaxed, taking it easy",
+     "icon": "🌿",
+     "note": "温泉（おんせん）でのんびりしたい。 — Quiero relajarme en unas aguas termales.",
+     "es": "Tranquilo, sin prisa"
+    },
+    {
+     "jp": "ぺらぺら",
+     "romaji": "pera pera",
+     "en": "Fluent (speaking a language)",
+     "icon": "🗣️",
+     "note": "いつか日本語（にほんご）がぺらぺらになりたい！ — ¡Algún día quiero hablar japonés con fluidez!",
+     "es": "Con fluidez (al hablar un idioma)"
+    },
+    {
+     "jp": "うろうろ",
+     "romaji": "uro uro",
+     "en": "Wandering around, not sure where to go",
+     "icon": "🚶",
+     "note": "駅（えき）でうろうろしてしまった。 — Terminé dando vueltas por la estación.",
+     "es": "Dar vueltas sin saber adónde ir"
+    },
+    {
+     "jp": "ばたばた",
+     "romaji": "bata bata",
+     "en": "Rushing around, super busy",
+     "icon": "🏃",
+     "note": "朝（あさ）はいつもばたばたしている。 — Las mañanas siempre son un caos.",
+     "es": "Ir de un lado a otro, muy ocupado"
+    },
+    {
+     "jp": "きらきら",
+     "romaji": "kira kira",
+     "en": "Sparkling, twinkling",
+     "icon": "✨",
+     "note": "星（ほし）がきらきら光（ひか）っている。 — Las estrellas brillan.",
+     "es": "Brillante, que centellea"
+    }
+   ],
+   "photo": {
+    "title": "Ryokan",
+    "creator": "DocChewbacca",
+    "creator_url": "https://www.flickr.com/photos/49462908@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/49462908@N00/2723306136",
+    "openverse_id": "2d90f8f4-3e95-4a4b-a58e-a4b318fb223d",
+    "file": "japanese-onomatopoeia-p4.webp"
+   }
+  },
+  {
+   "h": "5. Animales y tu cuerpo",
+   "jp": "どうぶつと からだ",
+   "emojis": "🐶 🐱 🤕 😫 🍙",
+   "theme": "purple",
+   "items": [
+    {
+     "jp": "わんわん",
+     "romaji": "wan wan",
+     "en": "Woof woof (a dog barking)",
+     "icon": "🐶",
+     "note": "Los niños pequeños hasta llaman わんわん al perro.",
+     "es": "Guau guau (un perro que ladra)"
+    },
+    {
+     "jp": "にゃー",
+     "romaji": "nyaa",
+     "en": "Meow",
+     "icon": "🐱",
+     "note": "猫（ねこ）がにゃーと鳴（な）いた。 — El gato maulló.",
+     "es": "Miau"
+    },
+    {
+     "jp": "ぺこぺこ",
+     "romaji": "peko peko",
+     "en": "Starving (お腹がぺこぺこ)",
+     "icon": "🍙",
+     "note": "お腹（なか）がぺこぺこです。 — Tengo muchísima hambre. (También significa hacer reverencias una y otra vez.)",
+     "es": "Muerto de hambre (お腹がぺこぺこ)"
+    },
+    {
+     "jp": "ずきずき",
+     "romaji": "zuki zuki",
+     "en": "Throbbing pain",
+     "icon": "🤕",
+     "note": "頭（あたま）がずきずきする。 — Tengo un dolor de cabeza punzante. ¡Útil en la farmacia!",
+     "es": "Dolor punzante, que late"
+    },
+    {
+     "jp": "ちくちく",
+     "romaji": "chiku chiku",
+     "en": "Prickly, itchy (like a wool sweater)",
+     "icon": "🧶",
+     "note": "このセーター、ちくちくする。 — Este suéter pica.",
+     "es": "Que pica (como un suéter de lana)"
+    },
+    {
+     "jp": "くたくた",
+     "romaji": "kuta kuta",
+     "en": "Completely exhausted",
+     "icon": "😫",
+     "note": "一日中（いちにちじゅう）歩（ある）いて、くたくたです。 — Caminé todo el día y estoy agotado.",
+     "es": "Agotado por completo"
+    }
+   ]
+  }
+ ],
+ "tip": "Dos patrones fáciles sirven para casi todas las onomatopeyas: añade する para sentimientos y estados (どきどきする, もちもちしている), o pon la palabra justo antes de un verbo, a veces con と (ざあざあ降る, ぐっすり寝る, にこにこと笑う). Prueba una palabra nueva cada día: cuando comas algo masticable, ¡di もちもち! En mis clases practicamos estas palabras en conversaciones reales (en japonés, con explicaciones en español sencillo o en inglés), para que te salgan de forma natural.",
+ "lang": "es",
+ "pair": "japanese-onomatopoeia",
+ "hero_photo": {
+  "title": "Raining night, pavement...",
+  "creator": "OiMax",
+  "creator_url": "https://www.flickr.com/photos/72396314@N00",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/72396314@N00/360496651",
+  "openverse_id": "d09008ec-171d-4fc9-a1f7-7fe9ea7cc1b3",
+  "file": "japanese-onomatopoeia-hero.jpg"
+ }
+}
