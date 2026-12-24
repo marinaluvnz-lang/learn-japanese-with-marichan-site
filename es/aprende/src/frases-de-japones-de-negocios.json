@@ -1,0 +1,319 @@
+{
+ "slug": "frases-de-japones-de-negocios",
+ "date": "2026-12-24",
+ "level": "N2",
+ "title": "Japonés de negocios: 30 frases para correos y reuniones (con ejemplos naturales)",
+ "description": "お世話になっております, 承知いたしました, 持ち帰って検討いたします… Aprende 30 frases fijas para correos y reuniones de trabajo en japonés, con lectura, significado y cuándo usarlas. Explicado por una profesora nativa.",
+ "intro": [
+  "Los correos y las reuniones de trabajo en Japón usan muchas frases fijas. Cuando las conoces, escribir un correo educado es casi como armar bloques en el orden correcto, y vas a sonar mucho más natural que traduciendo directamente del español o del inglés.",
+  "Soy Marichan, profesora de japonés. Estas son 30 frases que los oficinistas japoneses escriben y dicen todos los días. Cada una tiene su lectura y una nota corta sobre cuándo usarla. El nivel es más o menos JLPT N2, así que los kanji llevan la lectura entre paréntesis en lugar de romaji completo."
+ ],
+ "theme": "blue",
+ "hero_jp": "ビジネスの にほんご",
+ "hero_emojis": "💼 📧 🤝 📅 💻 🙇",
+ "sections": [
+  {
+   "h": "1. Cómo empezar un correo",
+   "jp": "メールの はじめ",
+   "emojis": "📧 ✉️ 🙇 👋 💼",
+   "theme": "blue",
+   "items": [
+    {
+     "jp": "いつもお世話（せわ）になっております。",
+     "romaji": "itsumo osewa ni natte orimasu",
+     "en": "Thank you for your continued support (the standard first line)",
+     "icon": "🙇",
+     "note": "Se usa al inicio de casi todos los correos y llamadas de trabajo, incluso con personas que viste una sola vez.",
+     "es": "Gracias por su apoyo de siempre (la primera línea estándar)"
+    },
+    {
+     "jp": "〇〇株式会社（かぶしきがいしゃ）の△△と申（もう）します。",
+     "romaji": "○○ kabushiki-gaisha no △△ to mōshimasu",
+     "en": "My name is △△, from ○○ Co., Ltd.",
+     "icon": "🏢",
+     "note": "申します es la forma humilde de 言います. Primero se escribe la empresa y luego el nombre.",
+     "es": "Me llamo △△, de la empresa ○○"
+    },
+    {
+     "jp": "突然（とつぜん）のご連絡（れんらく）失礼（しつれい）いたします。",
+     "romaji": "totsuzen no go-renraku shitsurei itashimasu",
+     "en": "Please excuse me for contacting you out of the blue",
+     "icon": "📨",
+     "note": "Úsala en lugar de お世話になっております cuando escribes a alguien por primera vez.",
+     "es": "Disculpe que le escriba sin previo aviso"
+    },
+    {
+     "jp": "ご無沙汰（ぶさた）しております。",
+     "romaji": "go-busata shite orimasu",
+     "en": "It has been a long time since we last spoke",
+     "icon": "⏳",
+     "note": "Para alguien con quien no tienes contacto desde hace unos meses o más.",
+     "es": "Hace mucho que no hablamos"
+    },
+    {
+     "jp": "先日（せんじつ）はありがとうございました。",
+     "romaji": "senjitsu wa arigatō gozaimashita",
+     "en": "Thank you for the other day",
+     "icon": "🤝",
+     "note": "Una buena segunda línea después de una reunión o visita. 先日 significa \"el otro día\".",
+     "es": "Gracias por lo del otro día"
+    },
+    {
+     "jp": "早速（さっそく）ですが、",
+     "romaji": "sassoku desu ga",
+     "en": "Let me get straight to the point…",
+     "icon": "➡️",
+     "note": "Sirve para pasar del saludo al tema principal: 早速ですが、来週の会議についてご相談です。",
+     "es": "Voy directo al tema…"
+    }
+   ]
+  },
+  {
+   "h": "2. Cómo pedir algo con cortesía",
+   "jp": "ていねいに おねがい する",
+   "emojis": "🙏 ✅ 📝 💬 🗓️",
+   "theme": "green",
+   "items": [
+    {
+     "jp": "ご確認（かくにん）いただけますでしょうか。",
+     "romaji": "go-kakunin itadakemasu deshō ka",
+     "en": "Could you please check this?",
+     "icon": "✅",
+     "note": "Más suave que ご確認ください. Muy común cuando envías un documento.",
+     "es": "¿Podría revisarlo, por favor?"
+    },
+    {
+     "jp": "恐（おそ）れ入（い）りますが、",
+     "romaji": "osore irimasu ga",
+     "en": "I'm sorry to trouble you, but…",
+     "icon": "🙏",
+     "note": "Una frase \"colchón\" antes de pedir algo: 恐れ入りますが、お名前をもう一度お願いできますか。",
+     "es": "Disculpe la molestia, pero…"
+    },
+    {
+     "jp": "お手数（てすう）をおかけしますが、",
+     "romaji": "o-tesū o okake shimasu ga",
+     "en": "Sorry for the extra work, but…",
+     "icon": "🧾",
+     "note": "Cuando tu petición le quita tiempo o esfuerzo a la otra persona.",
+     "es": "Perdone el trabajo extra, pero…"
+    },
+    {
+     "jp": "ご都合（つごう）はいかがでしょうか。",
+     "romaji": "go-tsugō wa ikaga deshō ka",
+     "en": "How does that work for you? / Are you available?",
+     "icon": "🗓️",
+     "note": "Propón primero una fecha: 12日（月）の14時はいかがでしょうか。",
+     "es": "¿Le viene bien? / ¿Tiene disponibilidad?"
+    },
+    {
+     "jp": "〇日（にち）までにご返信（へんしん）いただけますと幸（さいわ）いです。",
+     "romaji": "○-nichi made ni go-henshin itadakemasu to saiwai desu",
+     "en": "I would be grateful for a reply by ○",
+     "icon": "📩",
+     "note": "幸いです (\"me alegraría\") es una forma educada de dar una fecha límite sin presionar.",
+     "es": "Le agradecería una respuesta antes del día ○"
+    },
+    {
+     "jp": "ご検討（けんとう）のほど、よろしくお願（ねが）いいたします。",
+     "romaji": "go-kentō no hodo, yoroshiku onegai itashimasu",
+     "en": "Thank you in advance for considering this",
+     "icon": "🤔",
+     "note": "Úsala después de una propuesta o un presupuesto.",
+     "es": "Gracias de antemano por considerarlo"
+    }
+   ]
+  },
+  {
+   "h": "3. Responder, adjuntar y cerrar",
+   "jp": "へんじ と しめくくり",
+   "emojis": "📎 👍 🙇 📄 ✍️",
+   "theme": "orange",
+   "items": [
+    {
+     "jp": "承知（しょうち）いたしました。",
+     "romaji": "shōchi itashimashita",
+     "en": "Understood. / Certainly.",
+     "icon": "👍",
+     "note": "La versión segura de わかりました en el trabajo. かしこまりました es aún más formal y se usa mucho con clientes.",
+     "es": "Entendido. / Por supuesto."
+    },
+    {
+     "jp": "資料（しりょう）を添付（てんぷ）いたします。",
+     "romaji": "shiryō o tenpu itashimasu",
+     "en": "I am attaching the document(s)",
+     "icon": "📎",
+     "note": "添付 = archivo adjunto. 添付ファイルをご確認ください。 — Revise el archivo adjunto, por favor.",
+     "es": "Le adjunto el documento"
+    },
+    {
+     "jp": "念（ねん）のため、",
+     "romaji": "nen no tame",
+     "en": "Just to be sure… / Just in case…",
+     "icon": "🔍",
+     "note": "念のため、資料をもう一度お送りします。 — Por si acaso, le envío el archivo otra vez.",
+     "es": "Por si acaso… / Para estar seguros…"
+    },
+    {
+     "jp": "ご返信（へんしん）が遅（おそ）くなり、申（もう）し訳（わけ）ございません。",
+     "romaji": "go-henshin ga osoku nari, mōshiwake gozaimasen",
+     "en": "I'm very sorry for my late reply",
+     "icon": "🐢",
+     "note": "Ponla al principio si respondes después de varios días.",
+     "es": "Disculpe mucho la demora en responder"
+    },
+    {
+     "jp": "引（ひ）き続（つづ）きよろしくお願いいたします。",
+     "romaji": "hikitsuzuki yoroshiku onegai itashimasu",
+     "en": "I look forward to continuing to work with you",
+     "icon": "🔁",
+     "note": "Una última línea estándar cuando ya trabajan juntos.",
+     "es": "Espero seguir trabajando con usted"
+    },
+    {
+     "jp": "何（なに）とぞよろしくお願い申し上げます。",
+     "romaji": "nanitozo yoroshiku onegai mōshiagemasu",
+     "en": "Thank you very much in advance (very formal)",
+     "icon": "✍️",
+     "note": "El cierre más formal. Bueno para peticiones importantes o personas de otras empresas.",
+     "es": "Muchas gracias de antemano (muy formal)"
+    }
+   ]
+  },
+  {
+   "h": "4. En la sala de reuniones",
+   "jp": "かいぎ で",
+   "emojis": "🤝 🗣️ 📊 💡 🪑",
+   "theme": "purple",
+   "items": [
+    {
+     "jp": "本日（ほんじつ）はお時間（じかん）をいただき、ありがとうございます。",
+     "romaji": "honjitsu wa o-jikan o itadaki, arigatō gozaimasu",
+     "en": "Thank you for your time today",
+     "icon": "⏰",
+     "note": "La primera línea habitual en una reunión con alguien de otra empresa. 本日 es la palabra formal de 今日.",
+     "es": "Gracias por su tiempo hoy"
+    },
+    {
+     "jp": "それでは、始（はじ）めさせていただきます。",
+     "romaji": "soredewa, hajimesasete itadakimasu",
+     "en": "Well then, let's begin",
+     "icon": "▶️",
+     "note": "〜させていただきます = \"voy a hacerlo (con su permiso)\", en forma humilde.",
+     "es": "Bueno, empecemos"
+    },
+    {
+     "jp": "一点（いってん）よろしいでしょうか。",
+     "romaji": "itten yoroshii deshō ka",
+     "en": "May I raise one point?",
+     "icon": "☝️",
+     "note": "Una forma educada de hacer una pregunta o dar una opinión en una reunión.",
+     "es": "¿Puedo comentar un punto?"
+    },
+    {
+     "jp": "おっしゃるとおりです。",
+     "romaji": "ossharu tōri desu",
+     "en": "You are absolutely right",
+     "icon": "💯",
+     "note": "おっしゃる es la forma respetuosa de 言う. Muestra que estás muy de acuerdo.",
+     "es": "Tiene toda la razón"
+    },
+    {
+     "jp": "認識（にんしき）を合（あ）わせたいのですが、",
+     "romaji": "ninshiki o awasetai no desu ga",
+     "en": "I'd like to make sure we're on the same page…",
+     "icon": "🧩",
+     "note": "Úsala antes de resumir lo que entendiste: 認識を合わせたいのですが、締め切りは金曜日ですね。",
+     "es": "Quisiera asegurarme de que entendemos lo mismo…"
+    },
+    {
+     "jp": "一度（いちど）持（も）ち帰（かえ）って検討（けんとう）いたします。",
+     "romaji": "ichido mochikaette kentō itashimasu",
+     "en": "Let me take this back to my team and consider it",
+     "icon": "🧳",
+     "note": "Una forma muy común de no decir sí ni no en el momento. ¡No siempre significa \"no\"!",
+     "es": "Lo llevo a mi equipo y lo consideramos"
+    }
+   ]
+  },
+  {
+   "h": "5. Reuniones en línea y despedidas",
+   "jp": "オンライン と おわり",
+   "emojis": "💻 🎧 🖥️ 📅 👋",
+   "theme": "teal",
+   "items": [
+    {
+     "jp": "声（こえ）は聞（き）こえていますでしょうか。",
+     "romaji": "koe wa kikoete imasu deshō ka",
+     "en": "Can you hear me?",
+     "icon": "🎧",
+     "note": "La primera pregunta de casi cualquier reunión en línea.",
+     "es": "¿Me escucha?"
+    },
+    {
+     "jp": "画面（がめん）を共有（きょうゆう）いたします。",
+     "romaji": "gamen o kyōyū itashimasu",
+     "en": "I will share my screen",
+     "icon": "🖥️",
+     "note": "画面、見えていますか。 — ¿Ve mi pantalla?",
+     "es": "Voy a compartir mi pantalla"
+    },
+    {
+     "jp": "少々（しょうしょう）お待（ま）ちください。",
+     "romaji": "shōshō omachi kudasai",
+     "en": "One moment, please",
+     "icon": "⏳",
+     "note": "Más formal que ちょっと待ってください.",
+     "es": "Un momento, por favor"
+    },
+    {
+     "jp": "本日の内容（ないよう）をまとめますと、",
+     "romaji": "honjitsu no naiyō o matomemasu to",
+     "en": "To sum up today's discussion…",
+     "icon": "📝",
+     "note": "Úsala al final, antes de los siguientes pasos.",
+     "es": "Para resumir lo de hoy…"
+    },
+    {
+     "jp": "次回（じかい）は〇日（にち）でいかがでしょうか。",
+     "romaji": "jikai wa ○-nichi de ikaga deshō ka",
+     "en": "How about ○ for our next meeting?",
+     "icon": "📅",
+     "note": "次回 = la próxima vez. Una forma fácil de fijar la siguiente fecha antes de terminar.",
+     "es": "¿Qué le parece el día ○ para la próxima reunión?"
+    },
+    {
+     "jp": "本日はありがとうございました。失礼（しつれい）いたします。",
+     "romaji": "honjitsu wa arigatō gozaimashita. shitsurei itashimasu",
+     "en": "Thank you for today. Goodbye. (when leaving)",
+     "icon": "👋",
+     "note": "失礼いたします es la despedida educada cuando sales de una reunión, una sala o una llamada.",
+     "es": "Gracias por hoy. Hasta luego. (al irte)"
+    }
+   ],
+   "photo": {
+    "title": "Tokyo at Night",
+    "creator": "fakelvis",
+    "creator_url": "https://www.flickr.com/photos/40933543@N00",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source_url": "https://www.flickr.com/photos/40933543@N00/4099238266",
+    "openverse_id": "d8f82ccb-dbf6-4b51-96c1-693cffa444d5",
+    "file": "japanese-business-email-meeting-phrases-p5.webp"
+   }
+  }
+ ],
+ "tip": "Aprende estas frases como bloques, no palabra por palabra. Un correo de trabajo sencillo casi siempre es así: ① いつもお世話になっております。 ② tu empresa y tu nombre ③ 早速ですが、+ el tema ④ tu petición con una frase colchón (恐れ入りますが…) ⑤ 引き続きよろしくお願いいたします。 ¡Copia este modelo y cambia solo la parte del medio! Un dato útil: en Japón casi nadie habla español en las oficinas, pero estas frases fijas abren muchas puertas. En mis clases escribimos correos reales y practicamos reuniones (en japonés, con explicaciones en español sencillo o en inglés), para que puedas usar keigo sin ponerte nervioso.",
+ "lang": "es",
+ "pair": "japanese-business-email-meeting-phrases",
+ "hero_photo": {
+  "title": "The Scenery of Cybercity",
+  "creator": "OiMax",
+  "creator_url": "https://www.flickr.com/photos/72396314@N00",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/72396314@N00/2165150601",
+  "openverse_id": "4d01226d-543f-4bba-b5bd-e611a47bfa17",
+  "file": "japanese-business-email-meeting-phrases-hero.jpg"
+ }
+}
