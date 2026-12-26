@@ -111,10 +111,26 @@
       if (window.MJLang) { if (sd.lang) MJLang.fromAccount(sd.lang); else if (MJLang.get() === 'es') MJLangSave('es'); }
       render(sd, email, sid); livePay(sid, sd);
     }).catch(function (e) {
+      if (e && e.code === 'none' && !sessionStorage.getItem('mjMade')) { makeMine(user, email); return; }
       $('noneemail').textContent = email; $('mename').textContent = email; show('none');
       if (e && e.code && e.code !== 'none') console.warn(e);
     });
   });
+
+  // 🆕 a new account → its own student page, made right away (Marina: no work for her). Only an empty page:
+  // no lessons, no Zoom, no consent — the rules allow nothing else. Booking / paying fills it later as before.
+  function makeMine(user, email) {
+    sessionStorage.setItem('mjMade', '1');
+    var sid = 'u' + user.uid.toLowerCase(), now = new Date().toISOString();
+    var nm = String(user.displayName || email.split('@')[0]).replace(/[^\p{L}\p{N} ._'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || 'friend';
+    var b = F.writeBatch(F.db);
+    b.set(F.doc(F.db, 'students', sid), { name: nm, viewers: [email], lessons: [], recordingConsent: false, auto: true, self: true, created: now, updated: now });
+    b.set(F.doc(F.db, 'access', email), { sid: sid });
+    b.commit().then(function () { sessionStorage.removeItem('mjMade'); location.reload(); }, function (e) {
+      console.warn(e); $('noneemail').textContent = email; $('mename').textContent = email; show('none');
+    });
+  }
+
 
   // ---------- avatar ----------
   var EMO = ['🙂', '😺', '🐼', '🦊', '🐸', '🐶', '🐰', '🦄', '🌸', '🍙', '🍣', '🍡', '⛩️', '🗻', '🎌', '🎮', '📚', '⭐'];
